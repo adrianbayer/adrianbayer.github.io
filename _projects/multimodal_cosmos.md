@@ -5,13 +5,13 @@ description: "A digital twin of part of our Universe, grown from real DESI galax
 importance: 1
 recent: true
 banner: ksz
-card: card_multimodal_cosmos
+image: multimodal_cosmos
 lead: multimodal_cosmos_fig
 plate: true
 lead_alt: "Flow chart. At the top, a scatter of DESI galaxies leads by neural inference to a map of initial density in black, red and white. Nonlinear gravitational evolution then leads to three maps at the bottom: CMB lensing, galaxy weak lensing and a kSZ velocity template."
 lead_caption: "How the digital twin is made, shown for one 15 by 6 degree patch of sky. Top: the galaxies DESI observed, and the early matter density that a neural network infers from them. Gravity then runs forward, and the result predicts three things we can check: lensing of the cosmic microwave background, lensing of galaxies, and the motions behind the kSZ effect. Figure 1 of [Bayer et al. (2026)](https://arxiv.org/abs/2612.13687)."
 header:
-  teaser: /assets/img/projects/card_multimodal_cosmos.jpg
+  teaser: /assets/img/projects/multimodal_cosmos.jpg
 year: "2026"
 with: "Daniel J. Eisenstein and Liam Parker"
 papers:

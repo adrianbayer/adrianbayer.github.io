@@ -4,13 +4,13 @@ title: "Cosmic Neutrinos"
 description: "How the structure of the Universe can weigh the neutrino, and which measurements really carry that information."
 importance: 7
 banner: matter
-card: card_neutrino_mass
+image: neutrino_mass
 lead: neutrino_mass_fig
 plate: true
 lead_alt: "Two plots of power spectra for nodes, filaments, walls, voids and all matter, each beside a colored map of one slice of the simulation in which purple voids are surrounded by green walls, blue filaments and red nodes."
 lead_caption: "The cosmic web of a simulated universe, sorted into nodes (red), filaments (blue), walls (green) and voids (purple). Right: one slice, about 1.5 billion light-years across, sorted with a finer (top) and a coarser (bottom) smoothing. Left: how strongly matter clusters in each part, compared with all the matter (<span class=\"in-dark\">white</span><span class=\"in-light\">black</span>). Figure 1 of [Sunseri et al. (2025)](https://arxiv.org/abs/2503.11778)."
 header:
-  teaser: /assets/img/projects/card_neutrino_mass.jpg
+  teaser: /assets/img/projects/neutrino_mass.jpg
 year: "2020–2025"
 with: "James Sunseri, Jia Liu, Francisco Villaescusa-Navarro, Arka Banerjee, Yu Feng, David N. Spergel, Alice Pisani, Christina D. Kreisch and others"
 papers:
@@ -45,8 +45,6 @@ A Nobel Prize-winning discovery showed that neutrinos have mass, which the Stand
 ## Adding neutrinos to a fast simulation
 
 I led the work that [added neutrinos to FastPM](https://arxiv.org/abs/2007.13394), a code that quickly simulates how matter clumps under gravity. We set the neutrinos' starting speeds in a regular pattern, which avoids much of the usual noise, and predicted how strongly matter clusters with an accuracy of about 1%. The code is public.
-
-{% include fig.html image="card_neutrino_mass" caption="How a neutrino simulation begins, drawn in two dimensions. Neutrinos (red) sit on rings around shared starting points, each moving the way its triangle points. The faster they are, the larger their ring. Cold dark matter (blue) starts on a regular grid. From Figure 1 of [Bayer, Banerjee and Feng (2020)](https://arxiv.org/abs/2007.13394)." alt="Red triangles pointing outward on dotted rings around two centers, over a regular grid of blue dots" %}
 
 ## Three measurements together
 
