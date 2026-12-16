@@ -42,8 +42,8 @@
   // the film: starts in black, plays once, comes to rest on the still (its own last frame)
   if (!hero || !hero.dataset.film || !('IntersectionObserver' in window)) return;
   const btn = hero.querySelector('.hero__toggle'), sound = hero.querySelector('.hero__sound'), media = hero.querySelector('.hero__media');
-  const silentStart = +hero.dataset.silentStart || 0;      // without sound, skip the dark opening words
-  let want = hero.classList.contains('is-film'), ended = false, muted = store('sound') === 'off', blocked = false, heard = false, inView = false, video = null, slow = 0;
+  const silentStart = +hero.dataset.silentStart || 0;      // always starts silent, at the match strike; Unmute goes back to the first words
+  let want = hero.classList.contains('is-film'), ended = false, muted = true, heard = false, inView = false, video = null, slow = 0;
   // after the film: the same screen dissolves into the HalfDome sky, one map after another
   const again = hero.querySelector('.hero__again'), credit = hero.querySelector('.hero__credit'), filmCredit = credit.textContent;
   const sky = cycle(hero.querySelector('.hero__skies'), 6000, t => { if (maps) credit.textContent = 'HalfDome simulation: ' + t; });
@@ -80,26 +80,16 @@
       const p = video.play();
       if (p) p.catch(e => {
         if (e.name !== 'NotAllowedError') return;
-        if (!video.muted) { muted = video.muted = blocked = true; rewind(); sync(); }      // sound refused: start silent, add it at the first click
-        else { clearTimeout(slow); want = false; showStill(); paint(); }
+        clearTimeout(slow); want = false; showStill(); paint();
       });
     } else if (video && !go && !video.paused) video.pause();
     if (maps && turning && inView && !document.hidden) sky.start(); else sky.stop();
     if (video || !want) paint();
   };
   sound.addEventListener('click', () => {
-    muted = !muted; blocked = false; store('sound', muted ? 'off' : 'on'); if (video) video.muted = muted;
+    muted = !muted; if (video) video.muted = muted;
     if (!muted) { if (!heard && video) video.currentTime = 0; heard = true; want = true; }   // sound for the first time: from the first words
     sync();
-  });
-  // browsers allow sound only after a click or tap; the first one anywhere on the page turns it on
-  document.addEventListener('click', e => {
-    const link = e.target.closest('a[href]');
-    if (!blocked || e.target.closest('.hero__sound') || (link && !link.hash)) return;   // links that leave the page do not count
-    blocked = muted = false; if (!video) return;
-    video.muted = false;
-    if (!maps && !heard && !e.target.closest('.hero__btn')) { video.currentTime = 0; heard = true; }
-    paint();
   });
   again.addEventListener('click', () => { maps = turning = ended = false; want = true; sky.stop(); sky.hide(); credit.textContent = filmCredit; rewind(); if (!muted) heard = true; sync(); });
   btn.addEventListener('click', () => {
