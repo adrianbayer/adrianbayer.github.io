@@ -65,6 +65,10 @@ a:hover{text-decoration-thickness:.12em}
 .hero__media::after{content:"";position:absolute;z-index:2;inset:0 0 auto;height:15rem;background:linear-gradient(rgba(5,5,9,.6) 3.5rem,rgba(5,5,9,.47) 6rem,rgba(5,5,9,.25) 9rem,rgba(5,5,9,.08) 12rem,rgba(5,5,9,0))}
 .hero__foot{position:relative;display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:end;gap:1.5rem 3rem;padding:13rem max(var(--gutter),calc((100% - 90rem)/2 + var(--gutter))) max(.9rem,env(safe-area-inset-bottom));font-size:.875rem;line-height:1.35}
 .hero__foot::before{content:"";position:absolute;z-index:-1;inset:0;background:linear-gradient(to top,rgba(5,5,9,.6) calc(100% - 13rem),rgba(5,5,9,.47) calc(100% - 9.5rem),rgba(5,5,9,.25) calc(100% - 6rem),rgba(5,5,9,.08) calc(100% - 2.5rem),rgba(5,5,9,0))}
+/* the foot of the opening fades into the page; in the light look the fade goes on below it */
+.hero__foot::after{content:"";position:absolute;z-index:-1;inset:auto 0 0;height:min(12rem,45vh);background:linear-gradient(rgba(14,17,23,0),rgba(14,17,23,.2) 30%,rgba(14,17,23,.62) 65%,#0E1117);pointer-events:none}
+[data-theme=light] .layout--landing #main{--fall:clamp(5rem,12vw,9rem);position:relative;isolation:isolate}
+[data-theme=light] .layout--landing #main::before{content:"";position:absolute;z-index:-1;inset:0 0 auto;height:var(--fall);background:linear-gradient(#0E1117,rgba(14,17,23,.74) 22%,rgba(14,17,23,.38) 52%,rgba(14,17,23,.12) 80%,rgba(14,17,23,0));pointer-events:none}
 /* The name is exactly as wide as the job title below it: its size is the title's size times a fixed ratio of the two
    widths in Archivo. If either text changes, measure again (website_preview/name_width.py). */
 .hero__text{--line:clamp(1.0625rem,1.7vw,1.5rem);--ratio:3.3127}
@@ -106,6 +110,8 @@ figcaption{font:400 .9375rem/1.5 var(--sans);color:var(--soft);margin-top:.75rem
 /* ---- about ---- */
 .layout--landing #main,#about{scroll-margin-top:calc(-1.5rem - 1px)}
 .about{display:grid;gap:2.5rem;padding-block:clamp(3.5rem,9vw,8rem)}
+[data-theme=light] .about{padding-top:calc(clamp(3.5rem,9vw,8rem) + var(--fall)*.6)}
+[data-theme=light] .layout--landing #main,[data-theme=light] #about{scroll-margin-top:calc(-1.5rem - 1px - var(--fall)*.85)}   /* lands past the fade */
 .about__id img{width:100%;max-width:15rem;border-radius:var(--round)}
 .links{display:flex;flex-wrap:wrap;gap:.25rem;margin:1rem 0 0 -.6rem;font:500 1rem/1.2 var(--sans)}
 .links a{display:flex;align-items:center;gap:.8rem;min-width:2.75rem;min-height:2.75rem;padding:.6rem;color:var(--text);text-decoration:none;transition:color .15s}
@@ -288,7 +294,7 @@ html:active-view-transition-type(back)::view-transition-new(root){animation-name
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{transition:none!important}@view-transition{navigation:none}}
 @media print{
 :root,[data-theme=light]{--page:#fff;--panel:#fff;--card:#fff;--text:#000;--soft:#444;--link:#5B1E86;--rule:#ccc;color-scheme:light}
-.skip-links,.bar,.page__footer,.next,.hero__media,.hero__film,.hero__cue,.hero__foot::before,.banner__who,.banner__pic,.banner .skies,.banner::after,.banner__sky,.skies__btn{display:none!important}
+.skip-links,.bar,.page__footer,.next,.hero__media,.hero__film,.hero__cue,.hero__foot::before,.hero__foot::after,.layout--landing #main::before,.banner__who,.banner__pic,.banner .skies,.banner::after,.banner__sky,.skies__btn{display:none!important}
 .hero,.banner{min-height:0;background:none;color:#000}
 .hero__foot{display:block;padding-block:0}.banner__text{padding-block:0 1rem}.banner+.page,.banner+.page--low,.banner--skies+.page--low{padding-top:1rem}
 .latest .tiles{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));margin:1rem 0 0;padding:0;overflow:visible}
