@@ -146,7 +146,7 @@ figcaption{font:400 .875rem/1.45 var(--sans);color:var(--soft);margin-top:.75rem
 /* the picture runs on below the header text and fades into the page; the page's content sits on top of the fade */
 .banner{--fade:linear-gradient(#000 calc(100% - var(--tail) - 2rem),rgba(0,0,0,.74) calc(100% - var(--tail)*.78),rgba(0,0,0,.38) calc(100% - var(--tail)*.48),rgba(0,0,0,.12) calc(100% - var(--tail)*.2),transparent);position:relative;isolation:isolate;display:flex;flex-direction:column;justify-content:flex-end;min-height:clamp(19rem,50vh,32rem);color:#F4F5F6}
 .banner+.page{position:relative;z-index:1}
-.banner+.page--low{padding-top:calc(var(--tail) + 1rem)}   /* pages that begin with text start below the fade, so the text is readable in both looks */
+.banner+.page--low{padding-top:calc(var(--tail) + 1.5rem)}   /* pages that begin with text start below the fade, so the text is readable in both looks */
 @media (max-width:43.99em){:root{--tail:6.5rem}}
 .banner__pic,.banner .skies,.banner::after{-webkit-mask-image:var(--fade);mask-image:var(--fade)}
 .banner__pic{position:absolute;z-index:-2;inset:0 0 calc(var(--tail)*-1)}
@@ -154,12 +154,16 @@ figcaption{font:400 .875rem/1.45 var(--sans);color:var(--soft);margin-top:.75rem
 .banner::after{content:"";position:absolute;z-index:-1;inset:0 0 calc(var(--tail)*-1);background:linear-gradient(rgba(5,5,9,.6) 3.5rem,rgba(5,5,9,.36) 8rem,rgba(5,5,9,.62) 45%)}
 .banner .skies{position:absolute;z-index:-2;inset:0 0 calc(var(--tail)*-1);aspect-ratio:auto;background:none}
 .banner .skies img{filter:brightness(.85)}
-.banner__sky{display:flex;align-items:center;gap:.4rem;margin-top:1.5rem;font:400 .875rem/1.35 var(--sans)}
-.banner__sky .skies__label,.banner__sky .skies__btn{position:static;padding:0;max-width:none;background:none}
-.banner__sky .skies__label{font-weight:500}
-.banner__sky .skies__btn{flex:none;width:2.75rem;height:2.75rem;margin-left:.2rem}
-.banner__sky .skies__btn:hover{background:rgba(244,245,246,.16);border-radius:999px}
-@media (min-width:60em){.banner__text{position:relative}.banner__sky{position:absolute;right:var(--gutter);bottom:clamp(1.1rem,3.3vw,2.3rem);margin:0}.banner__line+.banner__sky{position:static;justify-content:flex-end;margin:.4rem 0 -1.6rem}}
+/* name of the map: a caption at the foot of the picture, where it has faded into the page, so in the page's own colours */
+.banner--skies+.page{z-index:0}
+.banner--skies{z-index:1}
+.banner__sky{position:absolute;left:0;right:0;bottom:calc(var(--tail)*-1);color:var(--soft);font:400 .875rem/1.4 var(--sans)}
+.banner__sky p{position:relative;padding-right:2.1rem;text-align:right}
+.banner__sky .skies__label,.banner__sky .skies__btn{padding:0;max-width:none;background:none;color:inherit}
+.banner__sky .skies__label{position:static;font:inherit}
+.banner__sky .skies__btn{right:-.85rem;top:50%;bottom:auto;width:2.75rem;height:2.75rem;margin-top:-1.375rem;border-radius:999px}
+.banner__sky .skies__btn:hover{color:var(--text)}
+@media (max-width:43.99em){.banner__sky{top:calc(100% + var(--tail) - 1rem);bottom:auto}.banner__sky p{text-align:left}.banner__sky .skies__label{display:block}.banner--skies+.page--low{padding-top:calc(var(--tail) + 4rem)}}
 .banner__text{padding-block:calc(var(--bar) + 3rem) clamp(1.75rem,4vw,3rem)}
 .banner h1{font-size:clamp(2.25rem,5.4vw,4.75rem);line-height:1.04;letter-spacing:-.02em;max-width:16em;overflow-wrap:break-word}
 .banner__sub{margin-top:1rem;font-size:clamp(1.125rem,1.6vw,1.4375rem);line-height:1.4;max-width:36em;text-wrap:pretty}
