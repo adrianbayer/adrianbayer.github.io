@@ -1,25 +1,22 @@
 /* adrianbayer.github.io. One stylesheet for every page; replaces the theme's CSS. Sizes in rem (root 16px).
    Titles and interface: Archivo (wide). Reading text: Literata. Both self-hosted, OFL. */
 @font-face{font-family:Archivo;src:url(../fonts/archivo-latin.woff2) format("woff2");font-weight:100 900;font-stretch:62% 125%;font-display:swap;unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD}
-@font-face{font-family:Literata;src:url(../fonts/literata-latin.woff2) format("woff2");font-weight:200 900;font-display:swap;unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD}
-@font-face{font-family:Literata;font-style:italic;src:url(../fonts/literata-latin-italic.woff2) format("woff2");font-weight:200 900;font-display:swap;unicode-range:U+0000-00FF,U+2000-206F,U+2212}
-@font-face{font-family:Literata;src:url(../fonts/literata-latin-ext.woff2) format("woff2");font-weight:200 900;font-display:swap;unicode-range:U+0100-0130,U+0132-0151,U+0154-02BA,U+1E00-1E9F}
-@font-face{font-family:Literata;src:url(../fonts/literata-greek.woff2) format("woff2");font-weight:200 900;font-display:swap;unicode-range:U+0370-03FF}
+@font-face{font-family:Archivo;src:url(../fonts/archivo-latin-ext.woff2) format("woff2");font-weight:100 900;font-stretch:62% 125%;font-display:swap;unicode-range:U+0100-0130,U+0132-0151,U+0154-017F,U+0218-021B}
 
 :root{
   --page:#0E1117;--panel:#171B23;--text:#E8E9EC;--soft:#A3A9B5;--link:#CBA4EA;--accent:#F08A55;--control:#727A88;--rule:#2A303B;
-  --sans:Archivo,"Helvetica Neue",Arial,sans-serif;--serif:Literata,Georgia,"Times New Roman",serif;
+  --sans:Archivo,"Helvetica Neue",Arial,sans-serif;
   --bar:3.75rem;--round:1rem;--card:#151A23;--gutter:clamp(1rem,5vw,4.5rem);color-scheme:dark}
 [data-theme=light]{--page:#F4F5F6;--panel:#fff;--text:#14171C;--soft:#535A66;--link:#5B1E86;--accent:#A93E17;--control:#7B828E;--rule:#D3D7DC;--card:#fff;color-scheme:light}
 
 *,*::before,*::after{box-sizing:border-box}
 html{font-size:100%;-webkit-text-size-adjust:100%;scroll-padding-top:calc(var(--bar) + 1.5rem)}
 @media (prefers-reduced-motion:no-preference){html.loaded{scroll-behavior:smooth}}  /* set after load, so links to /#news jump */
-body{display:flex;flex-direction:column;min-height:100vh;margin:0;background:var(--page);color:var(--text);font:400 1.0625rem/1.6 var(--serif);-webkit-font-smoothing:antialiased}
+body{display:flex;flex-direction:column;min-height:100vh;margin:0;background:var(--page);color:var(--text);font:400 1.0625rem/1.62 var(--sans);-webkit-font-smoothing:antialiased}
 @media (min-width:48em){body{font-size:1.1875rem}}
 img,video,svg{display:block;max-width:100%}
 img{height:auto}
-h1,h2,h3{font-family:var(--sans);font-stretch:125%;font-weight:600;line-height:1.1;letter-spacing:-.01em;margin:0;text-wrap:balance}
+h1,h2,h3{font-family:var(--sans);font-stretch:100%;font-weight:580;line-height:1.14;letter-spacing:-.008em;margin:0;text-wrap:balance}
 p,ul,ol,dl,dd,figure{margin:0;padding:0}
 ul,ol{list-style:none}
 a{color:var(--link);text-decoration-thickness:.06em;text-underline-offset:.18em}
@@ -71,7 +68,7 @@ a:hover{text-decoration-thickness:.12em}
    widths in Archivo. If either text changes, measure again (website_preview/name_width.py). */
 .hero__text{--line:clamp(1.0625rem,1.7vw,1.5rem);--ratio:3.3127}
 @media (max-width:35.99em){.hero__text{--line:clamp(1.0625rem,5.2vw,1.5rem);--ratio:1.7238}.hero__at{display:block}}   /* phones: the title takes two lines */
-.hero__name{font-size:calc(var(--line)*var(--ratio));line-height:.95;letter-spacing:-.025em;margin-left:-.027em;white-space:nowrap}
+.hero__name{font-stretch:125%;font-weight:600;font-size:calc(var(--line)*var(--ratio));line-height:.95;letter-spacing:-.025em;margin-left:-.027em;white-space:nowrap}
 .hero__name,.hero__line{text-rendering:geometricPrecision}   /* no rounding of letter widths, so the ratio holds at every size */
 .hero__line{margin:.9rem 0 0 -.08em;font-size:var(--line);line-height:1.35;white-space:nowrap}
 .hero a{color:inherit}
@@ -112,7 +109,7 @@ figcaption{font:400 .875rem/1.45 var(--sans);color:var(--soft);margin-top:.75rem
 .links a:hover{color:var(--accent)}
 .links svg{flex:none;width:1.5rem;height:1.5rem}
 @media (min-width:44em){.links span{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}}
-.about__bio>p:first-child{font:600 clamp(1.625rem,3.4vw,3.125rem)/1.12 var(--sans);font-stretch:125%;letter-spacing:-.015em;max-width:20em;text-wrap:balance;margin-bottom:1.1em}
+.about__bio>p:first-child{font:580 clamp(1.75rem,3.6vw,3.25rem)/1.12 var(--sans);letter-spacing:-.016em;max-width:20em;text-wrap:balance;margin-bottom:1.1em}
 @media (max-width:43.99em){
   .about__id{display:grid;grid-template-columns:9rem 1fr;gap:1.25rem;align-items:start}
   .links{flex-direction:column;gap:0;margin-top:-.6rem}
@@ -122,7 +119,7 @@ figcaption{font:400 .875rem/1.45 var(--sans);color:var(--soft);margin-top:.75rem
 
 /* ---- news ---- */
 .news{padding-bottom:clamp(4rem,9vw,8rem)}
-.news h2{font-size:clamp(2.125rem,4.5vw,3.75rem);letter-spacing:-.02em;margin-bottom:.6em}
+.news h2{font-size:clamp(2.125rem,4.5vw,3.75rem);letter-spacing:-.018em;margin-bottom:.6em}
 .item{position:relative;display:grid;gap:.6rem 2.5rem;padding-block:1.75rem;border-top:1px solid var(--rule)}
 .item:last-child{border-bottom:1px solid var(--rule)}
 .item__date{font:400 .9375rem/1.5 var(--sans);color:var(--soft)}
@@ -142,7 +139,7 @@ figcaption{font:400 .875rem/1.45 var(--sans);color:var(--soft);margin-top:.75rem
 .latest{padding-bottom:clamp(4rem,9vw,8rem)}
 .latest__head{display:flex;flex-wrap:wrap;align-items:baseline;justify-content:space-between;gap:.5rem 2rem;font:500 1rem/1.3 var(--sans)}
 .latest h2{font-family:var(--sans)}
-.latest__head h2{font-size:clamp(2.125rem,4.5vw,3.75rem);letter-spacing:-.02em}
+.latest__head h2{font-size:clamp(2.125rem,4.5vw,3.75rem);letter-spacing:-.018em}
 
 /* ---- inner pages ---- */
 .page{padding-block:clamp(2.5rem,5vw,4.5rem) clamp(3rem,7vw,6rem)}
@@ -158,7 +155,7 @@ figcaption{font:400 .875rem/1.45 var(--sans);color:var(--soft);margin-top:.75rem
 .banner__sky .skies__btn:hover{background:rgba(244,245,246,.16);border-radius:999px}
 @media (min-width:60em){.banner__text{position:relative}.banner__sky{position:absolute;right:var(--gutter);bottom:clamp(1.1rem,3.3vw,2.3rem);margin:0}}
 .banner__text{padding-block:calc(var(--bar) + 3rem) clamp(1.75rem,4vw,3rem)}
-.banner h1{font-size:clamp(2.125rem,5.2vw,4.5rem);line-height:1.02;letter-spacing:-.025em;max-width:15em;overflow-wrap:break-word}
+.banner h1{font-size:clamp(2.25rem,5.4vw,4.75rem);line-height:1.04;letter-spacing:-.02em;max-width:16em;overflow-wrap:break-word}
 .banner__sub{margin-top:1rem;font-size:clamp(1.125rem,1.6vw,1.4375rem);line-height:1.4;max-width:36em;text-wrap:pretty}
 
 /* projects: every box the same size. Figures keep their white paper. */
@@ -194,8 +191,8 @@ figcaption{font:400 .875rem/1.45 var(--sans);color:var(--soft);margin-top:.75rem
 .tile:hover .skies img{transform:none}
 
 .pubs{margin-top:clamp(3rem,6vw,5rem)}
-.pubs h2[id]{font-size:clamp(1.875rem,3.6vw,3rem);letter-spacing:-.02em;margin-bottom:.9em}
-.pubs .tile h2{letter-spacing:-.01em}
+.pubs h2[id]{font-size:clamp(1.875rem,3.6vw,3rem);letter-spacing:-.016em;margin-bottom:.9em}
+.pubs .tile h2{letter-spacing:-.008em}
 .pubs__list{font-size:1.25rem}
 
 /* figures follow the light/dark switch */
@@ -226,7 +223,7 @@ figcaption{font:400 .875rem/1.45 var(--sans);color:var(--soft);margin-top:.75rem
 .next__pic{flex:none;width:8rem}
 .next__pic img{aspect-ratio:3/2;width:100%;object-fit:cover;border-radius:calc(var(--round)*.6)}
 .next small{display:block;font-size:.875rem;color:var(--soft)}
-.next strong{display:block;font-size:clamp(1.1875rem,1.8vw,1.5rem);line-height:1.2;font-weight:600;font-stretch:125%}
+.next strong{display:block;font-size:clamp(1.1875rem,1.8vw,1.5rem);line-height:1.2;font-weight:580;letter-spacing:-.008em}
 .next a:first-child:hover strong{text-decoration:underline;text-decoration-thickness:.07em}
 
 /* ---- footer ---- */
