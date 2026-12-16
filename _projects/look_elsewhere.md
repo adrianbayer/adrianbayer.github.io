@@ -43,8 +43,8 @@ We tested this on simulations and on data from the Planck satellite, which mappe
 
 Then, with Jakob Robnik, we found [a quicker method that uses only the heights of the peaks](https://arxiv.org/abs/2108.06333). Most peaks are noise, so the runners-up tell you how tall a noise peak can get. If the winner barely beats them, don't get excited. This costs almost no extra computing, and it worked well in simulated searches for planets around a star like Kepler-90, which NASA's Kepler telescope watched for about four years.
 
-{% capture cap %}Left: a search for a repeating pattern in data from the Planck satellite. Every peak is a possible signal, and the tallest one looks like a 4 sigma detection. Right: our quicker method uses the heights of the other peaks to correct for having looked in so many places, which brings it down to 1.3 sigma. Figure 8 of [Bayer et al. (2021)](https://arxiv.org/abs/2108.06333).{% endcapture %}
-{% include fig.html image="look_elsewhere_fig" plate=true caption=cap alt="Left, a plot with dozens of narrow pink peaks, one a little taller than the rest. Right, a line plot in which the corrected significance settles close to the true value as more peaks are used." %}
+{% capture cap %}Left: a search for a repeating pattern in data from the Planck satellite. Every peak is a possible signal, and the tallest one looks like a 4 sigma detection. Right: our quicker method uses the heights of the other peaks to correct for having looked in so many places, which brings it down to 1.3 sigma. Figure 7 of [Bayer et al. (2021)](https://arxiv.org/abs/2108.06333).{% endcapture %}
+{% include fig.html image="look_elsewhere_fig" plate=true wide=true caption=cap alt="Left, a plot with dozens of narrow pink peaks, one a little taller than the rest. Right, a line plot in which the corrected significance settles close to the true value as more peaks are used." %}
 
 ## Thirty-three possible black hole pairs, reconsidered
 

@@ -36,15 +36,15 @@ papers:
     url: https://arxiv.org/abs/2503.11778
 ---
 
-## Weighing a particle with the Universe
-
 The largest structures in the Universe can tell us the mass of one of its lightest particles. Neutrinos are the most abundant particles known to have mass, and they move so fast that they stream out of small clumps of matter. That slows the growth of cosmic structure, and heavier neutrinos slow it more.
+
+## Weighing a particle with the Universe
 
 A Nobel Prize-winning discovery showed that neutrinos have mass, which the Standard Model, the main theory of particle physics, does not explain. How much mass is still unknown. In the laboratory, the KATRIN experiment puts one type, the electron antineutrino, [below 0.45 electronvolts](https://arxiv.org/abs/2406.13516) (90% confidence), where the electronvolt is the tiny unit physicists use for particle masses. The Dark Energy Spectroscopic Instrument (DESI) maps millions of galaxies, and its measurements, combined with light left over from the early Universe, put all three types together [below 0.064 electronvolts](https://arxiv.org/abs/2503.14744) (95% confidence, in the standard model of cosmology). The prize now is to measure the mass itself, so it pays to know exactly which measurements carry the neutrino signal.
 
 ## Adding neutrinos to a fast simulation
 
-I led the work that [added neutrinos to FastPM](https://arxiv.org/abs/2007.13394), a code that quickly simulates how matter clumps under gravity. We set the neutrinos' starting speeds in a regular pattern, which avoids much of the usual noise, and predicted how strongly matter clusters with an accuracy of about 1%. The code is public.
+I led the work that [added neutrinos to FastPM](https://arxiv.org/abs/2007.13394), a code that quickly simulates how matter clumps under gravity. We set the neutrinos' starting speeds in a regular pattern, which avoids much of the usual noise, and predicted how strongly matter clusters with an accuracy of about 1%. The [code is public](https://github.com/fastpm/fastpm).
 
 ## Three measurements together
 

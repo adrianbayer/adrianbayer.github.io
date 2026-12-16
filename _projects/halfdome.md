@@ -26,7 +26,7 @@ papers:
     url: https://arxiv.org/abs/2510.26851
 ---
 
-HalfDome is a set of very large simulations of the whole sky, made so that different kinds of survey can be studied together. Yici Zhong and I led [the first HalfDome simulations](https://arxiv.org/abs/2407.17462), and the data are public.
+HalfDome is a set of very large simulated skies where the right answer is known, so astronomers can test their methods before using them on the real sky. Yici Zhong and I led [the first HalfDome simulations](https://arxiv.org/abs/2407.17462), and the data are public.
 
 ## One simulated sky for many telescopes
 
@@ -48,4 +48,4 @@ It is cheaper to build a sky by repeating copies of a small box. Akira Tokiwa le
 
 ## Finding halos faster
 
-Ben Horowitz led [jFoF, our code for finding halos on graphics processors](https://arxiv.org/abs/2510.26851). In tests, it used up to about ten times fewer computing hours than a standard code on ordinary processors, and it found nearly the same halos. It can also estimate how the halos would respond to a small change in the simulation, which helps when searching for the simulated universe that best matches the real one.
+Ben Horowitz led [jFoF, our code for finding halos on graphics processors](https://arxiv.org/abs/2510.26851). In tests, it used up to about ten times fewer computing hours than a standard code on ordinary processors, and it found nearly the same halos. It can also estimate how the halos would respond to a small change in the simulation, which helps when searching for the simulated universe that best matches the real one. The [code is public](https://github.com/bhorowitz/jFOF).

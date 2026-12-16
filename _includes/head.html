@@ -3,9 +3,13 @@
 {%- capture seo -%}{% include seo.html %}{%- endcapture -%}
 {%- capture twice -%}<title>{{ site.title }} - {{ site.title }}</title>{%- endcapture -%}
 {%- capture once -%}<title>{{ site.title }}</title>{%- endcapture -%}
-{{ seo | replace: twice, once }}
+{%- comment -%} projects have no date of their own; the theme would give the time of the build {%- endcomment -%}
+{%- capture stamp -%}<meta property="article:published_time" content="{{ page.date | date_to_xmlschema }}">{%- endcapture -%}
+{{ seo | replace: twice, once | remove: stamp }}
+<meta name="twitter:card" content="summary_large_image">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="color-scheme" content="light dark">
+<meta name="theme-color" content="#0E1117">
 <script>document.documentElement.className = document.documentElement.className.replace(/\bno-js\b/, '') + ' js';</script>
 <link rel="icon" href="{{ '/assets/img/icon/aeb.svg' | relative_url }}?v=2" type="image/svg+xml">
 <link rel="icon" href="{{ '/assets/img/icon/aeb-32.png' | relative_url }}?v=2" sizes="32x32" type="image/png">

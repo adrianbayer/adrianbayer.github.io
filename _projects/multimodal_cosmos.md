@@ -43,7 +43,7 @@ To our knowledge, the CMB lensing and kSZ detections are the strongest reported 
 
 ## How closely the maps match
 
-A correlation of 1 means two maps match perfectly, and 0 means no match. The twin was built from galaxies alone, and it reaches about 0.15 with Planck, 0.27 with ACT, and 0.26 to 0.28 with the two most distant HSC groups.
+A correlation of 1 means two maps match perfectly, and 0 means no match. The lensing maps contain noise, and they also include matter outside the region our galaxies cover, so values well below 1 are expected. Built from galaxies alone, the twin reaches about 0.15 with Planck, 0.27 with ACT, and 0.26 to 0.28 with the two most distant HSC groups, broadly in line with our simulated tests.
 
 ## What comes next for the digital twin
 

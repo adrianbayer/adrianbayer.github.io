@@ -7,6 +7,7 @@ banner: matter
 image: field_level_inference
 lead: field_level_inference_fig
 plate: true
+lead_wide: true
 lead_alt: "Two rows of seven maps, one column for each simulation code: Gadget, Abacus, CUBEP3M, Enzo, Gizmo, PKDGrav and Ramses. Every map shows nearly the same web of green and blue filaments around a bright yellow cluster."
 lead_caption: "The same universe, simulated with seven widely used codes. Top: one slice of the matter in each. Bottom: a closer look at the area in the white box. From Figure 2 of [Bayer et al. (2025)](https://arxiv.org/abs/2505.13620)."
 header:
@@ -62,13 +63,13 @@ Field-level inference ("field" is a physicist's word for a map) works with the m
 
 ## From method to measurement
 
-One payoff is [a sharper cosmic ruler](/projects/field_level_bao/) for measuring how the Universe expands. Liam Parker, a graduate student I co-supervise, led [its application to galaxies from the Dark Energy Spectroscopic Instrument (DESI)](https://arxiv.org/abs/2609.14862). To our knowledge, it is the first time a neural network has done this with data from such a survey. In three slices of the survey, from near to far, error bars on the distance scale shrank by 13%, 24% and 30%. The same approach is the starting point for [a digital twin of our Universe](/projects/multimodal_cosmos/), a simulation made to match the structures we observe.
+One payoff is [a sharper cosmic ruler](/projects/field_level_bao/) for measuring how the Universe expands. Liam Parker, a graduate student I co-supervise, led [its application to galaxies from the Dark Energy Spectroscopic Instrument (DESI)](https://arxiv.org/abs/2609.14862). To our knowledge, it is the first time a neural network has done this with data from such a survey. Compared with DESI's standard analysis of the same galaxies, error bars on the distance scale shrank by 13%, 24% and 30% in three slices of the survey, from near to far. The same approach is the starting point for [a digital twin of our Universe](/projects/multimodal_cosmos/), a simulation made to match the structures we observe.
 
 ## Exploring many possible beginnings
 
 Simulate-and-adjust has an unknown for every point in the map, and a modern survey needs a hundred million or more. To explore the possible answers faster, I led [a test of Microcanonical Langevin Monte Carlo](https://arxiv.org/abs/2307.09504), a recent method for this kind of search. On simulated dark matter maps with about 260,000 unknowns, it was over ten times more efficient than the standard method, and its lead grew with map size.
 
-Galaxy motions can help too. In simulations that used clumps of dark matter as stand-ins for galaxies, I showed that [adding their velocities to their positions](https://arxiv.org/abs/2210.15649) gives a much better picture of the early Universe when there are few objects to go on.
+Galaxy motions can help too. In simulations that used clumps of dark matter as stand-ins for galaxies, I showed that [using their velocities as well as their positions](https://arxiv.org/abs/2210.15649) gives a much better picture of the early Universe when there are few objects to go on.
 
 ## Answers you can trust
 
@@ -87,7 +88,7 @@ Clusters of galaxies are full of hot gas, which gives the oldest light in the Un
 We also measured simple shapes. Picture the map as a landscape and flood it, so that only the high ground stays dry. Then measure the area of the islands, the length of their coastlines, and the number of islands minus the number of lakes inside them. With the noise expected for the Simons Observatory, these shapes and the power spectrum together matched the network. That is good news: much of what the maps can tell us is captured by simple measurements that we understand.
 
 {% capture cap %}How the comparison works. Each simulated map is summarized in one of two ways: by simple statistics (top) or by a neural network (bottom). Both summaries then go through the same steps to give the range of likely answers. Figure 1 of [Embil Villagra et al. (2026)](https://arxiv.org/abs/2610.40617).{% endcapture %}
-{% include fig.html image="tsz_field_level_fig" plate=true caption=cap alt="Flow chart. A simulated tSZ map goes either to summary statistics or to a ResNet-18 neural network, then through a compressor and a conditional neural spline flow to a posterior for the cosmological parameters. Both parts are trained together." %}
+{% include fig.html image="tsz_field_level_fig" plate=true wide=true caption=cap alt="Flow chart. A simulated tSZ map goes either to summary statistics or to a ResNet-18 neural network, then through a compressor and a conditional neural spline flow to a posterior for the cosmological parameters. Both parts are trained together." %}
 
 ## Letting simulations do the statistics
 

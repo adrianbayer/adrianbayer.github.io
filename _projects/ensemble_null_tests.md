@@ -23,7 +23,7 @@ papers:
 
 Before you trust a kitchen scale, you check that it reads zero when empty. Scientists do the same with a null test: a comparison where the answer should be nothing, so anything that shows up is a warning.
 
-The result is often boiled down to one score, called chi-squared, for how far the data sit from expectation. David Spergel and I show that [comparing whole collections of measurements](https://arxiv.org/abs/2610.40167) can catch problems that a single score hides. We call these ensemble null tests. Our main tool is PQMass, which Pablo Lemos and colleagues [first developed to assess generative AI models](https://arxiv.org/abs/2402.04355). It divides the possible measurements into regions and checks that each region holds its expected share of the data.
+The result is often boiled down to one score, called chi-squared, for how far the data sit from expectation. David Spergel and I show that [comparing whole collections of measurements](https://arxiv.org/abs/2610.40167) can catch problems that a single score hides. We call these ensemble null tests. Our main tool is PQMass, which Pablo Lemos and colleagues [first developed to assess generative AI models](https://arxiv.org/abs/2402.04355). It divides the possible measurements into regions and checks that each region holds its expected share of the data. Its [code](https://github.com/Ciela-Institute/PQM) is public.
 
 ## Errors in simulated maps of the early Universe
 
@@ -35,9 +35,9 @@ Averaging the maps before testing them can hide a lot. The errors we added vary 
 
 ## A lopsided pattern in the motions of nearby stars
 
-Next, the stars within about 650 light-years of the Sun, measured by the Gaia satellite. If our Galaxy were perfectly symmetric and settled, stars moving toward its center would mirror those moving away. So we compared the stars with a copy in which every inward or outward motion is reversed.
+Next, we looked at the stars within about 650 light-years of the Sun, measured by the Gaia satellite. If our Galaxy were perfectly symmetric and settled, stars moving toward its center would mirror those moving away. So we compared the stars with a copy in which every inward or outward motion is reversed.
 
-We knew the two should differ, because some stars belong to "moving groups" that travel at similar velocities. That makes this a good exam. PQMass, told nothing about the groups, came close to the sensitivity of a search that was told which velocities to look at. Other tests without that information needed more stars, and two standard ones cannot see this kind of difference by design.
+We knew the two should differ, because some stars belong to "moving groups" that travel at similar velocities. That makes this a good test. PQMass, told nothing about the groups, came close to the sensitivity of a search that was told which velocities to look at. Other tests without that information needed more stars, and two standard ones cannot see this kind of difference by design.
 
 ## Mismatched controls in a CRISPR experiment
 

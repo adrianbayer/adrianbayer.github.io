@@ -8,6 +8,7 @@ banner: matter
 image: field_level_bao
 lead: field_level_bao_fig
 plate: true
+lead_wide: true
 lead_alt: "Five square maps in a row, in black, purple and orange: the galaxy field, three reconstructions labeled traditional, explicit field-level and implicit field-level, and the linear field. The reconstructions look more like the linear field from left to right."
 lead_caption: "One slice of a simulated universe. Starting from the galaxies (far left), three methods try to recover the smooth early pattern of matter, called the linear field (far right): the traditional method, simulate-and-adjust (\"explicit\"), and a neural network (\"implicit\"). Each comes closer than the one before. Figure 2 of [Bayer et al. (2026)](https://arxiv.org/abs/2603.15732)."
 header:
@@ -29,7 +30,7 @@ Field-level inference ("field" is a physicist's word for a map) works with the w
 
 ## A sharper cosmic ruler
 
-We tried both on simulated catalogs made to look like those of the Dark Energy Spectroscopic Instrument (DESI), which is mapping millions of galaxies. For luminous red galaxies, a bright type that can be seen at great distances, the first way improved the measurement of the ruler by 26%, and the neural network improved it by 35%. For a denser sample of nearby bright galaxies, the gain reached 46%.
+We tried both on simulated catalogs made to look like those of the Dark Energy Spectroscopic Instrument (DESI), which is mapping millions of galaxies. For luminous red galaxies, a bright type that can be seen at great distances, the first way improved the measurement of the ruler by 26% over the traditional method, and the neural network improved it by 35%. For a denser sample of nearby bright galaxies, the gain reached 46%.
 
 ## Answers you can trust
 

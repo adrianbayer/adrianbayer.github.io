@@ -1,7 +1,7 @@
 <!-- Dark is the default look; the light one is used only after the visitor picks it. Runs before paint. -->
 <script>
 (function(d){
-  try{ if(localStorage.getItem('look')==='light') d.setAttribute('data-theme','light'); }catch(e){}
+  try{ if(localStorage.getItem('look')==='light'){ d.setAttribute('data-theme','light'); document.querySelector('meta[name="theme-color"]').content='#F4F5F6'; } }catch(e){}
   // Pages slide sideways in menu order: Home, Publications, then the papers and projects.
   var order={"/":0,"/publications/":1{% assign items = site.projects | sort: "importance" %}{% for p in items %},"{{ p.url }}":{{ forloop.index | plus: 1 }}{% endfor %}}, here=order[location.pathname], from;
   try{ from=order[sessionStorage.getItem('from')]; addEventListener('pagehide',function(){ sessionStorage.setItem('from',location.pathname); }); }catch(e){}

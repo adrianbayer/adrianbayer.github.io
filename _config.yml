@@ -6,10 +6,19 @@ locale: "en-US"
 title: "Adrian E. Bayer"
 subtitle: "Research Fellow in AI and Physics @ MIT, Harvard, and Perimeter"
 name: "Adrian E. Bayer"
-description: "Adrian E. Bayer is an IAIFI Fellow at MIT and the Center for Astrophysics | Harvard & Smithsonian, with a joint fellowship at the Perimeter Institute, working on cosmology and AI."
+description: "Adrian E. Bayer is an IAIFI Fellow at MIT and the Center for Astrophysics &#124; Harvard & Smithsonian, with a joint fellowship at the Perimeter Institute, working on cosmology and AI."
 og_image: /assets/img/site/share.jpg
 url: "https://adrianbayer.github.io"
 baseurl: ""
+
+# Profiles, for search engines (used by the theme's seo.html)
+social:
+  type: Person
+  links:
+    - "https://orcid.org/0000-0002-3568-3900"
+    - "https://scholar.google.com/citations?user=APEnDHcAAAAJ"
+    - "https://github.com/adrianbayer"
+    - "https://www.linkedin.com/in/adrian-bayer"
 
 # Author
 author:

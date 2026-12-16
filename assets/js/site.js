@@ -8,6 +8,7 @@
     const light = root.dataset.theme !== 'light';
     if (light) root.dataset.theme = 'light'; else delete root.dataset.theme;
     store('look', light ? 'light' : 'dark');
+    const tint = document.querySelector('meta[name="theme-color"]'); if (tint) tint.content = light ? '#F4F5F6' : '#0E1117';
   });
 
   // pictures that dissolve into each other (the five HalfDome maps)
@@ -33,10 +34,11 @@
 
   addEventListener('load', () => setTimeout(() => root.classList.add('loaded'), 300));
 
-  // the bar is transparent while it sits on the opening or on a page header
+  // the bar is transparent over the opening or a page header, until the title reaches it
   const hero = document.querySelector('.hero'), top = hero || document.querySelector('.banner'), bar = document.querySelector('.bar');
   if (!top) return;
-  const edge = () => body.classList.toggle('at-top', top.getBoundingClientRect().bottom > bar.offsetHeight);
+  const title = top.querySelector('h1') || top;
+  const edge = () => body.classList.toggle('at-top', title.getBoundingClientRect().top > bar.offsetHeight);
   edge(); addEventListener('scroll', edge, { passive: true }); addEventListener('resize', edge);
 
   // the film: starts in black, plays once, comes to rest on the still (its own last frame)

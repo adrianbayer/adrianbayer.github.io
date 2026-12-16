@@ -1,7 +1,7 @@
 ---
 layout: project
 title: "Particle Physics"
-description: "I once helped build particle detectors"
+description: "I once helped build particle detectors."
 importance: 10
 group: earlier
 image: particle_physics
@@ -28,7 +28,7 @@ My job was to simulate a small test detector built to study this problem, to und
 
 LZ is now running nearly a mile underground in South Dakota, as one of the most sensitive searches for dark matter in the world.
 
-{% include fig.html image="particle_lab" caption="In the lab." alt="Two people in white lab coats and hair nets talk beside a large steel vacuum chamber; a third works at a bench on the right" %}
+{% include fig.html image="particle_lab" caption="In the lab at Imperial College London, summer 2015." alt="Two people in white lab coats and hair nets talk beside a large steel vacuum chamber; a third works at a bench on the right" %}
 
 ## Two kinds of light at MIT
 
@@ -36,7 +36,7 @@ The next summer I worked at MIT with [Professor Lindley Winslow](https://physics
 
 The electrons can be caught with a scintillator, here a liquid that glows when charged particles pass through it. The glow spreads in all directions, so it doesn't tell you where the electrons were going. But all is not lost! A particle that outruns light in the liquid also gives off Cherenkov radiation, which does carry the direction. (Einstein need not worry: light slows down in a liquid, and only its speed in empty space is off limits.) The plan was to add quantum dots, tiny crystals that control the color of the glow, to help tell the two kinds of light apart.
 
-I simulated what goes on inside the detector, to work out what we should expect to see and which setup would work best. Then we brought my simulations to life by setting up multiple thousands of dollars' worth of photomultiplier tubes, which are very sensitive light detectors.
+I simulated what goes on inside the detector, to work out what we should expect to see and which setup would work best. Then we brought my simulations to life by setting up thousands of dollars' worth of photomultiplier tubes, which are very sensitive light detectors.
 
 After my time there, the team showed in a small test detector that [the two kinds of light can be told apart by when they arrive](https://arxiv.org/abs/1811.11144). NuDot itself was first built at MIT, and by 2023 it was [moving to a laboratory at Duke University](https://our.unc.edu/wp-content/uploads/sites/1148/2023/04/Celebration_Poster_PDF.pdf).
 

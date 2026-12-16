@@ -3,7 +3,7 @@ layout: default
 ---
 {% assign pic = page.banner | default: "stars" %}{% assign sub = page.description | smartify %}
 {% include banner.html pic=pic title=page.title sub=sub %}
-<main id="main" class="wrap page">
+<main id="main" class="wrap page{% if page.low %} page--low{% endif %}">
   <div class="prose">
 {{ content }}
   </div>

@@ -8,6 +8,7 @@ banner: cib
 image: fast_pretrained_model
 lead: fast_pretrained_model_fig
 plate: true
+lead_wide: true
 lead_alt: "Three line plots of inference error against the number of high-fidelity simulations. In each, the three colored curves for pretrained networks drop below the dotted target line much sooner than the black curve for training from scratch."
 lead_caption: "Lower is better. With pretraining (colors), the network reaches our target accuracy (dotted line) with far fewer detailed simulations than without it (<span class=\"in-dark\">white</span><span class=\"in-light\">black</span>). Left: detailed simulations with gravity only. Middle and right: simulations that include gas, using the dark matter alone or all the matter. Figure 2 of [Yamamoto and Bayer (2026)](https://arxiv.org/abs/2610.33955)."
 header:
@@ -29,7 +30,7 @@ papers:
     url: https://arxiv.org/abs/2507.00514
 ---
 
-A neural network that first studies quick, rough simulations of the Universe needs far fewer of the slow, expensive, detailed ones. In work led by Masaya Yamamoto at Princeton, we found that [a pretrained network can get by with only 5 to 15% of the detailed simulations](https://arxiv.org/abs/2610.33955) and still reach the same accuracy. I think of it as reading the introductory textbook before the difficult one.
+Detailed simulations of the Universe are slow and expensive, so we let a neural network warm up on quick, rough ones first. In work led by Masaya Yamamoto at Princeton, we found that [a pretrained network can get by with only 5 to 15% of the detailed simulations](https://arxiv.org/abs/2610.33955) and still reach the same accuracy. I think of it as reading the introductory textbook before the difficult one.
 
 ## One detailed simulation can cost as much as 3,000 rough ones
 
@@ -43,10 +44,10 @@ Even the cheapest version paid off. Its 2,000 rough simulations together cost le
 
 A related method, led by Leander Thiele at the University of Tokyo, [learns from cheap and expensive simulations at the same time](https://arxiv.org/abs/2507.00514). It improves on plain fine-tuning, especially when expensive simulations are scarce.
 
+## Beyond the standard model
+
+In an earlier study led by Veena Krishnaraj, then a Princeton undergraduate, we pretrained networks on the standard model of cosmology, the usual description of the Universe, and then taught them about possible new physics. This [cut the number of new simulations needed by up to about a factor of ten](https://arxiv.org/abs/2510.19168). It also showed us when a network has to unlearn what it knows before it can recognize something new, a story covered by [Gizmodo](https://gizmodo.com/ai-learned-how-the-universe-works-and-that-created-an-unexpected-problem-for-physicists-2000770643) and [Phys.org](https://phys.org/news/2026-06-physics-ai-unlearn.html).
+
 ## Toward a foundation model for cosmology
 
 Next, we would like to try the idea on full maps of matter, and to see whether one pretrained network can be adapted to many different surveys. That would be a step toward a foundation model for cosmology: train once on fast simulations, then adapt to each new question.
-
-## Beyond the standard model
-
-In an earlier study led by Veena Krishnaraj, then a Princeton undergraduate, we pretrained networks on the standard model of cosmology, the usual description of the Universe, and then taught them about possible new physics. This [cut the number of new simulations by up to about ten times](https://arxiv.org/abs/2510.19168). It also showed us when a network has to unlearn what it knows before it can recognize something new, a story covered by [Gizmodo](https://gizmodo.com/ai-learned-how-the-universe-works-and-that-created-an-unexpected-problem-for-physicists-2000770643) and [Phys.org](https://phys.org/news/2026-06-physics-ai-unlearn.html).

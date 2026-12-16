@@ -4,7 +4,7 @@ layout: default
 {%- comment -%}
 Front matter: title, description, importance (order on /publications/), recent: true (listed under Recent papers), group: earlier (optional), card (another picture for the cards only, optional), image (file in
 assets/img/projects without extension), image_ext: svg (optional), skies: true (the five HalfDome maps instead of a picture), banner (cmb, matter, tsz, ksz, cib, stars, equations), lead (another picture for the page, optional), lead_alt,
-lead_caption, plate: true (white background behind the lead), year, with (collaborators), papers: [{title, authors, year, url}], clip (an .mp4 in assets/img/projects, optional).
+lead_caption, plate: true (a panel behind the lead), lead_wide: true (for flat, wide figures), year, with (collaborators), papers: [{title, authors, year, url}], clip (an .mp4 in assets/img/projects, optional).
 {%- endcomment -%}
 {%- assign items = site.projects | sort: "importance" %}
 {%- assign next = items.first %}
@@ -12,7 +12,7 @@ lead_caption, plate: true (white background behind the lead), year, with (collab
 {% assign pic = "cmb" %}{% if page.group == "earlier" %}{% assign pic = "stars" %}{% endif %}{% assign pic = page.banner | default: pic %}{% assign sub = page.description | smartify %}
 {% include banner.html pic=pic title=page.title sub=sub %}
 <main id="main" class="wrap page project">
-  <figure class="lead{% if page.plate %} lead--plate{% endif %}">
+  <figure class="lead{% if page.plate %} lead--plate{% endif %}{% if page.lead_wide %} lead--wide{% endif %}">
     {% if page.clip %}<video src="{{ '/assets/img/projects/' | append: page.clip | relative_url }}" controls muted playsinline preload="none"></video>
     {% elsif page.skies %}{% include skies.html %}
     {% else %}{% assign lead = page.lead | default: page.image %}{% include pic.html name=lead ext=page.image_ext alt=page.lead_alt %}{% endif %}
@@ -21,7 +21,7 @@ lead_caption, plate: true (white background behind the lead), year, with (collab
   <div class="project__cols">
     <dl class="project__facts">
       <div><dt>Year</dt><dd>{{ page.year }}</dd></div>
-      {% if page.with %}<div><dt>With</dt><dd>{{ page.with }}</dd></div>{% endif %}
+      {% if page.with %}<div><dt>With</dt><dd><span>{{ page.with | replace: ', ', ',</span> <span>' | replace: ' and ', '</span> and <span>' }}</span></dd></div>{% endif %}
     </dl>
     <div class="project__text">
       <div class="prose">
