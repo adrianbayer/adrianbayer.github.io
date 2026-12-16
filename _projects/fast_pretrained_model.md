@@ -1,8 +1,9 @@
 ---
 layout: project
-title: "Fast Pretrained Model"
+title: "FastPM: Fast Pretrained Model for Cosmological SBI"
 description: "A neural network that first trains on thousands of quick, rough simulations of the Universe needs far fewer of the slow, detailed ones."
 importance: 5
+banner: cib
 image: fast_pretrained_model
 lead: fast_pretrained_model_fig
 plate: true
@@ -31,7 +32,7 @@ A neural network that first studies quick, rough simulations of the Universe nee
 
 ## One detailed simulation can cost as much as 3,000 rough ones
 
-We teach networks to measure the Universe by showing them simulated universes where we already know the answers. The most detailed ones follow gravity, gas, and the energy that stars and black holes pump into that gas. Each takes about 3,000 hours on a single processor core. The rough ones follow gravity alone, and the quickest take about one hour. They come from a simulation code called FastPM, which shares its initials with the Fast Pretrained Model.
+We teach networks to measure the Universe by showing them simulated universes where we already know the answers, an approach called simulation-based inference (SBI). The most detailed ones follow gravity, gas, and the energy that stars and black holes pump into that gas. Each takes about 3,000 hours on a single processor core. The rough ones follow gravity alone, and the quickest take about one hour. They come from a simulation code called FastPM, which shares its initials with the Fast Pretrained Model.
 
 ## First the rough version, then the careful one
 

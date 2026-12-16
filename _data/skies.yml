@@ -1,0 +1,6 @@
+# One patch of the HalfDome sky in five maps: files are assets/img/site/sky-<file>.webp (and -s for small)
+- {file: cmb, label: "Lensed cosmic microwave background"}
+- {file: matter, label: "Projected matter density"}
+- {file: tsz, label: "Hot gas: thermal Sunyaev-Zel'dovich effect"}
+- {file: ksz, label: "Moving gas: kinetic Sunyaev-Zel'dovich effect"}
+- {file: cib, label: "Dusty galaxies: cosmic infrared background"}

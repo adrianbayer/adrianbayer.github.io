@@ -1,11 +1,11 @@
 # The opening screen of the home page.
 film:
-  desktop: /assets/film/concrete-cosmos-open-1080-v2.mp4    # leave both empty to show only the still
-  phone: /assets/film/concrete-cosmos-open-phone-v2.mp4
-  still: /assets/film/open-desktop-v2                       # .webp and .jpg; the last frame of the excerpt
-  still_phone: /assets/film/open-phone-v2
-  loop: false                                               # false: play once and rest on the still
-  watch_url: "https://www.youtube.com/watch?v=sFYPvfZjFh0"  # add &t=36s to start where the excerpt stops
+  desktop: /assets/film/concrete-cosmos-open-1080-v3.mp4    # leave both empty to show only the still
+  phone: /assets/film/concrete-cosmos-open-phone-v3.mp4
+  still: /assets/film/open-desktop-v3                       # .webp and .jpg; the last frame of the excerpt
+  still_phone: /assets/film/open-phone-v3
+  silent_start: 6.1        # seconds. Without sound the film starts here, at the match strike; with sound, at the first words
+  watch_url: "https://www.youtube.com/watch?v=sFYPvfZjFh0"  # add &t=34s to start where the excerpt stops
   watch_label: "Watch the full film"
   watch_note: "6 min"
   credit: "Concrete Cosmos, a film by Adonis Williams and Adrian E. Bayer"

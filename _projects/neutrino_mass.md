@@ -3,9 +3,12 @@ layout: project
 title: "Cosmic Neutrinos"
 description: "How the structure of the Universe can weigh the neutrino, and which measurements really carry that information."
 importance: 7
+banner: matter
 image: neutrino_mass
-lead_alt: "Web of thin blue and purple filaments dotted with bright points, with a large glowing orange and white region where many filaments meet."
-lead_caption: "The cosmic web around the most massive galaxy cluster in the Illustris simulation: the density of dark matter, overlaid with the motion of the gas. Image: Illustris Collaboration."
+lead: neutrino_mass_fig
+plate: true
+lead_alt: "Two plots of power spectra for nodes, filaments, walls, voids and all matter, each beside a colored map of one slice of the simulation in which purple voids are surrounded by green walls, blue filaments and red nodes."
+lead_caption: "The cosmic web of a simulated universe, sorted into nodes (red), filaments (blue), walls (green) and voids (purple). Right: one slice, about 1.5 billion light-years across, sorted with a finer (top) and a coarser (bottom) smoothing. Left: how strongly matter clusters in each part, compared with all the matter (black). Figure 1 of [Sunseri et al. (2025)](https://arxiv.org/abs/2503.11778)."
 header:
   teaser: /assets/img/projects/neutrino_mass.jpg
 year: "2020–2025"

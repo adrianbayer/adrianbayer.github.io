@@ -1,0 +1,8 @@
+{%- comment -%} Five HalfDome maps of one patch of sky, dissolving into each other. include skies.html size="-s" (small files) {%- endcomment -%}
+<div class="skies">
+  {%- for s in site.data.skies %}
+  <img{% if forloop.first %} class="is-on" src{% else %} data-src{% endif %}="{{ '/assets/img/site/sky-' | append: s.file | append: include.size | append: '.webp' | relative_url }}" data-label="{{ s.label }}" alt="{% if forloop.first %}One patch of sky from the HalfDome simulation, shown in five maps in turn{% endif %}">
+  {%- endfor %}
+  <span class="skies__label" aria-hidden="true">{{ site.data.skies.first.label }}</span>
+  <button class="skies__btn" type="button" hidden aria-label="Pause the maps"><svg viewBox="0 0 16 16" width="14" height="14" aria-hidden="true"><path class="i-pause" d="M3 2h3.500v12H3zM9.500 2H13v12H9.500z" fill="currentColor"/><path class="i-play" d="M3 1.500 14 8 3 14.500z" fill="currentColor"/></svg></button>
+</div>

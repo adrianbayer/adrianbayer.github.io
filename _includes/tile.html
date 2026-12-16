@@ -1,5 +1,5 @@
 <li class="tile">
-      <div class="tile__pic">{% include pic.html name=include.p.image alt="" lazy=true %}</div>
+      <div class="tile__pic">{% if include.p.skies %}{% include skies.html size="-s" %}{% else %}{% include pic.html name=include.p.image ext=include.p.image_ext alt="" lazy=true %}{% endif %}</div>
       <div class="tile__text"><h2><a href="{{ include.p.url | relative_url }}">{{ include.p.title }}</a></h2>
       <p>{{ include.p.description | smartify }}</p></div>
     </li>

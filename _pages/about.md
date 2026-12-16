@@ -12,4 +12,4 @@ My research lies at the intersection of astrophysics, particle physics, and data
 
 As an undergraduate I worked in experimental high energy physics, developing particle detectors to uncover the nature of dark matter and neutrinos. For my Masters degree I worked in theoretical physics, to understand the quantum nature of gravity and black hole entropy. I then did my PhD in physics at [UC Berkeley](https://www.berkeley.edu/). From there I moved to New York as a Flatiron Research Fellow at the [Center for Computational Astrophysics (CCA)](https://www.simonsfoundation.org/flatiron/computational-astrophysics/) at the Flatiron Institute, and was also a postdoctoral researcher at [Princeton University](https://www.princeton.edu/), before starting my current fellowships.
 
-If you'd like to read more about my projects, please check out the 'Projects' tab above, or read my papers using the 'Publications' tab.
+If you'd like to read more about my projects, please check out the [Projects](/projects/) tab above, or read my papers using the [Publications](/publications/) tab.

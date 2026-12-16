@@ -3,11 +3,10 @@ layout: project
 title: "HalfDome: Multi-Survey Simulations"
 description: "Large public simulations of the whole sky, made so that different cosmological surveys can be analyzed together."
 importance: 6
+banner: tsz
 image: halfdome
-lead: halfdome_fig
-plate: true
-lead_alt: "Four oval full-sky maps in red and blue: matter density, halo density, mass sheet and velocity sheet. The patterns in the first three line up; the velocity pattern is smoother."
-lead_caption: "Full-sky maps from one HalfDome simulation, in a thin shell seen as it was about 8 billion years ago (redshift 1). Top: the density of matter, from a sample of the particles, and the density of halos. Bottom: the density of all the matter, and how fast it moves toward or away from us. Figure 2 of [Bayer, Zhong et al. (2024)](https://arxiv.org/abs/2407.17462)."
+skies: true
+lead_caption: "The same patch of sky in five HalfDome maps, all made from one simulated universe. Watch the large cluster on the left: it glows in the hot-gas map and turns deep blue in the moving-gas map."
 header:
   teaser: /assets/img/projects/halfdome.jpg
 year: "2024–2025"

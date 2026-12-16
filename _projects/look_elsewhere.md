@@ -3,13 +3,13 @@ layout: project
 title: "Look Elsewhere"
 description: "If you look hard enough you can find evidence for anything..."
 importance: 8
+banner: cmb
 image: look_elsewhere
-lead: look_elsewhere_fig
-plate: true
-lead_alt: "Left, a plot with dozens of narrow pink peaks, one a little taller than the rest. Right, a line plot in which the corrected significance settles close to the true value as more peaks are used."
-lead_caption: "Left: a search for a repeating pattern in data from the Planck satellite. Every peak is a possible signal, and the tallest one looks like a 4 sigma detection. Right: our quicker method uses the heights of the other peaks to correct for having looked in so many places, which brings it down to 1.3 sigma. Figure 8 of [Bayer et al. (2021)](https://arxiv.org/abs/2108.06333)."
+image_ext: svg
+lead_alt: "Drawing of two eyes glancing to the right at a jagged, noisy line in which one peak, shown in orange, is much taller than the rest."
+lead_caption: "A drawing of the problem: a long line of noise with one tall peak. It could be a signal, or we may just have looked in a lot of places."
 header:
-  teaser: /assets/img/projects/look_elsewhere.jpg
+  teaser: /assets/img/projects/look_elsewhere_fig.jpg
 year: "2020–2024"
 with: "Jakob Robnik, Maria Charisi, Zoltán Haiman, Allison Lin and others"
 papers:
@@ -42,6 +42,9 @@ During my PhD, we worked out [how to correct for the effect using the data alone
 We tested this on simulations and on real data from the Planck satellite, which mapped the oldest light in the Universe. One peak, a possible trace of the Universe's first moments, looked like a 4 sigma signal. After the correction it was 1.3 sigma, which chance produces about one time in five. When we repeated the search on a later release of Planck data, we found no evidence for such a signal.
 
 Then, with Jakob Robnik, we found [a quicker method that uses only the heights of the peaks](https://arxiv.org/abs/2108.06333). Most peaks are noise, so the runners-up tell you how tall a noise peak can get. If the winner barely beats them, don't get excited. This costs almost no extra computing, and it worked well in simulated searches for planets around a star like Kepler-90, which NASA's Kepler telescope watched for about four years. It is approximate, though, and assumes the smaller peaks really are noise.
+
+{% capture cap %}Left: a search for a repeating pattern in data from the Planck satellite. Every peak is a possible signal, and the tallest one looks like a 4 sigma detection. Right: our quicker method uses the heights of the other peaks to correct for having looked in so many places, which brings it down to 1.3 sigma. Figure 8 of [Bayer et al. (2021)](https://arxiv.org/abs/2108.06333).{% endcapture %}
+{% include fig.html image="look_elsewhere_fig" plate=true caption=cap alt="Left, a plot with dozens of narrow pink peaks, one a little taller than the rest. Right, a line plot in which the corrected significance settles close to the true value as more peaks are used." %}
 
 ## Thirty-three possible black hole pairs, reconsidered
 

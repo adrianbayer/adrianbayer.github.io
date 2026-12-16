@@ -3,6 +3,7 @@ layout: project
 title: "DESIgning the Multimodal Cosmos"
 description: "A digital twin of part of our Universe, grown from real DESI galaxies and tested against observations it was never shown."
 importance: 1
+banner: ksz
 image: multimodal_cosmos
 lead: multimodal_cosmos_fig
 plate: true

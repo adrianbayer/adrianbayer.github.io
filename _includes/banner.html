@@ -1,5 +1,6 @@
-{%- comment -%} Page header over a frame of the film. include banner.html pic= (equations, simulation, stars, web) title= sub= {%- endcomment -%}
-{%- assign b = '/assets/img/site/head-' | append: include.pic | relative_url -%}
+{%- comment -%} Page header over a HalfDome map (cmb, matter, tsz, ksz, cib) or a frame of the film (equations, stars). include banner.html pic= title= sub= {%- endcomment -%}
+{%- assign b = '/assets/img/site/sky-' -%}{%- if include.pic == 'equations' or include.pic == 'stars' -%}{%- assign b = '/assets/img/site/head-' -%}{%- endif -%}
+{%- assign b = b | append: include.pic | relative_url -%}
 <header class="banner">
   <picture class="banner__pic" aria-hidden="true"><source type="image/webp" srcset="{{ b }}.webp"><img src="{{ b }}.jpg" width="1920" height="1080" alt=""></picture>
   <div class="banner__text wrap"><h1>{{ include.title }}</h1>{% if include.sub and include.sub != "" %}<div class="banner__sub">{{ include.sub }}</div>{% endif %}</div>

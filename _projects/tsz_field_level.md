@@ -3,6 +3,7 @@ layout: project
 title: "Field-Level Inference Under Pressure"
 description: "On clean simulated maps of hot gas, a neural network beats simple statistics. With realistic noise, the best combination of simple statistics does about as well."
 importance: 4
+banner: tsz
 image: tsz_field_level
 lead: tsz_field_level_fig
 plate: true

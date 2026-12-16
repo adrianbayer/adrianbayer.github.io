@@ -3,6 +3,7 @@ layout: project
 title: "Optimal and Robust Cosmology"
 description: "Using whole maps of the Universe instead of short summaries, and testing when the answers can be trusted."
 importance: 3
+banner: matter
 image: field_level_inference
 lead: field_level_inference_fig
 plate: true
