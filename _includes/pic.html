@@ -1,4 +1,6 @@
-{%- comment -%} A picture from assets/img/projects. include pic.html name= alt= ext= (svg) lazy= {%- endcomment -%}
+{%- comment -%} A picture from assets/img/projects. include pic.html name= alt= ext= (svg) lazy=
+Figures listed in _data/light_figures.yml come twice; the one for the other look stays hidden and is not downloaded. {%- endcomment -%}
 {%- assign base = '/assets/img/projects/' | append: include.name | relative_url -%}
-{%- if include.ext == 'svg' -%}<img src="{{ base }}.svg" width="1500" height="1000" alt="{{ include.alt | escape }}"{% if include.lazy %} loading="lazy"{% endif %}>
-{%- else -%}<picture><source type="image/webp" srcset="{{ base }}.webp"><img src="{{ base }}.jpg" alt="{{ include.alt | escape }}"{% if include.lazy %} loading="lazy"{% endif %}></picture>{%- endif -%}
+{%- assign two = false -%}{%- if site.data.light_figures contains include.name -%}{%- assign two = true -%}{%- endif -%}
+{%- if include.ext == 'svg' -%}<img{% if two %} class="in-dark"{% endif %} src="{{ base }}.svg" width="1500" height="1000" alt="{{ include.alt | escape }}" loading="lazy">{%- if two -%}<img class="in-light" src="{{ base }}-light.svg" width="1500" height="1000" alt="{{ include.alt | escape }}" loading="lazy">{%- endif -%}
+{%- else -%}<picture{% if two %} class="in-dark"{% endif %}><source type="image/webp" srcset="{{ base }}.webp"><img src="{{ base }}.jpg" alt="{{ include.alt | escape }}"{% if include.lazy or two %} loading="lazy"{% endif %}></picture>{%- if two -%}<picture class="in-light"><source type="image/webp" srcset="{{ base }}-light.webp"><img src="{{ base }}-light.jpg" alt="{{ include.alt | escape }}" loading="lazy"></picture>{%- endif -%}{%- endif -%}

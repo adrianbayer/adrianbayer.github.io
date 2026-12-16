@@ -1,0 +1,19 @@
+---
+layout: default
+---
+{%- comment -%} Recent papers are the pages in _projects with "recent: true"; all others are listed under Projects. Order: "importance". {%- endcomment -%}
+{%- assign items = site.projects | sort: "importance" %}
+{%- assign recent = items | where: "recent", true %}
+{%- assign themes = items | where_exp: "p", "p.recent != true" %}
+{% include banner.html pic=page.banner title=page.title sub=page.intro %}
+<main id="main" class="wrap page">
+  <div class="prose pubs__list">
+{{ content }}
+  </div>
+  <section class="pubs"><h2 id="recent">Recent papers</h2>
+    <ul class="tiles">{% for p in recent %}{% include tile.html p=p %}{% endfor %}</ul>
+  </section>
+  <section class="pubs"><h2 id="projects">Projects</h2>
+    <ul class="tiles">{% for p in themes %}{% include tile.html p=p %}{% endfor %}</ul>
+  </section>
+</main>

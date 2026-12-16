@@ -36,10 +36,10 @@ layout: default
   </section>
 
   <section class="latest">
-    <div class="latest__head"><h2>Projects</h2><a href="{{ '/projects/' | relative_url }}">All projects</a></div>
-    <ul class="tiles tiles--three">
-    {%- assign items = site.projects | sort: "importance" %}
-    {%- for p in items limit: 3 %}
+    <div class="latest__head"><h2>Recent papers</h2><a href="{{ '/publications/' | relative_url }}">All publications</a></div>
+    <ul class="tiles">
+    {%- assign items = site.projects | where: "recent", true | sort: "importance" %}
+    {%- for p in items %}
     {% include tile.html p=p %}
     {%- endfor %}
     </ul>

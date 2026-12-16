@@ -2,8 +2,8 @@
 <script>
 (function(d){
   try{ if(localStorage.getItem('look')==='light') d.setAttribute('data-theme','light'); }catch(e){}
-  // Pages slide sideways in menu order: Home, Publications, Projects, then the projects themselves.
-  var order={"/":0,"/publications/":1,"/projects/":2{% assign items = site.projects | sort: "importance" %}{% for p in items %},"{{ p.url }}":{{ forloop.index | plus: 2 }}{% endfor %}}, here=order[location.pathname], from;
+  // Pages slide sideways in menu order: Home, Publications, then the papers and projects.
+  var order={"/":0,"/publications/":1{% assign items = site.projects | sort: "importance" %}{% for p in items %},"{{ p.url }}":{{ forloop.index | plus: 1 }}{% endfor %}}, here=order[location.pathname], from;
   try{ from=order[sessionStorage.getItem('from')]; addEventListener('pagehide',function(){ sessionStorage.setItem('from',location.pathname); }); }catch(e){}
   if(here===undefined||from===undefined||here===from) return;
   var way=here>from?'forward':'back';

@@ -7,7 +7,5 @@ main:
     url: /#news
   - title: "Publications"
     url: /publications/
-  - title: "Projects"
-    url: /projects/
   - title: "CV"
     url: /assets/pdf/CV_AdrianBayer.pdf

@@ -20,7 +20,7 @@
       start() { if (!timer) timer = setInterval(() => show(at + 1), every); }, stop() { clearInterval(timer); timer = 0; } };
   };
   if ('IntersectionObserver' in window) document.querySelectorAll('.skies').forEach(box => {
-    const btn = box.querySelector('.skies__btn'), name = box.querySelector('.skies__label'), c = cycle(box, 4500, t => { name.textContent = t; });
+    const at = box.closest('.banner') || box, btn = at.querySelector('.skies__btn'), name = at.querySelector('.skies__label'), c = cycle(box, at === box ? 4500 : 6000, t => { name.textContent = t; });
     let want = !still.matches, seen = false, begun = false;
     const sync = () => {
       if (want && seen && !document.hidden) { if (!begun) { begun = true; c.show(0); } c.start(); } else c.stop();

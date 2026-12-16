@@ -5,7 +5,6 @@ film:
   still: /assets/film/open-desktop-v3                       # .webp and .jpg; the last frame of the excerpt
   still_phone: /assets/film/open-phone-v3
   silent_start: 6.1        # seconds. Without sound the film starts here, at the match strike; with sound, at the first words
-  watch_url: "https://www.youtube.com/watch?v=sFYPvfZjFh0"  # add &t=34s to start where the excerpt stops
-  watch_label: "Watch the full film"
-  watch_note: "6 min"
+  more_url: "https://www.simonsfoundation.org/2026/06/03/watch-concrete-cosmos-a-short-film-on-the-shared-frequencies-of-the-universe-and-the-human-experience/"
+  more_label: "Read more about the film"
   credit: "Concrete Cosmos, a film by Adonis Williams and Adrian E. Bayer"

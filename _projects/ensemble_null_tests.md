@@ -2,7 +2,8 @@
 layout: project
 title: "Ensemble Null Tests"
 description: "Checking whether data behave as expected by comparing whole collections of measurements, from the early Universe to nearby stars and human cells."
-importance: 2
+importance: 3
+recent: true
 banner: cmb
 image: ensemble_null_tests
 lead: ensemble_null_tests_fig

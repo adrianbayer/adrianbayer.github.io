@@ -8,7 +8,7 @@ image: neutrino_mass
 lead: neutrino_mass_fig
 plate: true
 lead_alt: "Two plots of power spectra for nodes, filaments, walls, voids and all matter, each beside a colored map of one slice of the simulation in which purple voids are surrounded by green walls, blue filaments and red nodes."
-lead_caption: "The cosmic web of a simulated universe, sorted into nodes (red), filaments (blue), walls (green) and voids (purple). Right: one slice, about 1.5 billion light-years across, sorted with a finer (top) and a coarser (bottom) smoothing. Left: how strongly matter clusters in each part, compared with all the matter (white). Figure 1 of [Sunseri et al. (2025)](https://arxiv.org/abs/2503.11778)."
+lead_caption: "The cosmic web of a simulated universe, sorted into nodes (red), filaments (blue), walls (green) and voids (purple). Right: one slice, about 1.5 billion light-years across, sorted with a finer (top) and a coarser (bottom) smoothing. Left: how strongly matter clusters in each part, compared with all the matter (<span class=\"in-dark\">white</span><span class=\"in-light\">black</span>). Figure 1 of [Sunseri et al. (2025)](https://arxiv.org/abs/2503.11778)."
 header:
   teaser: /assets/img/projects/neutrino_mass.jpg
 year: "2020–2025"
@@ -50,8 +50,8 @@ I led the work that [added neutrinos to FastPM](https://arxiv.org/abs/2007.13394
 
 Using the Quijote simulations, I [combined the clustering of matter with counts of halos and voids](https://arxiv.org/abs/2102.05049). Halos are dense clumps of dark matter where galaxies form, and voids are large, nearly empty regions. Each responds to neutrinos differently, as the figure shows. In an idealized forecast, the three together would pin down the neutrino mass 43 times more tightly than clustering alone.
 
-{% capture cap %}Forecast from simulations of the neutrino mass (vertical) against how clumpy the Universe is today (σ₈, horizontal). Each colored region shows what one measurement alone would allow: matter clustering (red), halo counts (blue) or void counts (green). They tilt at different angles, so together they allow only the small white region, enlarged in the inset. Negative masses are an artifact of the forecasting method. From Figure 6 of [Bayer et al. (2021)](https://arxiv.org/abs/2102.05049).{% endcapture %}
-{% include fig.html image="neutrino_fisher" plate=true caption=cap alt="Plot of neutrino mass against σ₈ with long red, blue and green ellipses tilted at different angles, crossing at one point where a tiny white ellipse is enlarged in an inset." %}
+{% capture cap %}Forecast from simulations of the neutrino mass (vertical) against how clumpy the Universe is today (σ₈, horizontal). Each colored region shows what one measurement alone would allow: matter clustering (red), halo counts (blue) or void counts (green). They tilt at different angles, so together they allow only the small <span class="in-dark">white</span><span class="in-light">black</span> region, enlarged in the inset. Negative masses are an artifact of the forecasting method. From Figure 6 of [Bayer et al. (2021)](https://arxiv.org/abs/2102.05049).{% endcapture %}
+{% include fig.html image="neutrino_fisher" plate=true caption=cap alt="Plot of neutrino mass against σ₈ with long red, blue and green ellipses tilted at different angles, crossing at one point where the tiny combined region is enlarged in an inset." %}
 
 ## Beware of fake nus
 
