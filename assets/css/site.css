@@ -193,7 +193,11 @@ figcaption{font:400 .875rem/1.45 var(--sans);color:var(--soft);margin-top:.75rem
 .pubs{margin-top:clamp(3rem,6vw,5rem)}
 .pubs h2[id]{font-size:clamp(1.875rem,3.6vw,3rem);letter-spacing:-.016em;margin-bottom:.9em}
 .pubs .tile h2{letter-spacing:-.008em}
-.pubs__list{font-size:1.25rem}
+/* the line with the two lists of publications: large, with the links as buttons in the sentence */
+.pubs__list p{max-width:none;font-size:clamp(1.5rem,2.9vw,2.375rem);font-weight:580;line-height:1.75;letter-spacing:-.01em;text-wrap:balance}
+.pubs__list a{display:inline-flex;align-items:center;gap:.4em;padding:.1em .7em .12em;margin-inline:.08em;border-radius:999px;background:var(--text);color:var(--page);line-height:1.35;text-decoration:none;white-space:nowrap;transition:background .2s}
+.pubs__list a::after{content:"";width:.5em;height:.5em;background:currentColor;clip-path:polygon(18% 0,100% 0,100% 82%,80% 82%,80% 34%,14% 100%,0 86%,66% 20%,18% 20%)}
+.pubs__list a:hover{background:var(--link)}
 
 /* figures follow the light/dark switch */
 :root:not([data-theme=light]) .in-light,[data-theme=light] .in-dark{display:none!important}
