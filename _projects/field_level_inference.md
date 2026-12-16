@@ -4,8 +4,10 @@ title: "Optimal and Robust Cosmology"
 description: "Using whole maps of the Universe instead of short summaries, and testing when the answers can be trusted."
 importance: 3
 image: field_level_inference
-lead_alt: "A picture split down the middle: on the left, a bright, clumpy web of simulated galaxies on a dark background; on the right, a smoother, grainy purple and orange field with gentle changes in density."
-lead_caption: "One slice of a simulated universe, split down the middle. The left half shows the galaxies. The right half shows the smoother early pattern of matter that we try to recover from them (the \"linear density field\"). Brighter means denser. Adapted from Figure 2 of [Bayer et al. (2026)](https://arxiv.org/abs/2603.15732)."
+lead: field_level_inference_fig
+plate: true
+lead_alt: "Five square maps in a row, in black, purple and orange: the galaxy field, three reconstructions labeled traditional, explicit field-level and implicit field-level, and the linear field. The reconstructions look more like the linear field from left to right."
+lead_caption: "One slice of a simulated universe. Starting from the galaxies (far left), three methods try to recover the smooth early pattern of matter, called the linear field (far right): the traditional method, simulate-and-adjust (\"explicit\"), and a neural network (\"implicit\"). Each comes closer than the one before. Figure 2 of [Bayer et al. (2026)](https://arxiv.org/abs/2603.15732)."
 header:
   teaser: /assets/img/projects/field_level_inference.jpg
 facts:

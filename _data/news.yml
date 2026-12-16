@@ -3,6 +3,7 @@
   text: "Named one of the top three young scientists in the Physical Sciences & Engineering across NY, NJ, and CT."
   url: "https://www.nyas.org/press-release/blavatnik-regional-awards-for-young-scientists-announce-2026-honorees/"
   date: "September 2026"
+  image: /assets/img/site/news-blavatnik.jpg
 - title: "AI Learned How the Universe Works—and That Created an Unexpected Problem for Physicists"
   text: "Gizmodo: AI trained on standard cosmology can develop biases that hide new physics."
   url: "https://gizmodo.com/ai-learned-how-the-universe-works-and-that-created-an-unexpected-problem-for-physicists-2000770643"
@@ -27,3 +28,4 @@
   text: "My prize-winning video on what I got up to during my PhD, on Facebook."
   url: "https://www.facebook.com/theadrianbayer/videos/10211333357568703/"
   date: "2019"
+  image: /assets/img/site/news-berkeley-video.jpg

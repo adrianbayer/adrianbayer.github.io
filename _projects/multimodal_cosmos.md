@@ -4,8 +4,10 @@ title: "DESIgning the Multimodal Cosmos"
 description: "A digital twin of part of our Universe, grown from real DESI galaxies and tested against observations it was never shown."
 importance: 1
 image: multimodal_cosmos
-lead_alt: "A wide strip of sky: small dots marking DESI galaxies on the left fade on the right into a smooth, blotchy map of early matter density in black, purple, orange and yellow."
-lead_caption: "One patch of sky, 15 by 6 degrees. The galaxies DESI observed, on the left, dissolve on the right into our estimate of the early matter density in the same strip of sky, where brighter colors mean denser regions. This is an artistic blend of the two upper panels of Figure 1 in [Bayer et al. (2026)](https://arxiv.org/abs/2612.13687)."
+lead: multimodal_cosmos_fig
+plate: true
+lead_alt: "Flow chart. At the top, a scatter of DESI galaxies leads by neural inference to a map of initial density in black, red and white. Nonlinear gravitational evolution then leads to three maps at the bottom: CMB lensing, galaxy weak lensing and a kSZ velocity template."
+lead_caption: "How the digital twin is made, shown for one 15 by 6 degree patch of sky. Top: the galaxies DESI observed, and the early matter density that a neural network infers from them. Gravity then runs forward, and the result predicts three things we can check: lensing of the cosmic microwave background, lensing of galaxies, and the motions behind the kSZ effect. Figure 1 of [Bayer et al. (2026)](https://arxiv.org/abs/2612.13687)."
 header:
   teaser: /assets/img/projects/multimodal_cosmos.jpg
 facts:

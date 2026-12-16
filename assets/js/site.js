@@ -3,41 +3,38 @@
   const root = document.documentElement, body = document.body;
   const store = (k, v) => { try { return v === undefined ? localStorage.getItem(k) : localStorage.setItem(k, v); } catch (e) { return null; } };
 
-  // light / dark
-  const paintTheme = dark => dark ? root.setAttribute('data-theme', 'dark') : root.removeAttribute('data-theme');
+  // dark unless the visitor picks light
   document.querySelector('.theme').addEventListener('click', () => {
-    const dark = root.dataset.theme !== 'dark';
-    paintTheme(dark); store('theme', dark ? 'dark' : 'light');
+    const light = root.dataset.theme !== 'light';
+    if (light) root.dataset.theme = 'light'; else delete root.dataset.theme;
+    store('look', light ? 'light' : 'dark');
   });
-  matchMedia('(prefers-color-scheme: dark)').addEventListener('change', e => { if (!store('theme')) paintTheme(e.matches); });
 
   addEventListener('load', () => setTimeout(() => root.classList.add('loaded'), 300));
 
-  const hero = document.querySelector('.hero');
-  if (!hero || !('IntersectionObserver' in window)) return;
-
-  // the bar is transparent while it sits on the opening
-  const bar = document.querySelector('.bar');
-  const edge = () => body.classList.toggle('at-top', hero.getBoundingClientRect().bottom > bar.offsetHeight);
+  // the bar is transparent while it sits on the opening or on a page header
+  const hero = document.querySelector('.hero'), top = hero || document.querySelector('.banner'), bar = document.querySelector('.bar');
+  if (!top) return;
+  const edge = () => body.classList.toggle('at-top', top.getBoundingClientRect().bottom > bar.offsetHeight);
   edge(); addEventListener('scroll', edge, { passive: true }); addEventListener('resize', edge);
 
   // the film: starts in black, plays once, comes to rest on the still (its own last frame)
-  if (!hero.dataset.film) return;
-  const btn = hero.querySelector('.hero__toggle'), label = hero.querySelector('.hero__label'), media = hero.querySelector('.hero__media');
+  if (!hero || !hero.dataset.film || !('IntersectionObserver' in window)) return;
+  const btn = hero.querySelector('.hero__toggle'), sound = hero.querySelector('.hero__sound'), media = hero.querySelector('.hero__media');
   const loop = hero.dataset.loop === 'true';
-  let want = hero.classList.contains('is-film'), ended = false, inView = false, video = null, slow = 0;
+  let want = hero.classList.contains('is-film'), ended = false, muted = true, inView = false, video = null, slow = 0;
   const showStill = () => hero.classList.remove('is-film');
   const paint = () => {
-    btn.hidden = false;
-    label.textContent = ended ? 'Replay film' : want ? 'Pause film' : 'Play film';
-    btn.classList.toggle('is-paused', ended || !want);
+    const say = (b, word) => { b.hidden = false; b.querySelector('.hero__label').textContent = word; b.setAttribute('aria-label', word + ' film'); };
+    say(btn, ended ? 'Replay' : want ? 'Pause' : 'Play'); btn.classList.toggle('is-paused', ended || !want);
+    say(sound, muted ? 'Unmute' : 'Mute'); sound.classList.toggle('is-muted', muted);
   };
-  const fail = () => { clearTimeout(slow); showStill(); if (video) video.remove(); video = null; btn.hidden = true; want = false; };
+  const fail = () => { clearTimeout(slow); showStill(); if (video) video.remove(); video = null; btn.hidden = sound.hidden = true; want = false; };
   const build = () => {
     const tall = matchMedia('(orientation: portrait) and (max-width: 767px)').matches;
     video = document.createElement('video');
-    video.muted = video.defaultMuted = video.playsInline = true;
-    video.setAttribute('muted', ''); video.setAttribute('playsinline', '');
+    video.defaultMuted = video.playsInline = true; video.muted = muted;   // browsers only start a film by themselves when it is silent
+    if (muted) video.setAttribute('muted', ''); video.setAttribute('playsinline', '');
     video.disablePictureInPicture = video.disableRemotePlayback = true;
     video.tabIndex = -1; video.preload = 'auto'; video.loop = loop;
     video.addEventListener('playing', () => { clearTimeout(slow); hero.classList.add('is-film'); });
@@ -56,6 +53,11 @@
     } else if (video && !go && !video.paused) video.pause();
     if (video || !want) paint();
   };
+  sound.addEventListener('click', () => {
+    muted = !muted; if (video) video.muted = muted;
+    if (!muted) { if (ended) { ended = false; video.currentTime = 0; } want = true; }   // asking for sound also plays
+    sync();
+  });
   btn.addEventListener('click', () => {
     if (ended) { ended = false; want = true; video.currentTime = 0; }
     else { want = !want; store('film', want ? 'play' : 'pause'); }

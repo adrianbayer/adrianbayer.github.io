@@ -4,11 +4,12 @@ title: "Look Elsewhere"
 description: "If you look hard enough you can find evidence for anything..."
 importance: 8
 image: look_elsewhere
-image_ext: svg
-lead_alt: "Drawing of two eyes glancing to the right at a jagged, noisy line in which one peak, shown in orange, is much taller than the rest."
-lead_caption: "A drawing of the problem: a long line of noise with one tall peak. It could be a signal, or we may just have looked in a lot of places."
+lead: look_elsewhere_fig
+plate: true
+lead_alt: "Left, a plot with dozens of narrow pink peaks, one a little taller than the rest. Right, a line plot in which the corrected significance settles close to the true value as more peaks are used."
+lead_caption: "Left: a search for a repeating pattern in data from the Planck satellite. Every peak is a possible signal, and the tallest one looks like a 4 sigma detection. Right: our quicker method uses the heights of the other peaks to correct for having looked in so many places, which brings it down to 1.3 sigma. Figure 8 of [Bayer et al. (2021)](https://arxiv.org/abs/2108.06333)."
 header:
-  teaser: /assets/img/site/share.jpg
+  teaser: /assets/img/projects/look_elsewhere.jpg
 facts:
   year: "2020–2024"
   data: "Simulations, plus real data from the Planck satellite and the Palomar Transient Factory"

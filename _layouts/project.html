@@ -9,11 +9,9 @@ lead_caption, plate: true (white background behind the lead), facts: {year, data
 {%- assign items = site.projects | sort: "importance" %}
 {%- assign next = items.first %}
 {%- for p in items %}{% if p.url == page.url %}{% unless forloop.last %}{% assign next = items[forloop.index] %}{% endunless %}{% endif %}{% endfor %}
+{% assign pic = "web" %}{% if page.group == "earlier" %}{% assign pic = "stars" %}{% endif %}{% assign pic = page.banner | default: pic %}{% assign sub = page.description | smartify %}
+{% include banner.html pic=pic title=page.title sub=sub %}
 <main id="main" class="wrap page project">
-  <header class="page__head">
-    <h1>{{ page.title }}</h1>
-    <p class="page__sub">{{ page.description | smartify }}</p>
-  </header>
   <figure class="lead{% if page.plate %} lead--plate{% endif %}">
     {% if page.clip %}<video src="{{ '/assets/img/projects/' | append: page.clip | relative_url }}" controls muted playsinline preload="none"></video>
     {% else %}{% assign lead = page.lead | default: page.image %}{% include pic.html name=lead ext=page.image_ext alt=page.lead_alt %}{% endif %}

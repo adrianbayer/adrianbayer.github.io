@@ -4,8 +4,10 @@ title: "Field-Level Inference Under Pressure"
 description: "On clean simulated maps of hot gas, a neural network beats simple statistics. With realistic noise, the best combination of simple statistics does about as well."
 importance: 4
 image: tsz_field_level
-lead_alt: "Map with a dark purple background, scattered with many faint blue-green blobs and a few bright yellow-green spots."
-lead_caption: "Part of one simulated map of the thermal Sunyaev-Zel'dovich effect. The bright spots are hot gas in groups and clusters of galaxies. From Figure 1 of [Embil Villagra et al. (2026)](https://arxiv.org/abs/2610.40617)."
+lead: tsz_field_level_fig
+plate: true
+lead_alt: "Flow chart. A simulated tSZ map goes either to summary statistics or to a ResNet-18 neural network, then through a compressor and a conditional neural spline flow to a posterior for the cosmological parameters. Both parts are trained together."
+lead_caption: "How the comparison works. Each simulated map is summarized in one of two ways: by simple statistics (top) or by a neural network (bottom). Both summaries then go through the same steps to give the range of likely answers. Figure 1 of [Embil Villagra et al. (2026)](https://arxiv.org/abs/2610.40617)."
 header:
   teaser: /assets/img/projects/tsz_field_level.jpg
 facts:

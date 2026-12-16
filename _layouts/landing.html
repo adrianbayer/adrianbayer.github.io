@@ -32,18 +32,20 @@ layout: default
           <p>{{ n.text | smartify }}</p>
         </div>
         {%- if n.image %}
-        <div class="item__pic"><img src="{{ n.image }}" alt="" loading="lazy" decoding="async" onerror="this.parentNode.remove()"></div>
+        <div class="item__pic"><img src="{% if n.image contains '://' %}{{ n.image }}{% else %}{{ n.image | relative_url }}{% endif %}" alt="" loading="lazy" decoding="async" onerror="this.parentNode.remove()"></div>
         {%- endif %}
       </li>
       {%- endfor %}
     </ol>
   </section>
-</main>
 
-<section class="band" aria-label="Projects">
-  <a class="band__link" href="{{ '/projects/' | relative_url }}">
-    <picture><source type="image/webp" srcset="{{ '/assets/img/site/desi-patch.webp' | relative_url }}"><img src="{{ '/assets/img/site/desi-patch.jpg' | relative_url }}" width="2400" height="960" alt="One patch of sky: on the left, thousands of galaxies as points of light; on the right, the same patch continues as a glowing map of matter in the early Universe" loading="lazy"></picture>
-    <span class="band__text wrap"><span class="band__line">From the galaxies we see to the Universe they grew from.</span><span class="band__go">All projects</span></span>
-  </a>
-  <div class="band__cap wrap"><p>One patch of sky, 15 by 6 degrees. Left: galaxies observed by DESI. Right: the early matter density inferred from them with AI. Data from <a href="https://arxiv.org/abs/2612.13687">Bayer, Eisenstein &amp; Parker (2026)</a>.</p></div>
-</section>
+  <section class="latest">
+    <div class="latest__head"><h2>Projects</h2><a href="{{ '/projects/' | relative_url }}">All projects</a></div>
+    <ul class="tiles tiles--three">
+    {%- assign items = site.projects | sort: "importance" %}
+    {%- for p in items limit: 3 %}
+    {% include tile.html p=p %}
+    {%- endfor %}
+    </ul>
+  </section>
+</main>

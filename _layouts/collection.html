@@ -4,18 +4,12 @@ layout: default
 {%- assign items = site[page.collection] | sort: page.sort_by %}
 {%- assign now = items | where_exp: "p", "p.group != 'earlier'" %}
 {%- assign earlier = items | where: "group", "earlier" %}
+{% assign pic = page.banner | default: "simulation" %}
+{% include banner.html pic=pic title=page.title sub=content %}
 <main id="main" class="wrap page">
-  <header class="page__head">
-    <h1>{{ page.title }}</h1>
-    <div class="page__sub">{{ content }}</div>
-  </header>
-  <ul class="tiles">
+  <ul class="tiles tiles--all">
     {%- for p in now %}
-    <li class="tile">
-      <div class="tile__pic">{% include pic.html name=p.image ext=p.image_ext alt="" %}</div>
-      <h2><a href="{{ p.url | relative_url }}">{{ p.title }}</a></h2>
-      <p>{{ p.description | smartify }}</p>
-    </li>
+    {% include tile.html p=p %}
     {%- endfor %}
   </ul>
   <h2 class="tiles__head">Where it started</h2>

@@ -1,9 +1,14 @@
-<!-- Dark mode: apply saved preference or OS default before paint -->
+<!-- Dark is the default look; the light one is used only after the visitor picks it. Runs before paint. -->
 <script>
-(function() {
-  var saved = localStorage.getItem('theme');
-  if (saved === 'dark' || (!saved && window.matchMedia('(prefers-color-scheme: dark)').matches)) {
-    document.documentElement.setAttribute('data-theme', 'dark');
-  }
-})();
+(function(d){
+  try{ if(localStorage.getItem('look')==='light') d.setAttribute('data-theme','light'); }catch(e){}
+  // Pages slide sideways in menu order: Home, Publications, Projects, then the projects themselves.
+  var order={"/":0,"/publications/":1,"/projects/":2{% assign items = site.projects | sort: "importance" %}{% for p in items %},"{{ p.url }}":{{ forloop.index | plus: 2 }}{% endfor %}}, here=order[location.pathname], from;
+  try{ from=order[sessionStorage.getItem('from')]; addEventListener('pagehide',function(){ sessionStorage.setItem('from',location.pathname); }); }catch(e){}
+  if(here===undefined||from===undefined||here===from) return;
+  var way=here>from?'forward':'back';
+  if('onpagereveal' in window) addEventListener('pagereveal',function(e){ if(e.viewTransition&&e.viewTransition.types) e.viewTransition.types.add(way); });
+  else if(!matchMedia('(prefers-reduced-motion: reduce)').matches) d.classList.add('enter-'+way);
+})(document.documentElement);
 </script>
+<script type="speculationrules">{"prefetch":[{"where":{"or":[{"href_matches":"/"},{"href_matches":"/publications/"},{"href_matches":"/projects/*"}]},"eagerness":"moderate"}]}</script>

@@ -22,6 +22,9 @@
   <div class="hero__foot">
     <a class="hero__cue" href="#main"><svg viewBox="0 0 16 16" width="16" height="16" aria-hidden="true"><path d="M8 2v11M3 8.5 8 13.5l5-5" fill="none" stroke="currentColor" stroke-width="1.6"/></svg>Scroll to the site</a>
     <span class="hero__credit">{{ f.credit }}</span>
-    <button class="hero__toggle" type="button" hidden><svg viewBox="0 0 16 16" width="14" height="14" aria-hidden="true"><path class="i-pause" d="M3 2h3.5v12H3zM9.500 2H13v12H9.500z" fill="currentColor"/><path class="i-play" d="M3 1.500 14 8 3 14.500z" fill="currentColor"/></svg><span class="hero__label">Pause film</span></button>
+    <span class="hero__buttons">
+      <button class="hero__btn hero__sound is-muted" type="button" hidden><svg viewBox="0 0 18 16" width="18" height="16" aria-hidden="true"><path d="M1 5.5h3L8.500 2v12L4 10.500H1z" fill="currentColor"/><path class="i-waves" d="M11 5.200a4 4 0 0 1 0 5.600M13.300 3a7 7 0 0 1 0 10" fill="none" stroke="currentColor" stroke-width="1.500"/><path class="i-cross" d="m11.500 5.500 5 5m0-5-5 5" fill="none" stroke="currentColor" stroke-width="1.500"/></svg><span class="hero__label">Unmute</span></button>
+      <button class="hero__btn hero__toggle" type="button" hidden><svg viewBox="0 0 16 16" width="14" height="14" aria-hidden="true"><path class="i-pause" d="M3 2h3.500v12H3zM9.500 2H13v12H9.500z" fill="currentColor"/><path class="i-play" d="M3 1.500 14 8 3 14.500z" fill="currentColor"/></svg><span class="hero__label">Pause</span></button>
+    </span>
   </div>
 </section>

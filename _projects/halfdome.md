@@ -4,8 +4,10 @@ title: "HalfDome: Multi-Survey Simulations"
 description: "Large public simulations of the whole sky, made so that different cosmological surveys can be analyzed together."
 importance: 6
 image: halfdome
-lead_alt: "Oval map of the full sky covered in irregular red and blue patches, showing where simulated dark matter halos are more or less crowded than average."
-lead_caption: "Density of dark matter halos over the full sky in one HalfDome simulation, in a thin shell seen as it was about 8 billion years ago (redshift 1). Red marks more halos than average, blue fewer. From Figure 2 of [Bayer, Zhong et al.](https://arxiv.org/abs/2407.17462)."
+lead: halfdome_fig
+plate: true
+lead_alt: "Four oval full-sky maps in red and blue: matter density, halo density, mass sheet and velocity sheet. The patterns in the first three line up; the velocity pattern is smoother."
+lead_caption: "Full-sky maps from one HalfDome simulation, in a thin shell seen as it was about 8 billion years ago (redshift 1). Top: the density of matter, from a sample of the particles, and the density of halos. Bottom: the density of all the matter, and how fast it moves toward or away from us. Figure 2 of [Bayer, Zhong et al. (2024)](https://arxiv.org/abs/2407.17462)."
 header:
   teaser: /assets/img/projects/halfdome.jpg
 facts:

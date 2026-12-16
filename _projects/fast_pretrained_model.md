@@ -4,11 +4,12 @@ title: "Fast Pretrained Model"
 description: "A neural network that first trains on thousands of quick, rough simulations of the Universe needs far fewer of the slow, detailed ones."
 importance: 5
 image: fast_pretrained_model
-image_ext: svg
-lead_alt: "Drawing of 100 small squares, of which 5 are solid, 10 are lighter and 85 are left blank."
-lead_caption: "What 5 to 15% looks like. For every 100 detailed simulations a network needs when it trains on them alone, a pretrained network needs 5 (solid) to 15 (solid plus lighter), depending on the task."
+lead: fast_pretrained_model_fig
+plate: true
+lead_alt: "Three line plots of inference error against the number of high-fidelity simulations. In each, the three colored curves for pretrained networks drop below the dotted target line much sooner than the black curve for training from scratch."
+lead_caption: "Lower is better. With pretraining (colors), the network reaches our target accuracy (dotted line) with far fewer detailed simulations than without it (black). Left: detailed simulations with gravity only. Middle and right: simulations that include gas, using the dark matter alone or all the matter. Figure 2 of [Yamamoto and Bayer (2026)](https://arxiv.org/abs/2610.33955)."
 header:
-  teaser: /assets/img/site/share.jpg
+  teaser: /assets/img/projects/fast_pretrained_model.jpg
 facts:
   year: "2025–2026"
   data: "Simulations only: quick ones with gravity alone, and detailed ones with and without gas"

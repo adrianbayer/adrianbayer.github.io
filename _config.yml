@@ -4,7 +4,7 @@ minimal_mistakes_skin: "air"
 
 locale: "en-US"
 title: "Adrian E. Bayer"
-subtitle: "AI and Astro @ MIT, Harvard, and Perimeter"
+subtitle: "AI and Astro Research Fellow @ MIT, Harvard, and Perimeter"
 name: "Adrian E. Bayer"
 description: "Adrian E. Bayer is an IAIFI Fellow at MIT and the Center for Astrophysics | Harvard & Smithsonian, with a joint fellowship at the Perimeter Institute, working on cosmology and AI."
 og_image: /assets/img/site/share.jpg
@@ -15,7 +15,7 @@ baseurl: ""
 author:
   name: "Adrian E. Bayer"
   avatar: "/assets/img/headshot.jpg"
-  bio: "AI and Astro @ MIT, Harvard, and Perimeter"
+  bio: "AI and Astro Research Fellow @ MIT, Harvard, and Perimeter"
   links:
     - label: "Email"
       icon: "fas fa-fw fa-envelope"

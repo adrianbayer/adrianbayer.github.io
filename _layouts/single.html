@@ -1,12 +1,10 @@
 ---
 layout: default
 ---
+{% assign pic = page.banner | default: "stars" %}{% assign sub = page.description | smartify %}
+{% include banner.html pic=pic title=page.title sub=sub %}
 <main id="main" class="wrap page">
-  <header class="page__head">
-    <h1>{{ page.title }}</h1>
-    {% if page.description %}<p class="page__sub">{{ page.description | smartify }}</p>{% endif %}
-  </header>
-  <div class="prose page__body">
+  <div class="prose">
 {{ content }}
   </div>
 </main>
