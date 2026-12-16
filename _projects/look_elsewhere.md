@@ -1,19 +1,58 @@
 ---
-layout: single
+layout: project
 title: "Look Elsewhere"
 description: "If you look hard enough you can find evidence for anything..."
+importance: 8
+image: look_elsewhere
+image_ext: svg
+lead_alt: "Drawing of two eyes glancing to the right at a jagged, noisy line in which one peak, shown in orange, is much taller than the rest."
+lead_caption: "A drawing of the problem: a long line of noise with one tall peak. It could be a signal, or we may just have looked in a lot of places."
 header:
-  teaser: /assets/img/eyes.png
-importance: 5
-excerpt: ""
+  teaser: /assets/img/site/share.jpg
+facts:
+  year: "2020–2024"
+  data: "Simulations, plus real data from the Planck satellite and the Palomar Transient Factory"
+people:
+  - {role: "Correction methods led by", name: "Adrian E. Bayer"}
+  - {role: "Black hole study led by", name: "Jakob Robnik"}
+  - {role: "With", name: "Uroš Seljak, Maria Charisi, Zoltán Haiman and Allison Lin"}
+papers:
+  - title: "The look-elsewhere effect from a unified Bayesian and frequentist perspective"
+    authors: "Adrian E. Bayer, Uroš Seljak"
+    year: "2020"
+    url: https://arxiv.org/abs/2007.13821
+  - title: "Self-Calibrating the Look-Elsewhere Effect: Fast Evaluation of the Statistical Significance Using Peak Heights"
+    authors: "Adrian E. Bayer, Uroš Seljak, Jakob Robnik"
+    year: "2021"
+    url: https://arxiv.org/abs/2108.06333
+  - title: "Periodicity significance testing with null-signal templates: reassessment of PTF's SMBH binary candidates"
+    authors: "Jakob Robnik, Adrian E. Bayer, Maria Charisi, Zoltán Haiman, Allison Lin, Uroš Seljak"
+    year: "2024"
+    url: https://arxiv.org/abs/2407.17565
 ---
 
-A common problem in statistical analysis is to find evidence for a physical signal in a large, continuous parameter space, where the true position of the signal is not known. By searching over a wide parameter space one increases the probability of finding large signals caused by random statistical fluctuations, as opposed to a physical source. This is known as the look-elsewhere effect — or sometimes the "problem of multiple comparisons" in discrete cases — and must be accounted for when performing a hypothesis test. Ignoring this effect would lead to an overestimation of the statistical significance, sometimes by a considerable amount, and thus incorrectly concluding the detection of a physical signal.
+Search in enough places and pure chance will hand you something that looks like a discovery. This is called the look-elsewhere effect. Anyone hunting for a faint signal in noisy data has to correct for it, or risk announcing things that aren't there.
 
-The look-elsewhere effect is prominent throughout (astro)particle physics and cosmology. One of the most commonly known occurrences is in collider searches for new particles, for example it was a key consideration in the Higgs boson discovery. In this example, one searches a large range of masses for a resonance, without a priori knowledge of the true mass of the particle. Similarly, in astrophysical searches for particles one seeks resonances in the energy flux of various astrophysical spectra, where the true energy signature of the particle is unknown. Examples include: constraining the dark matter self-annihilation crosssection via gamma ray emission from galaxy clusters, searching for WIMPs via charged cosmic rays, searching for non-baryonic dark matter via X-ray emission from the Milky Way, and explaining the source of high energy astrophysical neutrinos. In terms of cosmology, the look-elsewhere effect occurs in searches for gravitational wave signals from black hole or neutron star mergers. Here one searches large time series for a signal, where the time and shape of the event are unknown. A further cosmological example is searching for signatures of inflation in the primordial power spectrum. The look-elsewhere effect is also prevalent in other areas of physics and beyond, for example: in astronomy it occurs when detecting exoplanets via stellar photometry, where the period and phase of the planets' transits are unknown; in biology it occurs when considering large DNA sequences to study genetic association; in medicine it occurs when testing the effectiveness of drugs in clinical trials; and in theology it occurs when attempting to find hidden prophecies in religious texts. Therefore, given the apparent ubiquity of the look-elsewhere effect, there is much motivation for a fast method to account for it.
+## From the Higgs boson to hidden prophecies
 
-The Bayesian evidence is equal to the prior-weighted average of the likelihood over the parameter space, which can be considerably lower than the maximum likelihood if the prior is broad. This integration over the prior accounts for the look-elsewhere effect by penalizing large prior volumes. When considering large prior volumes, the likelihood is typically multimodal, with most of the peaks corresponding to noise fluctuations rather than physical sources. In order to estimate the location of a physical signal, and its associated statistical significance, one typically considers a point estimator, such as the maximum a posteriori (MAP) estimator which maximizes the posterior density. This only considers the hieght of the peak. By applying the Laplace approximation, we introduce a Bayesian generalization of the MAP estimator, which include botht he height and width of the peak, and is independet of the look-elsewhere effect. To read more about this check out our <a href="https://doi.org/10.1088/1475-7516/2020/10/009">publication</a>.
+The effect appears whenever you search without knowing where to look. Physicists hunting for the Higgs boson scanned a large range of masses, because nobody knew its true mass. Astronomers looking for planets around other stars don't know when or how often a planet will cross in front of its star. It even matters in theology, when people look for hidden prophecies in religious texts. With enough text, you will find some.
 
-We also developed an alternative method to account for the look-eslewhere effect by using only the height and rank ordering of the peaks in the likleihood. This method is exceptionally quick and we showed it to be effective in the context of exoplanet data from the Kepler mission. To read more about it check out our <a href="https://doi.org/10.1093/mnras/stab2331">publication</a>.
+The brute-force fix is to simulate the experiment over and over with no signal in it, and count how often chance does just as well. The usual standard for a discovery in physics is "5 sigma", a result that chance alone would produce about once in several million tries. Checking that by brute force takes more than ten million simulations.
 
-Applying these methods to discover Earth-like planets in far-away galaxies is an ongoing work.
+## Two faster ways to correct for luck
+
+During my PhD, Uroš Seljak and I worked out [how to correct for the effect using the data alone](https://arxiv.org/abs/2007.13821). Our approach is Bayesian, which here means averaging over every place the signal could have been. In practice, you measure the width of each peak in the data as well as its height. The narrower the peak compared with the range you searched, the more separate places you have effectively looked, and the bigger the penalty.
+
+We tested this on simulations and on real data from the Planck satellite, which mapped the oldest light in the Universe. One peak, a possible trace of the Universe's first moments, looked like a 4 sigma signal. After the correction it was 1.3 sigma, which chance produces about one time in five. When we repeated the search on a later release of Planck data, we found no evidence for such a signal.
+
+Then, with Jakob Robnik, we found [a quicker method that uses only the heights of the peaks](https://arxiv.org/abs/2108.06333). Most peaks are noise, so the runners-up tell you how tall a noise peak can get. If the winner barely beats them, don't get excited. This costs almost no extra computing, and it worked well in simulated searches for planets around a star like Kepler-90, which NASA's Kepler telescope watched for about four years. It is approximate, though, and assumes the smaller peaks really are noise.
+
+## Thirty-three possible black hole pairs, reconsidered
+
+Two giant black holes orbiting each other could make a quasar, the brilliant center of a distant galaxy, brighten and fade like clockwork. An earlier study of about 35,000 quasars, using real data from the Palomar Transient Factory, had picked out 33 candidates. Jakob, a graduate student I co-supervised with Uroš, led [a second look at them](https://arxiv.org/abs/2407.17565), joined by Maria Charisi, who led the earlier study.
+
+The trick was to search the same data for a deliberately irregular rhythm, so that anything it found had to be a false alarm. In our most sensitive test, the irregular rhythm scored even higher than the regular one. None of the 33 candidates is statistically significant, and they are likely false alarms.
+
+## Mistakes nobody thought to check for
+
+Chance is one way to be fooled. Another is an error in the data that nobody thought to check for. That is the subject of my more recent work with David Spergel on [ensemble null tests](/projects/ensemble_null_tests/).

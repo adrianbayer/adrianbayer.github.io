@@ -1,0 +1,13 @@
+{%- comment -%} Replaces the theme's head.html (minimal-mistakes 4.26.2): same SEO tags and feed, own stylesheet, no icon font. {%- endcomment -%}
+<meta charset="utf-8">
+{%- capture seo -%}{% include seo.html %}{%- endcapture -%}
+{%- capture twice -%}<title>{{ site.title }} - {{ site.title }}</title>{%- endcapture -%}
+{%- capture once -%}<title>{{ site.title }} | {{ site.subtitle }}</title>{%- endcapture -%}
+{{ seo | replace: twice, once }}
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="color-scheme" content="light dark">
+<script>document.documentElement.className = document.documentElement.className.replace(/\bno-js\b/, '') + ' js';</script>
+<link rel="icon" href="{{ '/assets/img/android-chrome-512x512.png' | relative_url }}">
+<link rel="preload" href="{{ '/assets/fonts/archivo-latin.woff2' | relative_url }}" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="{{ '/assets/fonts/literata-latin.woff2' | relative_url }}" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="{{ '/assets/css/site.css' | relative_url }}?v={{ site.time | date: '%s' }}">

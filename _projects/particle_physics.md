@@ -1,38 +1,49 @@
 ---
-layout: single
+layout: project
 title: "Particle Physics"
 description: "I once helped build particle detectors"
+importance: 10
+group: earlier
+image: particle_physics
+lead_alt: "Computer drawing of a detector chamber on a black background: four copper-colored columns around a teal light sensor, two gray wire grids and a thin horizontal wire."
+lead_caption: "My computer model of the small test detector in London. The light sensor (teal) looks down through two wire grids, and the faint dashed line below them is the wire being tested."
 header:
-  teaser: /assets/img/neutrino_detector.jpg
-importance: 7
-excerpt: ""
+  teaser: /assets/img/projects/particle_physics.jpg
+facts:
+  year: "2015–2016"
+  data: "Real data from a small xenon detector, plus simulations of detectors"
+people:
+  - {role: "Wire study led by", name: "Alfredo Tomás (Imperial College London)"}
+  - {role: "Supervised by", name: "Henrique Araújo (Imperial College London), Lindley Winslow (MIT)"}
+  - {role: "With", name: "A. J. Bailey, E. Chen, B. López Paredes, T. J. Sumner"}
+  - {role: "Supported by", name: "EPSRC Summer Vacation Bursary (2015)"}
+papers:
+  - title: "Study and mitigation of spurious electron emission from cathodic wires in noble liquid time projection chambers"
+    authors: "A. Tomás, H. M. Araújo, A. J. Bailey, A. Bayer, E. Chen, B. López Paredes, T. J. Sumner"
+    year: "2018"
+    url: https://arxiv.org/abs/1801.07231
 ---
 
-It all began on the London Underground in 2015 when I saw one of my professors,
-<a href="https://www.imperial.ac.uk/people/h.araujo">Henrqiue Araujo</a>, on the train. We spoke about his research on dark matter, and he offered me to work in his group over the summer.
+It all began on the London Underground in 2015, when I saw one of my professors, [Henrique Araújo](https://profiles.imperial.ac.uk/h.araujo), on the train. We spoke about his research on dark matter, and he offered me a place in his group for the summer.
 
-Dark matter is the elusive substance that is theorised to comprise 85% of the mass in the universe. The search for dark matter is about to reach new heights with the start of the LUX-ZEPLIN (LZ) experiment. The discovery of dark matter would cause an almighty revolution in physics, most notably the Standard Model of particle physics would be overthrown and it is likely that a plethora of new science would be generated as a result. LZ makes use of a time-projection chamber, filled with Xenon. Dark matter interacts with Xenon nuclei to produce light, which is then amplified and detected by a photomultiplier tube (PMT). However, cathodic surfaces in the detector are known to emit spurious photon and electron, which could potneitally lead to a false detection of dark matter. My job was to simulate the detector to understand it's electric field, and photon detection efficiency. In order to perform the simulations I was exposed to new software, including a C++ based toolkit named Geant4. This toolkit employs Monte Carlo methods to simulate high energy particle experiments, including those at CERN. Using these simulations we were able to understand and control for this effect, as described in our <a href="https://doi.org/10.1016/j.astropartphys.2018.07.001">publication</a>.
+## Stray electrons in the search for dark matter
 
-<figure class="half">
-  <img src="/assets/img/TPC.jpg" alt="Time projection chamber">
-  <img src="/assets/img/chamber_vis.png" alt="Detector simulation">
-  <figcaption>(Left) Diagram of a time projection chamber and the pulse it produces. (Right) Simulation of the detector.</figcaption>
-</figure>
+Dark matter is thought to make up about 85% of the matter in the Universe, yet nobody has detected it directly. Henrique's group was helping to develop LUX-ZEPLIN (LZ), a detector that waits for dark matter particles to bump into liquid xenon and produce tiny signals of light and electrons. The trouble is that the thin metal wires that set up the detector's electric field can emit electrons of their own, and these get in the way of the search.
 
-The next summer, I was given the oppurunity to work in the Laboratory for Nuclear Science at MIT under the supervision of <a href="https://physics.mit.edu/faculty/lindley-winslow/">Professor Lindley Winslow</a>. She and her team are planning on building a prototype neutrinoless double beta decay detector, named NuDot, which will make use of quantum dot technology and Cherenkov radiation to drastically reduce the background in experimental data and in turn make any signal of discovery much more noticeable.
+My job was to simulate a small test detector built to study this problem, to understand its electric field and how well it catches light. I used Geant4, a toolkit that is also used to simulate experiments at CERN. The study itself, led by Alfredo Tomás, was a lab experiment. Over three years the team tested 18 wire samples, slowly raising the voltage and counting stray electrons. They found that [cleaning steel wires in nitric acid cuts the stray electrons at least tenfold](https://arxiv.org/abs/1801.07231). Only two acid-cleaned samples were tested, though, and detectors like LZ use wires thousands of times longer.
 
-Neutrinoless double beta decay is a very rare theoretical nuclear interaction in which two neutrons simultaneously convert into two protons and two electrons, without the production of any neutrinos. If found to occur it would imply that neutrinos are their own antiparticle and lepton number is not conserved. One modern technique of searching for this interaction is by use of a scintillator. Scintillators produce light as they interact with charged particles and so can be used to detect the electrons produced in the decay. However, this scintillation light is isotropic at the energy of operation and so does not contain information regarding the electrons' trajectories.
+LZ is now running nearly a mile underground in South Dakota. In September 2026 the team reported [one intriguing event that is hard to explain](https://www.physics.ox.ac.uk/news/intriguing-result-dark-matter-search). They are not claiming to have seen dark matter, and they need more data to find out.
 
-<figure>
-  <img src="/assets/img/150813_urop_bayer_araujo_001_178131_001.jpg" alt="In the lab">
-  <figcaption>In the lab.</figcaption>
-</figure>
+{% include fig.html image="particle_lab" caption="In the lab." alt="Two people in white lab coats and hair nets talk beside a large steel vacuum chamber; a third works at a bench on the right" %}
 
-But all is not lost, as another type of radiation, known as Cherenkov radiation, occurs when a particle travels through a medium faster than light. Cherenkov radiation is emitted in a specific direction depending only on the refractive index of the medium and the velocity of the particle. If this Cherenkov radiation were to be detectable, without being lost amongst the scintillation radiation, scientists would be able to use the directional information to help determine whether or not an interaction was indeed neutrinoless double beta decay. In order to achieve this the scintillator is doped with quantum dots, enabling control of the emission spectrum and thus separation of Cherenkov and scintillation radiation. For proof of concept, MIT have built a prototype of NuDot capable of performing the above.
+## Two kinds of light at MIT
 
-My research concerned producing simulations of the goings on inside the detector, working out what we would expect to see when performing actual experiments. We were able to determine the most ideal configuration for the experiment. After this, we brought my simulations to life by setting up multiple thousands of dollars worth of photomultiplier tubes (PMTs).
+The next summer I worked at MIT with [Professor Lindley Winslow](https://physics.mit.edu/faculty/lindley-winslow/) on NuDot, a prototype detector for neutrinoless double beta decay. In this hypothetical decay, two neutrons turn into two protons and two electrons without releasing any neutrinos. Seeing it would mean that neutrinos are their own antiparticles.
 
-<figure>
-  <img src="/assets/img/irop.jpg" alt="IROP tea">
-  <figcaption>Talking at the International Research Opportunities Programme (IROP) tea.</figcaption>
-</figure>
+The electrons can be caught with a scintillator, here a liquid that glows when charged particles pass through it. The glow spreads in all directions, so it doesn't tell you where the electrons were going. But all is not lost! A particle that outruns light in the liquid also gives off Cherenkov radiation, which does carry the direction. (Einstein need not worry: light slows down in a liquid, and only its speed in empty space is off limits.) The plan was to add quantum dots, tiny crystals that control the color of the glow, to help tell the two kinds of light apart.
+
+I simulated what goes on inside the detector, to work out what we should expect to see and which setup would work best. Then we brought my simulations to life by setting up multiple thousands of dollars' worth of photomultiplier tubes, which are very sensitive light detectors.
+
+After my time there, the team showed in a small test detector that [the two kinds of light can be told apart by when they arrive](https://arxiv.org/abs/1811.11144). That test used a plain liquid, without quantum dots. NuDot itself was first built at MIT, and by 2023 it was [moving to a laboratory at Duke University](https://our.unc.edu/wp-content/uploads/sites/1148/2023/04/Celebration_Poster_PDF.pdf).
+
+{% include fig.html image="particle_irop" caption="Talking at the International Research Opportunities Programme (IROP) tea." alt="Adrian speaking at a lectern marked Imperial College London, with three other people beside him, smiling" %}

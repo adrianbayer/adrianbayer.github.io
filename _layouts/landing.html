@@ -1,0 +1,49 @@
+---
+layout: default
+---
+{% include hero-film.html %}
+<main id="main" class="wrap">
+  <section class="about" aria-label="About">
+    <div class="about__id">
+      <picture><source type="image/webp" srcset="{{ '/assets/img/site/portrait.webp' | relative_url }}"><img src="{{ '/assets/img/site/portrait.jpg' | relative_url }}" width="640" height="800" alt="Portrait of {{ site.author.name }}" loading="lazy"></picture>
+      <ul class="links">
+        <li><a href="{{ '/assets/pdf/CV_AdrianBayer.pdf' | relative_url }}">CV</a></li>
+        {%- for l in site.data.publication_links %}
+        <li><a href="{{ l.url }}">{{ l.label }}</a></li>
+        {%- endfor %}
+        {%- for l in site.author.links %}
+        <li><a href="{{ l.url }}" rel="me">{{ l.label }}</a></li>
+        {%- endfor %}
+      </ul>
+    </div>
+    <div class="about__bio prose">
+{{ content }}
+    </div>
+  </section>
+
+  <section class="news">
+    <h2 id="news">News</h2>
+    <ol class="news__list">
+      {%- for n in site.data.news %}
+      <li class="item{% if n.image %} item--pic{% endif %}">
+        <p class="item__date">{{ n.date }}</p>
+        <div class="item__body">
+          <h3 class="item__title"><a href="{{ n.url }}" target="_blank" rel="noopener">{{ n.title }}</a></h3>
+          <p>{{ n.text | smartify }}</p>
+        </div>
+        {%- if n.image %}
+        <div class="item__pic"><img src="{{ n.image }}" alt="" loading="lazy" decoding="async" onerror="this.parentNode.remove()"></div>
+        {%- endif %}
+      </li>
+      {%- endfor %}
+    </ol>
+  </section>
+</main>
+
+<section class="band" aria-label="Projects">
+  <a class="band__link" href="{{ '/projects/' | relative_url }}">
+    <picture><source type="image/webp" srcset="{{ '/assets/img/site/desi-patch.webp' | relative_url }}"><img src="{{ '/assets/img/site/desi-patch.jpg' | relative_url }}" width="2400" height="960" alt="One patch of sky: on the left, thousands of galaxies as points of light; on the right, the same patch continues as a glowing map of matter in the early Universe" loading="lazy"></picture>
+    <span class="band__text wrap"><span class="band__line">From the galaxies we see to the Universe they grew from.</span><span class="band__go">All projects</span></span>
+  </a>
+  <div class="band__cap wrap"><p>One patch of sky, 15 by 6 degrees. Left: galaxies observed by DESI. Right: the early matter density inferred from them with AI. Data from <a href="https://arxiv.org/abs/2612.13687">Bayer, Eisenstein &amp; Parker (2026)</a>.</p></div>
+</section>

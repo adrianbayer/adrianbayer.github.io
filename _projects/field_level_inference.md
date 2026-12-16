@@ -1,47 +1,101 @@
 ---
-layout: single
+layout: project
 title: "Optimal and Robust Cosmology"
-description: "Using field-level inference, simulation-based inference, and machine learning to optimally and robustly extract cosmological information"
-header:
-  teaser: /assets/img/aicosmo.png
+description: "Using whole maps of the Universe instead of short summaries, and testing when the answers can be trusted."
 importance: 3
-excerpt: ""
+image: field_level_inference
+lead_alt: "A picture split down the middle: on the left, a bright, clumpy web of simulated galaxies on a dark background; on the right, a smoother, grainy purple and orange field with gentle changes in density."
+lead_caption: "One slice of a simulated universe, split down the middle. The left half shows the galaxies. The right half shows the smoother early pattern of matter that we try to recover from them (the \"linear density field\"). Brighter means denser. Adapted from Figure 2 of [Bayer et al. (2026)](https://arxiv.org/abs/2603.15732)."
+header:
+  teaser: /assets/img/projects/field_level_inference.jpg
+facts:
+  year: "2022–2026"
+  data: "Real data from DESI for one result; simulations for the rest"
+people:
+  - {role: "Led by", name: "Adrian E. Bayer (BAO reconstruction, fast sampling, code comparison, velocities)"}
+  - {role: "DESI application led by", name: "Liam Parker"}
+  - {role: "Cosmic web study led by", name: "Arnab Lahiry"}
+  - {role: "Neutrino study led by", name: "Malika Golshan"}
+  - {role: "Inference benchmark led by", name: "Justine Zeghal, with the LSST Dark Energy Science Collaboration"}
+  - {role: "Microwave background study led by", name: "Adriaan J. Duivenvoorden"}
+  - {role: "With", name: "Uroš Seljak, Chirag Modi, Francisco Villaescusa-Navarro, Simone Ferraro, David Valcin, Shi-Fan Chen, Richard Feder and the other co-authors listed under each paper"}
+papers:
+  - title: "Field-Level Baryon Acoustic Oscillation Reconstruction of the DESI DR1 Luminous Red Galaxies with Linear Field Transformer (LiFT)"
+    authors: "Liam Parker, Uroš Seljak, Adrian E. Bayer, Richard Feder, David Valcin"
+    year: "2026"
+    url: https://arxiv.org/abs/2609.14862
+  - title: "Field-Level Inference from Galaxies: BAO Reconstruction"
+    authors: "Adrian E. Bayer, Liam Parker, David Valcin, Shi-Fan Chen, Chirag Modi, Uroš Seljak"
+    year: "2026"
+    url: https://arxiv.org/abs/2603.15732
+  - title: "Robust CMB B-mode analysis with Needlet-ILC and simulation-based inference"
+    authors: "Adriaan J. Duivenvoorden, Kristen Surrao, Adrian E. Bayer, Alexandre E. Adler, Nadia Dachlythra, Susanna Azzoni, J. Colin Hill"
+    year: "2025"
+    url: https://arxiv.org/abs/2512.16869
+  - title: "Field-Level Comparison and Robustness Analysis of Cosmological N-body Simulations"
+    authors: "Adrian E. Bayer, Francisco Villaescusa-Navarro, Sammy Sharief, Romain Teyssier, Lehman H. Garrison, Laurence Perreault-Levasseur, Greg L. Bryan, Marco Gatti, Eli Visbal"
+    year: "2025"
+    url: https://arxiv.org/abs/2505.13620
+  - title: "Interpreting Cosmological Information from Neural Networks in the Hydrodynamic Universe"
+    authors: "Arnab Lahiry, Adrian E. Bayer, Francisco Villaescusa-Navarro"
+    year: "2025"
+    url: https://arxiv.org/abs/2504.17839
+  - title: "Massive νs through the CNN lens: interpreting the field-level neutrino mass information in weak lensing"
+    authors: "Malika Golshan, Adrian E. Bayer"
+    year: "2024"
+    url: https://arxiv.org/abs/2410.00914
+  - title: "Simulation-Based Inference Benchmark for Weak Lensing Cosmology"
+    authors: "Justine Zeghal, Denise Lanzieri, François Lanusse, Alexandre Boucaud, Gilles Louppe, Eric Aubourg, Adrian E. Bayer, The LSST Dark Energy Science Collaboration"
+    year: "2024"
+    url: https://arxiv.org/abs/2409.17975
+  - title: "Field-Level Inference with Microcanonical Langevin Monte Carlo"
+    authors: "Adrian E. Bayer, Uroš Seljak, Chirag Modi"
+    year: "2023"
+    url: https://arxiv.org/abs/2307.09504
+  - title: "Joint velocity and density reconstruction of the Universe with nonlinear differentiable forward modeling"
+    authors: "Adrian E. Bayer, Chirag Modi, Simone Ferraro"
+    year: "2022"
+    url: https://arxiv.org/abs/2210.15649
 ---
 
-Traditional cosmological analyses rely on compressing observational data into summary statistics --- most commonly the two-point correlation function or power spectrum. While this approach is optimal for Gaussian random fields, the nonlinear gravitational evolution of cosmic structure introduces significant non-Gaussianity on small scales. This means that summary statistics inevitably discard cosmological information, particularly about parameters like the neutrino mass and the equation of state of dark energy that leave their strongest signatures in the nonlinear regime. My work develops methods that go beyond these limitations to optimally and robustly extract cosmological information.
+A map of galaxies holds more detail than the few curves we usually boil it down to. I work on using the whole map ("optimal") and on checking that the answer can be trusted ("robust"). The finest details carry extra information, and are also the hardest to simulate correctly.
 
-### Field-Level BAO Reconstruction
+## Keeping the whole map
 
-Baryon acoustic oscillations (BAO) are one of the most powerful probes in cosmology --- a standard ruler imprinted in the distribution of matter by sound waves in the early Universe. Measuring the BAO scale with high precision is critical for constraining the expansion history of the Universe and the nature of dark energy. I have developed <a href="https://doi.org/10.48550/arXiv.2603.15732">field-level inference methods for BAO reconstruction</a>, first reconstructing the initial linear density field and then fitting the BAO signal therein. By benchmarking traditional reconstruction against explicit field-level inference using differentiable forward modeling with hybrid effective field theory, as well as implicit field-level inference using convolutional neural networks, we show that field-level approaches significantly sharpen the BAO feature relative to traditional reconstruction on DESI-like galaxy catalogs. This is an exciting result because it demonstrates that field-level methods can meaningfully improve constraints on the expansion history of the Universe from existing and upcoming surveys.
+Most analyses reduce a map to its power spectrum, which records how clumpy the Universe is on each scale. That works well on large scales. On small scales, gravity has pulled matter into a cosmic web of clusters, filaments and voids, and the power spectrum can miss some of that.
 
-### Field-Level Inference
+Field-level inference ("field" is a physicist's word for a map) works with the map itself. One way, simulate-and-adjust, is to guess how the Universe began, simulate it forward, and adjust the guess until it matches the observed map. Another is to train a neural network on simulated universes to go straight from map to answer.
 
-Instead of compressing the data, field-level inference performs inference directly on the full three-dimensional matter field. By forward-modeling the evolution of the Universe from initial conditions to the observed field and comparing the result to data, we can in principle extract all of the available cosmological information --- not just the fraction captured by summary statistics.
+## A sharper cosmic ruler, now with real data
 
-Sampling the posterior distribution over initial conditions of the Universe is an extraordinarily high-dimensional problem --- the number of parameters equals the number of voxels in the volume being analyzed, often in the millions. I have worked on applying <a href="https://doi.org/10.48550/arXiv.2307.09504">Microcanonical Langevin Monte Carlo (MCLMC)</a> to this problem. MCLMC is a gradient-based sampling algorithm that is particularly well-suited to high-dimensional spaces, achieving over an order of magnitude greater efficiency than traditional Hamiltonian Monte Carlo. This enables efficient exploration of the posterior over initial conditions and, in turn, tight constraints on cosmological parameters from the full field.
+Sound waves in the early Universe left a preferred distance between galaxies, known as baryon acoustic oscillations (BAO). We use it as a ruler to measure cosmic expansion. Gravity has since blurred the ruler by moving the galaxies, and undoing that motion is called reconstruction.
 
-### Robustness of Field-Level Inference
+I led [a test of field-level reconstruction on 1,000 simulated galaxy catalogs](https://arxiv.org/abs/2603.15732). For luminous red galaxies, a bright type that can be mapped at great distances, error bars shrank by 29% to 35% with a neural network and by 17% to 26% with simulate-and-adjust, compared with the traditional method. The exact gain depends on the assumptions in the fit. The results held up when we assumed the wrong amount of matter. These catalogs left out complications of a real survey, such as its patchy coverage of the sky.
 
-Extracting maximal information from cosmological data is only meaningful if the results are robust. A critical question is whether the simulations used to train or calibrate inference pipelines introduce systematic biases. I have conducted the first <a href="https://doi.org/10.48550/arXiv.2505.13620">field-level comparison and robustness analysis of cosmological N-body simulations</a>, evaluating widely used codes including Abacus, Gadget, and others. We find that differences between simulation codes --- particularly between adaptive mesh refinement (AMR) and non-AMR methods --- can introduce biases larger than those from hydrodynamic effects, and that even resolution differences within the same code lead to biased inference. These findings motivate the need for careful data filtering and the use of field-level out-of-distribution metrics to ensure robust cosmological constraints.
+Liam Parker, a graduate student I co-supervise with Uroš Seljak, then led [the application to real galaxies from Data Release 1 of the Dark Energy Spectroscopic Instrument (DESI)](https://arxiv.org/abs/2609.14862), a survey that measures distances by splitting each galaxy's light into colors. To our knowledge, it is the first time a neural network has done this with real data from such a survey. In three slices of the survey, from near to far, error bars on the distance scale shrank by 13%, 24% and 30% compared with DESI's standard analysis of the same data. A second measurement, comparing distances along and across our line of sight, improved by 30% in the farthest slice but only 5% in the nearest.
 
-### Simulation-Based Inference
+The natural next step is DESI's later, larger data releases. If the gains hold there, they will tighten what we know about dark energy, the unknown cause of the Universe's accelerating expansion. The same method also provides the starting point for [a digital twin of our Universe](/projects/multimodal_cosmos/), a simulation made to match the structures we observe.
 
-A key challenge is that the likelihood of the full field is intractable --- we cannot write down an analytic expression for the probability of observing a given configuration of galaxies. Simulation-based inference (SBI) circumvents this by using simulations as an implicit likelihood. Rather than evaluating the likelihood directly, SBI methods learn the mapping from simulated data to posterior distributions over cosmological parameters using neural networks. I have contributed to developing <a href="https://doi.org/10.48550/arXiv.2402.05137">SBI benchmarks</a> for upcoming surveys like LSST, establishing the accuracy and reliability of these methods for real-world cosmological analysis. I have also applied SBI to <a href="https://doi.org/10.48550/arXiv.2512.16869">robust CMB B-mode analysis</a>, combining needlet internal linear combination (NILC) with simulation-based inference to perform a complete maps-to-parameters analysis of large-scale CMB polarization. Trained on a relatively simple foreground model, the method yields unbiased results across a range of complex Galactic foreground simulations, demonstrating the feasibility of SBI for current ground-based CMB observatories.
+## Exploring many possible beginnings
 
-### Neural Networks for Neutrino Mass
+Simulate-and-adjust has an unknown for every point in the map, and a modern survey needs a hundred million or more. To explore the possible answers faster, I led [a test of Microcanonical Langevin Monte Carlo](https://arxiv.org/abs/2307.09504), a method introduced by Jakob Robnik and Uroš Seljak. On simulated dark matter maps with about 260,000 unknowns, it was over ten times more efficient than the standard method, and its lead grew with map size.
 
-Standard analyses compress the rich information in weak lensing maps into the power spectrum. However, in the nonlinear regime, significant information is encoded in the higher-order structure of the fields. I have developed <a href="https://doi.org/10.48550/arXiv.2406.03076">convolutional neural network (CNN) architectures</a> that operate directly on weak lensing convergence maps to constrain the neutrino mass. By learning to extract non-Gaussian features that are invisible to two-point statistics, these networks can substantially tighten neutrino mass constraints beyond what is achievable with traditional methods.
+Galaxy motions can help too. In simulations that used clumps of dark matter as stand-ins for galaxies, I showed that [adding their velocities to their positions](https://arxiv.org/abs/2210.15649) gives a much better picture of the early Universe when there are few objects to go on. The gain fades as the velocities get noisier.
 
-### Interpretability
+## When simulations disagree
 
-As machine learning methods become central to cosmological inference, understanding what the networks actually learn is essential for building trust in their predictions. I have worked on <a href="https://doi.org/10.48550/arXiv.2410.00914">interpreting the field-level neutrino mass information</a> extracted by CNNs from weak lensing convergence maps, identifying the scales, redshifts, and density regimes from which the networks draw their constraining power. Complementing this, I have also investigated <a href="https://doi.org/10.48550/arXiv.2504.17839">how CNNs extract cosmological information from the matter density field</a> in the presence of complex baryonic processes, identifying the Fourier scales, density scales, and morphological features of the cosmic web that the networks pay most attention to. Overdense regions provide the most information per pixel, while underdense regions --- particularly deep voids --- contribute significantly due to their large spatial extent and coherent features.
+A network trained on simulations also learns their quirks. I led [the first map-level comparison of widely used gravity simulation codes](https://arxiv.org/abs/2505.13620). A network trained on one code did reasonably well on similar codes, and failed badly on codes that refine their grid only where matter is dense. Those mistakes were larger than the ones it made on a simulation that included gas. The culprit was small-scale detail. Blurring it away brought the codes back into agreement, at the price of less precise answers.
 
-### Transfer Learning
+## What the networks look at
 
-Training neural networks for cosmological inference typically requires large numbers of expensive simulations for each cosmological model. Transfer learning offers a way to dramatically reduce this cost. I have shown that <a href="https://doi.org/10.48550/arXiv.2510.19168">pre-training on the standard ΛCDM model and fine-tuning on beyond-ΛCDM scenarios</a> --- including massive neutrinos, modified gravity, and primordial non-Gaussianities --- can enable inference with significantly fewer simulations, though negative transfer can occur when strong physical degeneracies exist. I have also developed <a href="https://doi.org/10.48550/arXiv.2507.00514">multi-fidelity SBI methods</a> that combine simulation sets of varying fidelity using feature matching and knowledge distillation, resulting in improved posterior quality particularly for small simulation budgets.
+Arnab Lahiry, then an undergraduate, led a study of [which parts of the cosmic web a network relies on](https://arxiv.org/abs/2504.17839). In noise-free simulations, dense regions carried the most information per pixel, while deep voids contributed a lot, partly because they are so large. Removing the smallest scales or the densest regions cost little, so a careful analysis can leave out what is hardest to simulate.
 
-### Velocity Reconstruction
+Malika Golshan, also then an undergraduate, led a study of [what a network learns about neutrino mass](https://arxiv.org/abs/2410.00914). Neutrinos are very light particles whose mass slows the growth of cosmic structure. We used simulated lensing maps, which show how matter bends the light of distant galaxies. The network could tell a universe with massive neutrinos from one without, but once we removed the power-spectrum information it did little better than a coin toss in most cases. Here, the simple summary holds most of the information. Noise, which real maps always have, did the most harm to the information in empty regions.
 
-Galaxy peculiar velocities contain a wealth of cosmological information that is complementary to galaxy positions alone. I have developed methods for <a href="https://doi.org/10.48550/arXiv.2210.15657">joint velocity and density reconstruction</a>, combining galaxy clustering and peculiar velocity data to tighten constraints on cosmological parameters. Peculiar velocities are particularly powerful for breaking degeneracies between parameters like the growth rate of structure and the amplitude of matter fluctuations.
+## Letting simulations do the statistics
 
-These methods --- field-level inference, simulation-based inference, machine learning, and multi-probe reconstruction --- represent the frontier of cosmological data analysis and are critical for fully exploiting the enormous datasets arriving from the next generation of surveys.
+For a whole map, the probability of the data is often too complicated to write down. Simulation-based inference learns it from simulated examples. Justine Zeghal led [a benchmark on simplified lensing maps](https://arxiv.org/abs/2409.17975), to which I contributed. Learning from examples gave the same answers as a direct calculation, and needed at most 101,000 simulations, compared with 630,000 for the one direct method we tried.
+
+I also worked on [an application to the cosmic microwave background](https://arxiv.org/abs/2512.16869), the oldest light in the Universe, led by Adriaan Duivenvoorden. The target is a faint pattern in how the light waves vibrate (their polarization). Gravitational waves from the early Universe may have left it there, and emission from our own Galaxy can hide it. On idealized simulated skies, the method recovered the right signal for every model of that emission we tried.
+
+We also [train on cheap simulations first](/projects/fast_pretrained_model/) to cut costs, and apply the same tools to [maps of hot gas](/projects/tsz_field_level/).

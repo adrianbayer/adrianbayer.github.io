@@ -1,17 +1,61 @@
 ---
-layout: single
+layout: project
 title: "HalfDome: Multi-Survey Simulations"
-description: "Building a large suite of N-body simulations for joint analysis of CMB and galaxy surveys"
+description: "Large public simulations of the whole sky, made so that different cosmological surveys can be analyzed together."
+importance: 6
+image: halfdome
+lead_alt: "Oval map of the full sky covered in irregular red and blue patches, showing where simulated dark matter halos are more or less crowded than average."
+lead_caption: "Density of dark matter halos over the full sky in one HalfDome simulation, in a thin shell seen as it was about 8 billion years ago (redshift 1). Red marks more halos than average, blue fewer. From Figure 2 of [Bayer, Zhong et al.](https://arxiv.org/abs/2407.17462)."
 header:
-  teaser: /assets/img/multiprobe.png
-importance: 2
-excerpt: ""
+  teaser: /assets/img/projects/halfdome.jpg
+facts:
+  year: "2024–2025"
+  data: "Simulations: 12 full-sky runs, 300 TB, publicly available"
+people:
+  - {role: "Led by", name: "Adrian E. Bayer and Yici Zhong (co-first authors)"}
+  - {role: "With", name: "Zack Li, Joseph DeRose, Yu Feng and Jia Liu"}
+  - {role: "Box-size study led by", name: "Akira Tokiwa"}
+  - {role: "GPU halo finder led by", name: "Ben Horowitz"}
+  - {role: "Supported by", name: "JSPS KAKENHI and MEXT, with computing at NERSC, TACC and the supercomputer Fugaku"}
+papers:
+  - title: "The HalfDome Multi-Survey Cosmological Simulations: N-body Simulations"
+    authors: "Adrian E. Bayer, Yici Zhong, Zack Li, Joseph DeRose, Yu Feng, Jia Liu"
+    year: "2024"
+    url: https://arxiv.org/abs/2407.17462
+  - title: "Impact of Simulation Box Size for Weak Lensing: Replication and Super-Sample Effects"
+    authors: "Akira Tokiwa, Adrian E. Bayer, Joaquin Armijo, Jia Liu, Ryo Terasawa, Leander Thiele, Marcelo Alvarez, Linda Blot, Masahiro Takada"
+    year: "2025"
+    url: https://arxiv.org/abs/2511.20423
+  - title: "jFoF: GPU Cluster Finding with Gradient Propagation"
+    authors: "Benjamin Horowitz, Adrian E. Bayer"
+    year: "2025"
+    url: https://arxiv.org/abs/2510.26851
 ---
 
-A central challenge in modern cosmology is that no single observation can fully constrain the properties of our Universe. Galaxy surveys, cosmic microwave background (CMB) experiments, and weak lensing measurements each capture different aspects of cosmic structure, but they are all observing the same underlying Universe. To maximize the science return of upcoming surveys such as the Rubin Observatory's Legacy Survey of Space and Time (LSST), CMB-S4, and DESI, we need to understand the correlations between these different observational probes.
+HalfDome is a set of very large simulations of the whole sky, made so that different kinds of survey can be studied together. Yici Zhong and I led [the first HalfDome simulations](https://arxiv.org/abs/2407.17462), and the data are public.
 
-<a href="https://halfdomesims.github.io">HalfDome</a> is a large suite of multi-survey cosmological N-body simulations that I am co-developing to address this need. I also co-lead the sky modelling group within the Simons Observatory (SO), working on generating realistic simulated sky maps for the survey. These simulations self-consistently model the observables relevant to multiple cosmological surveys, enabling the study of cross-correlations between CMB lensing, galaxy clustering, weak lensing, and other probes. By simulating all of these observables from the same underlying matter distribution, HalfDome captures the covariances and cross-correlations that are essential for joint analyses but impossible to model analytically in the nonlinear regime.
+## One simulated sky for many telescopes
 
-The simulations are designed to support the development of joint analysis pipelines that combine data across surveys. Cross-correlations between different probes can break parameter degeneracies, mitigate systematic effects, and ultimately yield tighter constraints on fundamental physics --- including the neutrino mass, the nature of dark energy, and the amplitude of matter fluctuations. HalfDome is a key part of the effort to ensure that the cosmology community is prepared to fully exploit the wealth of data arriving from the next generation of surveys.
+Some telescopes chart galaxies, some measure how the gravity of matter bends light (weak lensing), and some study the cosmic microwave background (CMB), the oldest light we can see. They all look at the same Universe, so their maps are connected, and combining them teaches us more than studying each one alone. To practice that, we need simulated maps that share one underlying universe, and HalfDome provides that foundation.
 
-For more details, see the <a href="https://doi.org/10.48550/arXiv.2407.17462">HalfDome paper</a> or visit the <a href="https://halfdomesims.github.io">project website</a>.
+We designed it for galaxy surveys such as DESI, Euclid, SPHEREx, Roman and the Rubin Observatory's LSST, and for CMB surveys such as the Simons Observatory. I also lead two groups in the Simons Observatory, which maps the CMB from Chile's Atacama Desert. One is the Foreground / Sky Modeling Working Group, which makes realistic simulated skies for the survey, and the other is the AI Initiative.
+
+## 232 billion particles per simulation
+
+Each simulation follows about 232 billion particles of dark matter (6144³) in a cube about 18 billion light-years across today. From it we make a map of the whole sky, looking back about 12 billion years, and a catalog of halos, the dense clumps of dark matter where galaxies form.
+
+The first public release holds 300 terabytes: 11 simulations of the same model universe with different random starting points, plus one with altered initial conditions for testing theories of the very early Universe. The [HalfDome website](https://halfdomesims.github.io) explains how to get the data.
+
+These simulations follow gravity alone, so galaxies and gas have to be added on top. They also treat neutrinos, which are very light particles, as having no mass at all. On the scales they are built for, the clustering of matter agrees with an independent prediction to within 4%.
+
+## Why the box has to be big
+
+It is cheaper to build a sky by repeating copies of a small box. Akira Tokiwa led [a study of what that does to simulated lensing maps](https://arxiv.org/abs/2511.20423), comparing HalfDome with boxes six times smaller on each side. The copies leave a kaleidoscope pattern on the sky. Away from the repeats, the average signal is still right to about 1%, but its variance, a measure of its natural scatter, is off by 10 to 30%, because a small box leaves out the largest structures. We need that scatter to know how far to trust a measurement.
+
+HalfDome has to repeat its own box too, about 2.6 times in each direction, to reach its most distant shells. That is far less than a small box would need.
+
+## Finding halos faster
+
+Ben Horowitz led [jFoF, our code for finding halos on graphics processors](https://arxiv.org/abs/2510.26851). In tests, it used up to about ten times fewer computing hours than a standard code on ordinary processors, and it found nearly the same halos. It can also estimate how the halos would respond to a small change in the simulation, which helps when searching for the simulated universe that best matches the real one.
+
+When we split a larger simulation into slabs, the speed advantage disappeared, so there is more to do. The halo catalogs in the first HalfDome release were made with an earlier method.

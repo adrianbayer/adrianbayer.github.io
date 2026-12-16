@@ -1,0 +1,27 @@
+{%- assign f = site.data.hero.film -%}
+<section class="hero" aria-label="Introduction"{% if f.desktop != "" and f.phone != "" %} data-film="{{ f.desktop | relative_url }}" data-film-phone="{{ f.phone | relative_url }}" data-loop="{{ f.loop }}"{% endif %}>
+  {%- comment -%} The film starts in black. Hide the still at once when the film is going to play, so nothing flashes. {%- endcomment -%}
+  <script>(function(h){var n=navigator.connection||{},k;try{k=localStorage.getItem('film')}catch(e){}
+    if(h.dataset.film&&'IntersectionObserver' in window&&k!=='pause'&&!n.saveData&&!/(^|-)[23]g$/.test(n.effectiveType||'')&&!matchMedia('(prefers-reduced-motion: reduce)').matches)h.className+=' is-film'})(document.currentScript.parentNode)</script>
+  <div class="hero__media" aria-hidden="true">
+    <picture class="hero__still">
+      <source media="(orientation: portrait) and (max-width: 767px)" type="image/webp" srcset="{{ f.still_phone | relative_url }}.webp">
+      <source media="(orientation: portrait) and (max-width: 767px)" srcset="{{ f.still_phone | relative_url }}.jpg">
+      <source type="image/webp" srcset="{{ f.still | relative_url }}.webp">
+      <img src="{{ f.still | relative_url }}.jpg" width="1920" height="1080" alt="">
+    </picture>
+  </div>
+  <div class="hero__text">
+    <h1 class="hero__name">{{ site.title }}</h1>
+    <p class="hero__line">{{ site.subtitle }}</p>
+    <p class="hero__actions">
+      <a class="btn btn--solid" href="{{ '/assets/pdf/CV_AdrianBayer.pdf' | relative_url }}">CV</a>
+      <a class="btn" href="{{ f.watch_url }}" target="_blank" rel="noopener">{{ f.watch_label }} <span class="btn__note">{{ f.watch_note }}</span><span class="sr-only"> (opens YouTube in a new tab)</span></a>
+    </p>
+  </div>
+  <div class="hero__foot">
+    <a class="hero__cue" href="#main"><svg viewBox="0 0 16 16" width="16" height="16" aria-hidden="true"><path d="M8 2v11M3 8.5 8 13.5l5-5" fill="none" stroke="currentColor" stroke-width="1.6"/></svg>Scroll to the site</a>
+    <span class="hero__credit">{{ f.credit }}</span>
+    <button class="hero__toggle" type="button" hidden><svg viewBox="0 0 16 16" width="14" height="14" aria-hidden="true"><path class="i-pause" d="M3 2h3.5v12H3zM9.500 2H13v12H9.500z" fill="currentColor"/><path class="i-play" d="M3 1.500 14 8 3 14.500z" fill="currentColor"/></svg><span class="hero__label">Pause film</span></button>
+  </div>
+</section>

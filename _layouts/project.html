@@ -1,0 +1,48 @@
+---
+layout: default
+---
+{%- comment -%}
+Front matter: title, description, importance (order on /projects/), group: earlier (optional), image (file in
+assets/img/projects without extension), image_ext: svg (optional), lead (another picture for the page, optional), lead_alt,
+lead_caption, plate: true (white background behind the lead), facts: {year, data}, people: [{role, name}], papers: [{title, authors, year, url}], clip (an .mp4 in assets/img/projects, optional).
+{%- endcomment -%}
+{%- assign items = site.projects | sort: "importance" %}
+{%- assign next = items.first %}
+{%- for p in items %}{% if p.url == page.url %}{% unless forloop.last %}{% assign next = items[forloop.index] %}{% endunless %}{% endif %}{% endfor %}
+<main id="main" class="wrap page project">
+  <header class="page__head">
+    <h1>{{ page.title }}</h1>
+    <p class="page__sub">{{ page.description | smartify }}</p>
+  </header>
+  <figure class="lead{% if page.plate %} lead--plate{% endif %}">
+    {% if page.clip %}<video src="{{ '/assets/img/projects/' | append: page.clip | relative_url }}" controls muted playsinline preload="none"></video>
+    {% else %}{% assign lead = page.lead | default: page.image %}{% include pic.html name=lead ext=page.image_ext alt=page.lead_alt %}{% endif %}
+    {% if page.lead_caption %}<figcaption>{{ page.lead_caption | markdownify | remove: '<p>' | remove: '</p>' }}</figcaption>{% endif %}
+  </figure>
+  <div class="project__cols">
+    <dl class="project__facts">
+      <div><dt>Year</dt><dd>{{ page.facts.year }}</dd></div>
+      <div><dt>Data</dt><dd>{{ page.facts.data }}</dd></div>
+      {%- for c in page.people %}
+      <div><dt>{{ c.role }}</dt><dd>{{ c.name }}</dd></div>
+      {%- endfor %}
+    </dl>
+    <div class="project__text">
+      <div class="prose">
+{{ content }}
+      </div>
+      {%- if page.papers.size > 0 %}
+      <h2 class="papers__head">Papers</h2>
+      <ul class="papers">
+        {%- for p in page.papers %}
+        <li><a href="{{ p.url }}">{{ p.title }}</a><span>{{ p.authors }}, {{ p.year }}</span></li>
+        {%- endfor %}
+      </ul>
+      {%- endif %}
+    </div>
+  </div>
+  <nav class="next" aria-label="Next project">
+    <a href="{{ next.url | relative_url }}"><span class="next__pic">{% include pic.html name=next.image ext=next.image_ext alt="" lazy=true %}</span><span><small>Next project</small><strong>{{ next.title }}</strong></span></a>
+    <a class="next__all" href="{{ '/projects/' | relative_url }}">All projects</a>
+  </nav>
+</main>

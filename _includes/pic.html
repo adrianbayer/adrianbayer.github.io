@@ -1,0 +1,4 @@
+{%- comment -%} A picture from assets/img/projects. include pic.html name= alt= ext= (svg) lazy= {%- endcomment -%}
+{%- assign base = '/assets/img/projects/' | append: include.name | relative_url -%}
+{%- if include.ext == 'svg' -%}<img src="{{ base }}.svg" width="1500" height="1000" alt="{{ include.alt | escape }}"{% if include.lazy %} loading="lazy"{% endif %}>
+{%- else -%}<picture><source type="image/webp" srcset="{{ base }}.webp"><img src="{{ base }}.jpg" alt="{{ include.alt | escape }}"{% if include.lazy %} loading="lazy"{% endif %}></picture>{%- endif -%}

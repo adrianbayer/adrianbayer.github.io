@@ -6,7 +6,8 @@ locale: "en-US"
 title: "Adrian E. Bayer"
 subtitle: "AI and Astro @ MIT, Harvard, and Perimeter"
 name: "Adrian E. Bayer"
-description: "My website."
+description: "Adrian E. Bayer is an IAIFI Fellow at MIT and the Center for Astrophysics | Harvard & Smithsonian, with a joint fellowship at the Perimeter Institute, working on cosmology and AI."
+og_image: /assets/img/site/share.jpg
 url: "https://adrianbayer.github.io"
 baseurl: ""
 
@@ -55,8 +56,11 @@ defaults:
       path: ""
       type: "projects"
     values:
-      layout: "single"
-      author_profile: false
+      layout: "project"
+  - scope:
+      path: "sonify"          # not released yet: keep it out of the public sitemap
+    values:
+      sitemap: false
 
 # Plugins
 plugins:
@@ -79,6 +83,10 @@ exclude:
   - CONTRIBUTING.md
   - README.md
   - LICENSE
+
+# Scripts (replaces the theme's jQuery bundle)
+footer_scripts:
+  - /assets/js/site.js
 
 # Analytics
 analytics:
