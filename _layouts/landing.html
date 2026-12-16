@@ -3,16 +3,12 @@ layout: default
 ---
 {% include hero-film.html %}
 <main id="main" class="wrap">
-  <section class="about" aria-label="About">
+  <section class="about" id="about" aria-label="About">
     <div class="about__id">
       <picture><source type="image/webp" srcset="{{ '/assets/img/site/portrait.webp' | relative_url }}"><img src="{{ '/assets/img/site/portrait.jpg' | relative_url }}" width="640" height="800" alt="Portrait of {{ site.author.name }}" loading="lazy"></picture>
       <ul class="links">
-        <li><a href="{{ '/assets/pdf/CV_AdrianBayer.pdf' | relative_url }}">CV</a></li>
-        {%- for l in site.data.publication_links %}
-        <li><a href="{{ l.url }}">{{ l.label }}</a></li>
-        {%- endfor %}
-        {%- for l in site.author.links %}
-        <li><a href="{{ l.url }}" rel="me">{{ l.label }}</a></li>
+        {%- for l in site.data.links %}
+        <li><a href="{{ l.url }}" rel="me" title="{{ l.label }}">{% include icons/{{ l.icon }} %}<span>{{ l.label }}</span></a></li>
         {%- endfor %}
       </ul>
     </div>

@@ -8,13 +8,8 @@ lead_alt: "Web of thin blue and purple filaments dotted with bright points, with
 lead_caption: "The cosmic web around the most massive galaxy cluster in the Illustris simulation: the density of dark matter, overlaid with the motion of the gas. Image: Illustris Collaboration."
 header:
   teaser: /assets/img/projects/neutrino_mass.jpg
-facts:
-  year: "2020–2025"
-  data: "Simulations (FastPM, Quijote, MassiveNuS); no survey data analyzed"
-people:
-  - {role: "Led by", name: "Adrian E. Bayer"}
-  - {role: "Cosmic web study led by", name: "James Sunseri"}
-  - {role: "With", name: "Arka Banerjee, Yu Feng, Shirley Ho, Christina D. Kreisch, Jia Liu, Elena Massara, Alice Pisani, Uroš Seljak, David N. Spergel, Licia Verde, Matteo Viel, Francisco Villaescusa-Navarro and Benjamin D. Wandelt"}
+year: "2020–2025"
+with: "James Sunseri, Jia Liu, Francisco Villaescusa-Navarro, Arka Banerjee, Yu Feng, David N. Spergel, Alice Pisani, Christina D. Kreisch and others"
 papers:
   - title: "A fast particle-mesh simulation of non-linear cosmological structure formation with massive neutrinos"
     authors: "Adrian E. Bayer, Arka Banerjee, Yu Feng"

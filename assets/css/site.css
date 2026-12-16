@@ -41,14 +41,18 @@ a:hover{text-decoration-thickness:.12em}
 .bar__name{margin-right:auto;font-weight:600;font-stretch:125%;white-space:nowrap}
 .bar__links{display:flex;gap:clamp(.6rem,2.2vw,2rem)}
 .theme{display:grid;place-items:center;width:2.75rem;height:2.75rem;margin-right:-.7rem;padding:0;border:0;background:none;color:inherit;cursor:pointer}
+.i-moon,[data-theme=light] .i-sun{display:none}
+[data-theme=light] .i-moon{display:block}
 .layout--landing .bar__name{transition:opacity .2s}
-.js .at-top .bar{background:transparent;border-color:transparent;color:#F4F5F6}
+/* transparent over pictures in the dark look; in the light look the bar is light at once, so the switch is seen to work */
+.js:not([data-theme=light]) .at-top .bar{background:transparent;border-color:transparent;color:#F4F5F6}
 .js .layout--landing.at-top .bar__name{opacity:0;pointer-events:none}
-.js .at-top .bar :focus-visible{outline-color:#fff}
+.js:not([data-theme=light]) .at-top .bar :focus-visible{outline-color:#fff}
 @media (max-width:43.99em){
   .bar .bar__name{display:none}
   .bar__in{font-size:.875rem;justify-content:space-between}
   .bar__links{flex:1;justify-content:space-between}
+  .layout--landing .bar__item--home,body:not(.layout--landing) .bar__item--about{display:none}   /* five links fit a phone */
 }
 @media (max-width:22.49em){.bar__item--news{display:none}}
 
@@ -67,11 +71,11 @@ a:hover{text-decoration-thickness:.12em}
 .hero__foot::before{background:rgba(5,5,9,.6)}
 /* The name is exactly as wide as the job title below it: its size is the title's size times a fixed ratio of the two
    widths in Archivo. If either text changes, measure again (website_preview/name_width.py). */
-.hero__text{--line:clamp(1.0625rem,1.7vw,1.5rem);--ratio:3.0805}
-@media (max-width:35.99em){.hero__text{--line:clamp(1.0625rem,5.2vw,1.5rem);--ratio:1.565}.hero__at{display:block}}   /* phones: the title takes two lines */
+.hero__text{--line:clamp(1.0625rem,1.7vw,1.5rem);--ratio:3.3127}
+@media (max-width:35.99em){.hero__text{--line:clamp(1.0625rem,5.2vw,1.5rem);--ratio:1.7238}.hero__at{display:block}}   /* phones: the title takes two lines */
 .hero__name{font-size:calc(var(--line)*var(--ratio));line-height:.95;letter-spacing:-.025em;margin-left:-.027em;white-space:nowrap}
 .hero__name,.hero__line{text-rendering:geometricPrecision}   /* no rounding of letter widths, so the ratio holds at every size */
-.hero__line{margin-top:1.1rem;font-size:var(--line);line-height:1.35;white-space:nowrap}
+.hero__line{margin:1.1rem 0 0 -.08em;font-size:var(--line);line-height:1.35;white-space:nowrap}
 .hero__actions{display:flex;flex-wrap:wrap;gap:.75rem;margin-top:1.75rem}
 .hero a{color:inherit}
 .btn{display:inline-flex;align-items:center;gap:.6em;min-height:3rem;padding:.5rem 1.25rem;border:1.5px solid currentColor;text-decoration:none;font:600 1rem/1.2 var(--sans)}
@@ -89,6 +93,7 @@ a:hover{text-decoration-thickness:.12em}
 .hero__btn[hidden]{display:none}
 .hero__sound .i-cross,.hero__sound.is-muted .i-waves{display:none}
 .hero__sound.is-muted .i-cross{display:inline}
+.hero__sound.is-muted,.hero__sound.is-muted:hover{background:#F4F5F6;border-color:#F4F5F6;color:#0E1117}   /* easy to spot while the film is silent */
 .hero__toggle .i-play,.hero__toggle.is-paused .i-pause{display:none}
 .hero__toggle.is-paused .i-play{display:inline}
 .hero :focus-visible{outline-color:#fff}
@@ -109,14 +114,19 @@ a:hover{text-decoration-thickness:.12em}
 figcaption{font:400 .875rem/1.45 var(--sans);color:var(--soft);margin-top:.75rem;max-width:80ch}
 
 /* ---- about ---- */
+#about{scroll-margin-top:-1.5rem}
 .about{display:grid;gap:2.5rem;padding-block:clamp(3.5rem,9vw,8rem)}
 .about__id img{width:100%;max-width:15rem}
-.links{margin-top:1.25rem;font:500 1rem/1.4 var(--sans)}
-.links a{display:inline-flex;align-items:center;min-height:2.1rem}
+.links{display:flex;flex-wrap:wrap;gap:.25rem;margin:1rem 0 0 -.6rem;font:500 1rem/1.2 var(--sans)}
+.links a{display:flex;align-items:center;gap:.8rem;min-width:2.75rem;min-height:2.75rem;padding:.6rem;color:var(--text);text-decoration:none;transition:color .15s}
+.links a:hover{color:var(--accent)}
+.links svg{flex:none;width:1.5rem;height:1.5rem}
+@media (min-width:44em){.links span{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}}
 .about__bio>p:first-child{font:600 clamp(1.625rem,3.4vw,3.125rem)/1.12 var(--sans);font-stretch:125%;letter-spacing:-.015em;max-width:20em;text-wrap:balance;margin-bottom:1.1em}
 @media (max-width:43.99em){
   .about__id{display:grid;grid-template-columns:9rem 1fr;gap:1.25rem;align-items:start}
-  .links{margin-top:-.4rem}
+  .links{flex-direction:column;gap:0;margin-top:-.6rem}
+  .links a{min-height:2.5rem;padding-block:.4rem}
 }
 @media (min-width:60em){.about{grid-template-columns:minmax(0,15rem) minmax(0,1fr);gap:clamp(3rem,8vw,9rem)}}
 

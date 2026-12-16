@@ -10,11 +10,8 @@ lead_alt: "Diamond-shaped diagram of spacetime around a collapsing black hole, w
 lead_caption: "A map of spacetime around a black hole that forms from a collapsing shell of matter, from my thesis. Time runs upward, and H marks the horizon. The four linked points sitting across it are a \"diamond\", a kind of spacetime molecule we suggested studying next."
 header:
   teaser: /assets/img/projects/quantum_gravity.jpg
-facts:
-  year: "2014–2017"
-  data: "Theory and computer simulations of spacetime, no real data"
-people:
-  - {role: "Supervised by", name: "Fay Dowker (Imperial College London)"}
+year: "2014–2017"
+with: "Fay Dowker"
 ---
 
 Recent works of science fiction have attributed all manner of mystical effects to black holes, but what if some of this science fiction was in fact reality? As a student I explored two ideas that sound like it: that the Universe could be a hologram, and that spacetime could be made of separate points.

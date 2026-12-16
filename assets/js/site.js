@@ -22,7 +22,7 @@
   if (!hero || !hero.dataset.film || !('IntersectionObserver' in window)) return;
   const btn = hero.querySelector('.hero__toggle'), sound = hero.querySelector('.hero__sound'), media = hero.querySelector('.hero__media');
   const loop = hero.dataset.loop === 'true';
-  let want = hero.classList.contains('is-film'), ended = false, muted = true, inView = false, video = null, slow = 0;
+  let want = hero.classList.contains('is-film'), ended = false, muted = store('sound') === 'off', blocked = false, inView = false, video = null, slow = 0;
   const showStill = () => hero.classList.remove('is-film');
   const paint = () => {
     const say = (b, word) => { b.hidden = false; b.querySelector('.hero__label').textContent = word; b.setAttribute('aria-label', word + ' film'); };
@@ -33,8 +33,7 @@
   const build = () => {
     const tall = matchMedia('(orientation: portrait) and (max-width: 767px)').matches;
     video = document.createElement('video');
-    video.defaultMuted = video.playsInline = true; video.muted = muted;   // browsers only start a film by themselves when it is silent
-    if (muted) video.setAttribute('muted', ''); video.setAttribute('playsinline', '');
+    video.playsInline = true; video.muted = muted; video.setAttribute('playsinline', '');
     video.disablePictureInPicture = video.disableRemotePlayback = true;
     video.tabIndex = -1; video.preload = 'auto'; video.loop = loop;
     video.addEventListener('playing', () => { clearTimeout(slow); hero.classList.add('is-film'); });
@@ -49,14 +48,24 @@
     if (go && !video) build();
     if (video && go && video.paused) {
       const p = video.play();
-      if (p) p.catch(e => { if (e.name === 'NotAllowedError') { clearTimeout(slow); want = false; showStill(); paint(); } });
+      if (p) p.catch(e => {
+        if (e.name !== 'NotAllowedError') return;
+        if (!video.muted) { muted = video.muted = blocked = true; sync(); }      // sound refused: start silent, add it at the first click
+        else { clearTimeout(slow); want = false; showStill(); paint(); }
+      });
     } else if (video && !go && !video.paused) video.pause();
     if (video || !want) paint();
   };
   sound.addEventListener('click', () => {
-    muted = !muted; if (video) video.muted = muted;
+    muted = !muted; blocked = false; store('sound', muted ? 'off' : 'on'); if (video) video.muted = muted;
     if (!muted) { if (ended) { ended = false; video.currentTime = 0; } want = true; }   // asking for sound also plays
     sync();
+  });
+  // browsers allow sound only after a click or tap; the first one anywhere on the page turns it on
+  document.addEventListener('click', e => {
+    if (!blocked || e.target.closest('.hero__sound')) return;
+    blocked = false; if (!video || ended) return;
+    muted = video.muted = false; paint();
   });
   btn.addEventListener('click', () => {
     if (ended) { ended = false; want = true; video.currentTime = 0; }

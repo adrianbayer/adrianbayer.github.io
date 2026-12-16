@@ -10,14 +10,8 @@ lead_alt: "Three line plots of inference error against the number of high-fideli
 lead_caption: "Lower is better. With pretraining (colors), the network reaches our target accuracy (dotted line) with far fewer detailed simulations than without it (black). Left: detailed simulations with gravity only. Middle and right: simulations that include gas, using the dark matter alone or all the matter. Figure 2 of [Yamamoto and Bayer (2026)](https://arxiv.org/abs/2610.33955)."
 header:
   teaser: /assets/img/projects/fast_pretrained_model.jpg
-facts:
-  year: "2025–2026"
-  data: "Simulations only: quick ones with gravity alone, and detailed ones with and without gas"
-people:
-  - {role: "Led by", name: "Masaya Yamamoto (Princeton University)"}
-  - {role: "Study of new physics led by", name: "Veena Krishnaraj (Princeton University), with Christian Kragh Jespersen and Peter Melchior"}
-  - {role: "Method for mixing simulations led by", name: "Leander Thiele (Kavli IPMU, The University of Tokyo), with Naoya Takeishi"}
-  - {role: "Supported by", name: "National Science Foundation, through IAIFI, and the Simons Foundation"}
+year: "2025–2026"
+with: "Masaya Yamamoto, Veena Krishnaraj, Leander Thiele, Christian Kragh Jespersen, Peter Melchior and Naoya Takeishi"
 papers:
   - title: "FastPM: Fast Pretrained Model for Cosmological Simulation-Based Inference"
     authors: "Masaya Yamamoto, Adrian E. Bayer"

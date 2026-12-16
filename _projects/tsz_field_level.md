@@ -10,14 +10,8 @@ lead_alt: "Flow chart. A simulated tSZ map goes either to summary statistics or 
 lead_caption: "How the comparison works. Each simulated map is summarized in one of two ways: by simple statistics (top) or by a neural network (bottom). Both summaries then go through the same steps to give the range of likely answers. Figure 1 of [Embil Villagra et al. (2026)](https://arxiv.org/abs/2610.40617)."
 header:
   teaser: /assets/img/projects/tsz_field_level.jpg
-facts:
-  year: "2026"
-  data: "Simulations: 10,000 maps of hot gas in galaxy groups and clusters"
-people:
-  - {role: "Led by", name: "Carmen Embil Villagra (University of Cambridge)"}
-  - {role: "Co-supervised with", name: "William R. Coulton (University of Oxford)"}
-  - {role: "With", name: "Alina Sabyr, Francisco Villaescusa-Navarro, Blake D. Sherwin, Anthony Challinor, J. Colin Hill and Nicholas Battaglia"}
-  - {role: "Supported by", name: "Wolfson College-CDT Studentship for Women in the Physical Sciences, Cambridge International Trust, National Science Foundation (through IAIFI), STFC, Royal Society and NASA"}
+year: "2026"
+with: "Carmen Embil Villagra, William R. Coulton, Alina Sabyr, Francisco Villaescusa-Navarro, Blake D. Sherwin, Anthony Challinor, J. Colin Hill and Nicholas Battaglia"
 papers:
   - title: "Field-level inference under pressure: the information content of the thermal Sunyaev-Zel'dovich field"
     authors: "Carmen Embil Villagra, Adrian E. Bayer, William R. Coulton, Alina Sabyr, Francisco Villaescusa-Navarro, Blake D. Sherwin, Anthony Challinor, J. Colin Hill, Nicholas Battaglia"

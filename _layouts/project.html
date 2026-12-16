@@ -4,7 +4,7 @@ layout: default
 {%- comment -%}
 Front matter: title, description, importance (order on /projects/), group: earlier (optional), image (file in
 assets/img/projects without extension), image_ext: svg (optional), lead (another picture for the page, optional), lead_alt,
-lead_caption, plate: true (white background behind the lead), facts: {year, data}, people: [{role, name}], papers: [{title, authors, year, url}], clip (an .mp4 in assets/img/projects, optional).
+lead_caption, plate: true (white background behind the lead), year, with (collaborators), papers: [{title, authors, year, url}], clip (an .mp4 in assets/img/projects, optional).
 {%- endcomment -%}
 {%- assign items = site.projects | sort: "importance" %}
 {%- assign next = items.first %}
@@ -19,11 +19,8 @@ lead_caption, plate: true (white background behind the lead), facts: {year, data
   </figure>
   <div class="project__cols">
     <dl class="project__facts">
-      <div><dt>Year</dt><dd>{{ page.facts.year }}</dd></div>
-      <div><dt>Data</dt><dd>{{ page.facts.data }}</dd></div>
-      {%- for c in page.people %}
-      <div><dt>{{ c.role }}</dt><dd>{{ c.name }}</dd></div>
-      {%- endfor %}
+      <div><dt>Year</dt><dd>{{ page.year }}</dd></div>
+      {% if page.with %}<div><dt>With</dt><dd>{{ page.with }}</dd></div>{% endif %}
     </dl>
     <div class="project__text">
       <div class="prose">

@@ -9,14 +9,8 @@ lead_alt: "Computer drawing of a detector chamber on a black background: four co
 lead_caption: "My computer model of the small test detector in London. The light sensor (teal) looks down through two wire grids, and the faint dashed line below them is the wire being tested."
 header:
   teaser: /assets/img/projects/particle_physics.jpg
-facts:
-  year: "2015–2016"
-  data: "Real data from a small xenon detector, plus simulations of detectors"
-people:
-  - {role: "Wire study led by", name: "Alfredo Tomás (Imperial College London)"}
-  - {role: "Supervised by", name: "Henrique Araújo (Imperial College London), Lindley Winslow (MIT)"}
-  - {role: "With", name: "A. J. Bailey, E. Chen, B. López Paredes, T. J. Sumner"}
-  - {role: "Supported by", name: "EPSRC Summer Vacation Bursary (2015)"}
+year: "2015–2016"
+with: "Henrique Araújo, Lindley Winslow, Alfredo Tomás and others"
 papers:
   - title: "Study and mitigation of spurious electron emission from cathodic wires in noble liquid time projection chambers"
     authors: "A. Tomás, H. M. Araújo, A. J. Bailey, A. Bayer, E. Chen, B. López Paredes, T. J. Sumner"

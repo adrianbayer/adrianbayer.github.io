@@ -1,0 +1,6 @@
+# The row of logos under the portrait. "icon" is a file in _includes/icons (Simple Icons, CC0; the envelope is our own).
+- {label: "Email", icon: email.svg, url: "mailto:abayer@mit.edu"}
+- {label: "GitHub", icon: github.svg, url: "https://github.com/adrianbayer"}
+- {label: "LinkedIn", icon: linkedin.svg, url: "https://www.linkedin.com/in/adrian-bayer"}
+- {label: "Google Scholar", icon: googlescholar.svg, url: "https://scholar.google.com/citations?user=APEnDHcAAAAJ&hl=en"}
+- {label: "ORCID", icon: orcid.svg, url: "https://orcid.org/0000-0002-3568-3900"}

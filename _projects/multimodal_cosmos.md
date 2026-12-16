@@ -10,13 +10,8 @@ lead_alt: "Flow chart. At the top, a scatter of DESI galaxies leads by neural in
 lead_caption: "How the digital twin is made, shown for one 15 by 6 degree patch of sky. Top: the galaxies DESI observed, and the early matter density that a neural network infers from them. Gravity then runs forward, and the result predicts three things we can check: lensing of the cosmic microwave background, lensing of galaxies, and the motions behind the kSZ effect. Figure 1 of [Bayer et al. (2026)](https://arxiv.org/abs/2612.13687)."
 header:
   teaser: /assets/img/projects/multimodal_cosmos.jpg
-facts:
-  year: "2026"
-  data: "Real data: DESI DR1 galaxies, checked against Planck, ACT and HSC"
-people:
-  - {role: "Led by", name: "Adrian E. Bayer"}
-  - {role: "With", name: "Daniel J. Eisenstein and Liam Parker"}
-  - {role: "LiFT reconstruction led by", name: "Liam Parker, with Uroš Seljak, Adrian E. Bayer, Richard Feder and David Valcin"}
+year: "2026"
+with: "Daniel J. Eisenstein and Liam Parker"
 papers:
   - title: "DESIgning the Multimodal Cosmos: constrained realization of CMB lensing, galaxy weak lensing, and kSZ from neural reconstruction of DESI DR1 LRGs"
     authors: "Adrian E. Bayer, Daniel J. Eisenstein, Liam Parker"
@@ -32,7 +27,7 @@ With Daniel Eisenstein and Liam Parker, I built a digital twin of part of our Un
 
 ## Rewinding DESI's galaxies, then pressing play
 
-A neural network, the Linear Field Transformer (LiFT), [estimates the early matter density from DESI's luminous red galaxies](https://arxiv.org/abs/2609.14862), which are bright galaxies that can be seen from far away. Liam, a graduate student at UC Berkeley whom I co-supervise with Uroš Seljak, led its development. The network learned from simulated galaxies, where the right answer is known, and was then applied to DESI's first data release. I used its output to start a gravity simulation, which predicts where matter gathers, including dark matter, and how it moves.
+A neural network, the Linear Field Transformer (LiFT), [estimates the early matter density from DESI's luminous red galaxies](https://arxiv.org/abs/2609.14862), which are bright galaxies that can be seen from far away. Liam, a graduate student at UC Berkeley whom I co-supervise, led its development. The network learned from simulated galaxies, where the right answer is known, and was then applied to DESI's first data release. I used its output to start a gravity simulation, which predicts where matter gathers, including dark matter, and how it moves.
 
 ## Checking the twin against the real sky
 

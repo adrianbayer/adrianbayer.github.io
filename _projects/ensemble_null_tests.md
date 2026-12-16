@@ -10,13 +10,8 @@ lead_alt: "Diagram with three rows, for CMB maps, Gaia stars and CRISPR cells. E
 lead_caption: "One method, three kinds of data. Top: pairs of simulated CMB maps are subtracted from each other. Middle: real stars are compared with a copy whose inward and outward motions are reversed. Bottom: cells with cutting guides are compared with control cells. Each cell is a drawing of one measured cell, and is not a microscope image: its size, its blue brightness (DNA) and its number of pink dots (spots that mark a response to DNA damage) follow the measurements. The examples were picked to show the difference. Adapted from Figure 1 of [Bayer & Spergel (2026)](https://arxiv.org/abs/2610.40167). Gaia data: ESA/Gaia/DPAC. CRISPR data: [Funk et al. (2022)](https://doi.org/10.1016/j.cell.2022.10.017)."
 header:
   teaser: /assets/img/projects/ensemble_null_tests.jpg
-facts:
-  year: "2026"
-  data: "Simulated maps of the cosmic microwave background; real data from the Gaia satellite and a CRISPR experiment"
-people:
-  - {role: "Led by", name: "Adrian E. Bayer"}
-  - {role: "With", name: "David N. Spergel"}
-  - {role: "Supported by", name: "Simons Foundation and the National Science Foundation (IAIFI)"}
+year: "2026"
+with: "David N. Spergel"
 papers:
   - title: "Beyond χ²: Ensemble null tests for reliable scientific discovery"
     authors: "Adrian E. Bayer and David N. Spergel"

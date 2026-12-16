@@ -10,17 +10,8 @@ lead_alt: "Five square maps in a row, in black, purple and orange: the galaxy fi
 lead_caption: "One slice of a simulated universe. Starting from the galaxies (far left), three methods try to recover the smooth early pattern of matter, called the linear field (far right): the traditional method, simulate-and-adjust (\"explicit\"), and a neural network (\"implicit\"). Each comes closer than the one before. Figure 2 of [Bayer et al. (2026)](https://arxiv.org/abs/2603.15732)."
 header:
   teaser: /assets/img/projects/field_level_inference.jpg
-facts:
-  year: "2022–2026"
-  data: "Real data from DESI for one result; simulations for the rest"
-people:
-  - {role: "Led by", name: "Adrian E. Bayer (BAO reconstruction, fast sampling, code comparison, velocities)"}
-  - {role: "DESI application led by", name: "Liam Parker"}
-  - {role: "Cosmic web study led by", name: "Arnab Lahiry"}
-  - {role: "Neutrino study led by", name: "Malika Golshan"}
-  - {role: "Inference benchmark led by", name: "Justine Zeghal, with the LSST Dark Energy Science Collaboration"}
-  - {role: "Microwave background study led by", name: "Adriaan J. Duivenvoorden"}
-  - {role: "With", name: "Uroš Seljak, Chirag Modi, Francisco Villaescusa-Navarro, Simone Ferraro, David Valcin, Shi-Fan Chen, Richard Feder and the other co-authors listed under each paper"}
+year: "2022–2026"
+with: "Liam Parker, Chirag Modi, Francisco Villaescusa-Navarro, Arnab Lahiry, Malika Golshan, Justine Zeghal, Adriaan J. Duivenvoorden and others"
 papers:
   - title: "Field-Level Baryon Acoustic Oscillation Reconstruction of the DESI DR1 Luminous Red Galaxies with Linear Field Transformer (LiFT)"
     authors: "Liam Parker, Uroš Seljak, Adrian E. Bayer, Richard Feder, David Valcin"
@@ -74,13 +65,13 @@ Sound waves in the early Universe left a preferred distance between galaxies, kn
 
 I led [a test of field-level reconstruction on 1,000 simulated galaxy catalogs](https://arxiv.org/abs/2603.15732). For luminous red galaxies, a bright type that can be mapped at great distances, error bars shrank by 29% to 35% with a neural network and by 17% to 26% with simulate-and-adjust, compared with the traditional method. The exact gain depends on the assumptions in the fit. The results held up when we assumed the wrong amount of matter. These catalogs left out complications of a real survey, such as its patchy coverage of the sky.
 
-Liam Parker, a graduate student I co-supervise with Uroš Seljak, then led [the application to real galaxies from Data Release 1 of the Dark Energy Spectroscopic Instrument (DESI)](https://arxiv.org/abs/2609.14862), a survey that measures distances by splitting each galaxy's light into colors. To our knowledge, it is the first time a neural network has done this with real data from such a survey. In three slices of the survey, from near to far, error bars on the distance scale shrank by 13%, 24% and 30% compared with DESI's standard analysis of the same data. A second measurement, comparing distances along and across our line of sight, improved by 30% in the farthest slice but only 5% in the nearest.
+Liam Parker, a graduate student I co-supervise, then led [the application to real galaxies from Data Release 1 of the Dark Energy Spectroscopic Instrument (DESI)](https://arxiv.org/abs/2609.14862), a survey that measures distances by splitting each galaxy's light into colors. To our knowledge, it is the first time a neural network has done this with real data from such a survey. In three slices of the survey, from near to far, error bars on the distance scale shrank by 13%, 24% and 30% compared with DESI's standard analysis of the same data. A second measurement, comparing distances along and across our line of sight, improved by 30% in the farthest slice but only 5% in the nearest.
 
 The natural next step is DESI's later, larger data releases. If the gains hold there, they will tighten what we know about dark energy, the unknown cause of the Universe's accelerating expansion. The same method also provides the starting point for [a digital twin of our Universe](/projects/multimodal_cosmos/), a simulation made to match the structures we observe.
 
 ## Exploring many possible beginnings
 
-Simulate-and-adjust has an unknown for every point in the map, and a modern survey needs a hundred million or more. To explore the possible answers faster, I led [a test of Microcanonical Langevin Monte Carlo](https://arxiv.org/abs/2307.09504), a method introduced by Jakob Robnik and Uroš Seljak. On simulated dark matter maps with about 260,000 unknowns, it was over ten times more efficient than the standard method, and its lead grew with map size.
+Simulate-and-adjust has an unknown for every point in the map, and a modern survey needs a hundred million or more. To explore the possible answers faster, I led [a test of Microcanonical Langevin Monte Carlo](https://arxiv.org/abs/2307.09504), a recent method for this kind of search. On simulated dark matter maps with about 260,000 unknowns, it was over ten times more efficient than the standard method, and its lead grew with map size.
 
 Galaxy motions can help too. In simulations that used clumps of dark matter as stand-ins for galaxies, I showed that [adding their velocities to their positions](https://arxiv.org/abs/2210.15649) gives a much better picture of the early Universe when there are few objects to go on. The gain fades as the velocities get noisier.
 

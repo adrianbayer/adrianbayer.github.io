@@ -10,15 +10,8 @@ lead_alt: "Four oval full-sky maps in red and blue: matter density, halo density
 lead_caption: "Full-sky maps from one HalfDome simulation, in a thin shell seen as it was about 8 billion years ago (redshift 1). Top: the density of matter, from a sample of the particles, and the density of halos. Bottom: the density of all the matter, and how fast it moves toward or away from us. Figure 2 of [Bayer, Zhong et al. (2024)](https://arxiv.org/abs/2407.17462)."
 header:
   teaser: /assets/img/projects/halfdome.jpg
-facts:
-  year: "2024–2025"
-  data: "Simulations: 12 full-sky runs, 300 TB, publicly available"
-people:
-  - {role: "Led by", name: "Adrian E. Bayer and Yici Zhong (co-first authors)"}
-  - {role: "With", name: "Zack Li, Joseph DeRose, Yu Feng and Jia Liu"}
-  - {role: "Box-size study led by", name: "Akira Tokiwa"}
-  - {role: "GPU halo finder led by", name: "Ben Horowitz"}
-  - {role: "Supported by", name: "JSPS KAKENHI and MEXT, with computing at NERSC, TACC and the supercomputer Fugaku"}
+year: "2024–2025"
+with: "Yici Zhong, Jia Liu, Zack Li, Joseph DeRose, Yu Feng, Akira Tokiwa, Ben Horowitz and others"
 papers:
   - title: "The HalfDome Multi-Survey Cosmological Simulations: N-body Simulations"
     authors: "Adrian E. Bayer, Yici Zhong, Zack Li, Joseph DeRose, Yu Feng, Jia Liu"
