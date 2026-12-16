@@ -1,9 +1,10 @@
-{%- comment -%} Page header over the five HalfDome maps in turn (skies), one of them (cmb, matter, tsz, ksz, cib) or a frame of the film (equations, stars). include banner.html pic= title= sub= {%- endcomment -%}
+{%- comment -%} Page header over the five HalfDome maps in turn (skies), one of them (cmb, matter, tsz, ksz, cib) or a frame of the film (equations, stars). include banner.html pic= title= sub= line= (a larger line under sub) {%- endcomment -%}
 {%- assign b = '/assets/img/site/sky-' -%}{%- if include.pic == 'equations' or include.pic == 'stars' -%}{%- assign b = '/assets/img/site/head-' -%}{%- endif -%}
 {%- assign b = b | append: include.pic | relative_url -%}
 <header class="banner">
   {% if include.pic == "skies" %}{% include skies.html bare=true %}
   {% else %}<picture class="banner__pic" aria-hidden="true"><source type="image/webp" srcset="{{ b }}.webp"><img src="{{ b }}.jpg" width="1920" height="1080" alt=""></picture>{% endif %}
   <div class="banner__text wrap"><h1>{{ include.title }}</h1>{% if include.sub and include.sub != "" %}<div class="banner__sub">{{ include.sub }}</div>{% endif %}
+  {% if include.line %}<div class="banner__line">{{ include.line }}</div>{% endif %}
   {% if include.pic == "skies" %}<div class="banner__sky"><span class="banner__from">HalfDome simulation:</span> {% include skies-controls.html %}</div>{% endif %}</div>
 </header>

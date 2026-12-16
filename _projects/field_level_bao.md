@@ -5,13 +5,13 @@ description: "Sharpening the cosmic ruler that measures how the Universe expands
 importance: 2
 recent: true
 banner: matter
-image: field_level_bao
+card: card_field_level_bao
 lead: field_level_bao_fig
 plate: true
 lead_alt: "Five square maps in a row, in black, purple and orange: the galaxy field, three reconstructions labeled traditional, explicit field-level and implicit field-level, and the linear field. The reconstructions look more like the linear field from left to right."
 lead_caption: "One slice of a simulated universe. Starting from the galaxies (far left), three methods try to recover the smooth early pattern of matter, called the linear field (far right): the traditional method, simulate-and-adjust (\"explicit\"), and a neural network (\"implicit\"). Each comes closer than the one before. Figure 2 of [Bayer et al. (2026)](https://arxiv.org/abs/2603.15732)."
 header:
-  teaser: /assets/img/projects/field_level_bao.jpg
+  teaser: /assets/img/projects/card_field_level_bao.jpg
 year: "2026"
 with: "Liam Parker, David Valcin, Shi-Fan Chen, Chirag Modi and others"
 papers:

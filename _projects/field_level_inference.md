@@ -4,13 +4,13 @@ title: "Optimal and Robust Cosmology"
 description: "Using whole maps of the Universe instead of short summaries, and testing when the answers can be trusted."
 importance: 5
 banner: matter
-image: field_level_inference
+card: card_field_level_inference
 lead: field_level_inference_fig
 plate: true
 lead_alt: "Two rows of seven maps, one column for each simulation code: Gadget, Abacus, CUBEP3M, Enzo, Gizmo, PKDGrav and Ramses. Every map shows nearly the same web of green and blue filaments around a bright yellow cluster."
 lead_caption: "The same universe, simulated with seven widely used codes. Top: one slice of the matter in each. Bottom: a closer look at the area in the white box. From Figure 2 of [Bayer et al. (2025)](https://arxiv.org/abs/2505.13620)."
 header:
-  teaser: /assets/img/projects/field_level_inference.jpg
+  teaser: /assets/img/projects/card_field_level_inference.jpg
 year: "2022–2026"
 with: "Carmen Embil Villagra, Liam Parker, Francisco Villaescusa-Navarro, Chirag Modi, Arnab Lahiry, Malika Golshan, Justine Zeghal, Adriaan J. Duivenvoorden and others"
 papers:
@@ -77,6 +77,8 @@ A network trained on simulations also learns their quirks. I led [the first map-
 ## What the networks look at
 
 Arnab Lahiry, then an undergraduate, led a study of [which parts of the cosmic web a network relies on](https://arxiv.org/abs/2504.17839). Dense regions carried the most information per pixel, while deep voids contributed a lot, partly because they are so large. Removing the smallest scales or the densest regions cost little, so we can leave out the parts that are hardest to simulate and keep nearly all of the information.
+
+{% include fig.html image="card_field_level_inference" caption="One of the simulated maps from that study, with bright clusters joined by filaments around dark voids. From Figure 2 of [Lahiry et al. (2025)](https://arxiv.org/abs/2504.17839)." alt="Glowing orange knots joined by thin purple filaments, with dark empty regions in between" %}
 
 Malika Golshan, also then an undergraduate, led a study of [what a network learns about neutrino mass](https://arxiv.org/abs/2410.00914). Neutrinos are very light particles whose mass slows the growth of cosmic structure. We used simulated lensing maps, which show how matter bends the light of distant galaxies. The network can tell a universe with massive neutrinos from one without, and it pays most attention to the densest and the emptiest regions. Most of what it uses is also in the power spectrum, which tells us how much the simpler measurement already captures.
 

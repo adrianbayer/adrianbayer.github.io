@@ -4,12 +4,13 @@ title: "Quantum Gravity"
 description: "My master's thesis tested whether the entropy of a black hole could come from counting tiny \"molecules\" of spacetime."
 importance: 9
 group: earlier
+card: card_quantum_gravity
 image: quantum_gravity
 plate: true
 lead_alt: "Diamond-shaped diagram of spacetime around a collapsing black hole, with the horizon marked H and a small group of four linked dots sitting across it."
 lead_caption: "A map of spacetime around a black hole that forms from a collapsing shell of matter, from my thesis. Time runs upward, and H marks the horizon. The four linked points sitting across it are a \"diamond\", a kind of spacetime molecule we suggested studying next."
 header:
-  teaser: /assets/img/projects/quantum_gravity.jpg
+  teaser: /assets/img/projects/card_quantum_gravity.jpg
 year: "2014–2017"
 with: "Fay Dowker"
 ---

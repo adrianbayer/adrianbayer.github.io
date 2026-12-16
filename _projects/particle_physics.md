@@ -4,11 +4,12 @@ title: "Particle Physics"
 description: "I once helped build particle detectors"
 importance: 10
 group: earlier
+card: card_particle_physics
 image: particle_physics
 lead_alt: "Computer drawing of a detector chamber on a black background: four copper-colored columns around a teal light sensor, two gray wire grids and a thin horizontal wire."
 lead_caption: "My computer model of the small test detector in London. The light sensor (teal) looks down through two wire grids, and the faint dashed line below them is the wire being tested."
 header:
-  teaser: /assets/img/projects/particle_physics.jpg
+  teaser: /assets/img/projects/card_particle_physics.jpg
 year: "2015–2016"
 with: "Henrique Araújo, Lindley Winslow, Alfredo Tomás and others"
 papers:
@@ -25,6 +26,8 @@ It all began on the London Underground in 2015, when I saw one of my professors,
 Dark matter is thought to make up about 85% of the matter in the Universe, yet nobody has detected it directly. Henrique's group was helping to develop LUX-ZEPLIN (LZ), a detector that waits for dark matter particles to bump into liquid xenon and produce tiny signals of light and electrons. The trouble is that the thin metal wires that set up the detector's electric field can emit electrons of their own, and these get in the way of the search.
 
 My job was to simulate a small test detector built to study this problem, to understand its electric field and how well it catches light. I used Geant4, a toolkit that is also used to simulate experiments at CERN. The study itself, led by Alfredo Tomás, was a lab experiment. Over three years the team tested 18 wire samples, slowly raising the voltage and counting stray electrons. They found that [cleaning steel wires in nitric acid cuts the stray electrons at least tenfold](https://arxiv.org/abs/1801.07231).
+
+{% include fig.html image="card_particle_physics" caption="The real test detector, seen from below with its copper base removed. The light sensor shows through the two wire grids. From Figure 1 of [Tomás et al. (2018)](https://arxiv.org/abs/1801.07231)." alt="View into a polished copper and steel chamber, with a gold-colored sensor behind a round grid of fine wires" %}
 
 LZ is now running nearly a mile underground in South Dakota, as one of the most sensitive searches for dark matter in the world.
 

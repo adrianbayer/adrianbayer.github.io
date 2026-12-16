@@ -5,13 +5,13 @@ description: "A neural network that first trains on thousands of quick, rough si
 importance: 4
 recent: true
 banner: cib
-image: fast_pretrained_model
+card: card_fast_pretrained_model
 lead: fast_pretrained_model_fig
 plate: true
 lead_alt: "Three line plots of inference error against the number of high-fidelity simulations. In each, the three colored curves for pretrained networks drop below the dotted target line much sooner than the black curve for training from scratch."
 lead_caption: "Lower is better. With pretraining (colors), the network reaches our target accuracy (dotted line) with far fewer detailed simulations than without it (<span class=\"in-dark\">white</span><span class=\"in-light\">black</span>). Left: detailed simulations with gravity only. Middle and right: simulations that include gas, using the dark matter alone or all the matter. Figure 2 of [Yamamoto and Bayer (2026)](https://arxiv.org/abs/2610.33955)."
 header:
-  teaser: /assets/img/projects/fast_pretrained_model.jpg
+  teaser: /assets/img/projects/card_fast_pretrained_model.jpg
 year: "2025–2026"
 with: "Masaya Yamamoto, Veena Krishnaraj, Leander Thiele, Christian Kragh Jespersen, Peter Melchior and Naoya Takeishi"
 papers:

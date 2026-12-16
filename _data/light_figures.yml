@@ -1,18 +1,15 @@
 # Figures that also exist on white paper (NAME-light), shown in the light look. Made by website_preview/make_figures.py light
-- multimodal_cosmos
 - multimodal_cosmos_fig
-- ensemble_null_tests
 - ensemble_null_tests_fig
-- field_level_inference
-- field_level_bao
 - field_level_bao_fig
 - field_level_inference_fig
 - tsz_field_level_fig
-- fast_pretrained_model
 - fast_pretrained_model_fig
 - look_elsewhere
 - look_elsewhere_fig
-- neutrino_mass
 - neutrino_mass_fig
 - neutrino_fisher
 - quantum_gravity
+- card_fast_pretrained_model
+- card_neutrino_mass
+- card_quantum_gravity

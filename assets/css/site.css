@@ -6,7 +6,7 @@
 :root{
   --page:#0E1117;--panel:#171B23;--text:#E8E9EC;--soft:#A3A9B5;--link:#CBA4EA;--accent:#F08A55;--control:#727A88;--rule:#2A303B;
   --sans:Archivo,"Helvetica Neue",Arial,sans-serif;
-  --bar:3.75rem;--round:1rem;--card:#151A23;--gutter:clamp(1rem,5vw,4.5rem);color-scheme:dark}
+  --bar:3.75rem;--round:1rem;--card:#151A23;--tail:clamp(7rem,20vh,13rem);--gutter:clamp(1rem,5vw,4.5rem);color-scheme:dark}
 [data-theme=light]{--page:#F4F5F6;--panel:#fff;--text:#14171C;--soft:#535A66;--link:#5B1E86;--accent:#A93E17;--control:#7B828E;--rule:#D3D7DC;--card:#fff;color-scheme:light}
 
 *,*::before,*::after{box-sizing:border-box}
@@ -42,9 +42,9 @@ a:hover{text-decoration-thickness:.12em}
 [data-theme=light] .i-moon{display:block}
 .layout--landing .bar__name{transition:opacity .2s}
 /* transparent over pictures in the dark look; in the light look the bar is light at once, so the switch is seen to work */
-.js:not([data-theme=light]) .at-top .bar{background:transparent;border-color:transparent;color:#F4F5F6}
+.js:not([data-theme=light]) .at-top .bar,.js .at-top:not(.layout--landing) .bar{background:transparent;border-color:transparent;color:#F4F5F6}
 .js .layout--landing.at-top .bar__name{opacity:0;pointer-events:none}
-.js:not([data-theme=light]) .at-top .bar :focus-visible{outline-color:#fff}
+.js:not([data-theme=light]) .at-top .bar :focus-visible,.js .at-top:not(.layout--landing) .bar :focus-visible{outline-color:#fff}
 @media (max-width:43.99em){
   .bar .bar__name{display:none}
   .bar__in{font-size:.875rem;justify-content:space-between}
@@ -143,30 +143,43 @@ figcaption{font:400 .875rem/1.45 var(--sans);color:var(--soft);margin-top:.75rem
 
 /* ---- inner pages ---- */
 .page{padding-block:clamp(2.5rem,5vw,4.5rem) clamp(3rem,7vw,6rem)}
-.banner{position:relative;isolation:isolate;display:flex;flex-direction:column;justify-content:flex-end;min-height:clamp(19rem,50vh,32rem);background:#050507;color:#F4F5F6}
-.banner__pic img{filter:brightness(.85);position:absolute;z-index:-2;inset:0;width:100%;height:100%;object-fit:cover}
-.banner::after{content:"";position:absolute;z-index:-1;inset:0;background:linear-gradient(rgba(5,5,9,.6) 3.5rem,rgba(5,5,9,.36) 8rem,rgba(5,5,9,.64) 55%)}
-.banner .skies{position:absolute;z-index:-2;inset:0;aspect-ratio:auto}
+/* the picture runs on below the header text and fades into the page; the page's content sits on top of the fade */
+.banner{--fade:linear-gradient(#000 calc(100% - var(--tail) - 2rem),rgba(0,0,0,.74) calc(100% - var(--tail)*.78),rgba(0,0,0,.38) calc(100% - var(--tail)*.48),rgba(0,0,0,.12) calc(100% - var(--tail)*.2),transparent);position:relative;isolation:isolate;display:flex;flex-direction:column;justify-content:flex-end;min-height:clamp(19rem,50vh,32rem);color:#F4F5F6}
+.banner+.page{position:relative;z-index:1}
+.banner+.page--low{padding-top:calc(var(--tail) + 1rem)}   /* pages that begin with text start below the fade, so the text is readable in both looks */
+@media (max-width:43.99em){:root{--tail:6.5rem}}
+.banner__pic,.banner .skies,.banner::after{-webkit-mask-image:var(--fade);mask-image:var(--fade)}
+.banner__pic{position:absolute;z-index:-2;inset:0 0 calc(var(--tail)*-1)}
+.banner__pic img{filter:brightness(.85);width:100%;height:100%;object-fit:cover}
+.banner::after{content:"";position:absolute;z-index:-1;inset:0 0 calc(var(--tail)*-1);background:linear-gradient(rgba(5,5,9,.6) 3.5rem,rgba(5,5,9,.36) 8rem,rgba(5,5,9,.62) 45%)}
+.banner .skies{position:absolute;z-index:-2;inset:0 0 calc(var(--tail)*-1);aspect-ratio:auto;background:none}
 .banner .skies img{filter:brightness(.85)}
 .banner__sky{display:flex;align-items:center;gap:.4rem;margin-top:1.5rem;font:400 .875rem/1.35 var(--sans)}
 .banner__sky .skies__label,.banner__sky .skies__btn{position:static;padding:0;max-width:none;background:none}
 .banner__sky .skies__label{font-weight:500}
 .banner__sky .skies__btn{flex:none;width:2.75rem;height:2.75rem;margin-left:.2rem}
 .banner__sky .skies__btn:hover{background:rgba(244,245,246,.16);border-radius:999px}
-@media (min-width:60em){.banner__text{position:relative}.banner__sky{position:absolute;right:var(--gutter);bottom:clamp(1.1rem,3.3vw,2.3rem);margin:0}}
+@media (min-width:60em){.banner__text{position:relative}.banner__sky{position:absolute;right:var(--gutter);bottom:clamp(1.1rem,3.3vw,2.3rem);margin:0}.banner__line+.banner__sky{position:static;justify-content:flex-end;margin:.4rem 0 -1.6rem}}
 .banner__text{padding-block:calc(var(--bar) + 3rem) clamp(1.75rem,4vw,3rem)}
 .banner h1{font-size:clamp(2.25rem,5.4vw,4.75rem);line-height:1.04;letter-spacing:-.02em;max-width:16em;overflow-wrap:break-word}
 .banner__sub{margin-top:1rem;font-size:clamp(1.125rem,1.6vw,1.4375rem);line-height:1.4;max-width:36em;text-wrap:pretty}
 
 /* projects: every box the same size. Figures keep their white paper. */
 .tiles{display:grid;gap:3.5rem clamp(1.25rem,2.5vw,2.25rem)}
-.latest .tiles{margin-top:2rem}
+/* home page: one row; narrower screens swipe through it */
+.latest .tiles{display:flex;gap:1.1rem;margin:2rem calc(var(--gutter)*-1) 0;padding:0 var(--gutter) .5rem;overflow-x:auto;scroll-snap-type:x proximity;scroll-padding-inline:var(--gutter);scrollbar-width:none}
+.latest .tiles::-webkit-scrollbar{display:none}
+.latest .tile{flex:0 0 min(74%,17.5rem);scroll-snap-align:start}
+.latest .tile h2{font-size:1.1875rem;line-height:1.22;margin-top:.9rem}
+.latest .tile p{font-size:.9375rem;line-height:1.45;margin-top:.4rem}
+@media (min-width:60em){.latest .tiles{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:clamp(1.1rem,1.9vw,1.75rem);margin-inline:0;padding:0;overflow:visible}}
 @media (min-width:44em){.tiles{grid-template-columns:repeat(2,minmax(0,1fr))}}
 .tile{position:relative;min-width:0}
-.tile__pic{overflow:hidden;border-radius:var(--round);background:var(--card);transition:transform .35s cubic-bezier(.2,.7,.2,1),box-shadow .35s}
-.tile:hover .tile__pic{transform:translateY(-4px);box-shadow:0 18px 40px -18px rgba(0,0,0,.7)}
-.tile__pic img{width:100%;aspect-ratio:3/2;object-fit:cover;transition:transform .5s ease}
-.tile:hover .tile__pic img{transform:scale(1.02)}
+.tile__pic{position:relative;overflow:hidden;border-radius:var(--round);background:var(--card)}
+.tile__pic::after{content:"";position:absolute;z-index:1;inset:0;border-radius:inherit;box-shadow:inset 0 0 0 1px rgba(244,245,246,.1);pointer-events:none}   /* a hairline, so dark pictures keep their edge */
+[data-theme=light] .tile__pic::after{box-shadow:inset 0 0 0 1px rgba(20,23,28,.1)}
+.tile__pic img{width:100%;aspect-ratio:3/2;object-fit:cover;transition:transform 1.1s cubic-bezier(.2,.7,.2,1)}
+.tile:hover .tile__pic img{transform:scale(1.045)}
 .tile h2,.tile h3{font-family:var(--sans);font-size:clamp(1.3125rem,1.8vw,1.625rem);line-height:1.15;margin-top:1.1rem}
 .tile h2 a,.tile h3 a{color:inherit;text-decoration:none}
 .tile a::after{content:"";position:absolute;inset:0}
@@ -190,14 +203,16 @@ figcaption{font:400 .875rem/1.45 var(--sans);color:var(--soft);margin-top:.75rem
 .skies__btn.is-paused .i-play{display:inline}
 .tile:hover .skies img{transform:none}
 
-.pubs{margin-top:clamp(3rem,6vw,5rem)}
+.pubs+.pubs{margin-top:clamp(3.5rem,7vw,6rem)}
 .pubs h2[id]{font-size:clamp(1.875rem,3.6vw,3rem);letter-spacing:-.016em;margin-bottom:.9em}
 .pubs .tile h2{letter-spacing:-.008em}
-/* the line with the two lists of publications: large, with the links as buttons in the sentence */
-.pubs__list p{max-width:none;font-size:clamp(1.5rem,2.9vw,2.375rem);font-weight:580;line-height:1.75;letter-spacing:-.01em;text-wrap:balance}
-.pubs__list a{display:inline-flex;align-items:center;gap:.4em;padding:.1em .7em .12em;margin-inline:.08em;border-radius:999px;background:var(--text);color:var(--page);line-height:1.35;text-decoration:none;white-space:nowrap;transition:background .2s}
-.pubs__list a::after{content:"";width:.5em;height:.5em;background:currentColor;clip-path:polygon(18% 0,100% 0,100% 82%,80% 82%,80% 34%,14% 100%,0 86%,66% 20%,18% 20%)}
-.pubs__list a:hover{background:var(--link)}
+/* the line with the two lists of publications: large, in the header, with the links as buttons in the sentence */
+.banner__line{margin-top:clamp(1.1rem,2.4vw,1.75rem)}
+.banner__line p{font-size:clamp(1.375rem,2.5vw,2rem);font-weight:580;line-height:1.75;letter-spacing:-.01em;text-wrap:balance}
+.banner__line a{display:inline-flex;align-items:center;gap:.4em;padding:.1em .7em .12em;margin-inline:.08em;border-radius:999px;background:#F4F5F6;color:#0E1117;line-height:1.35;text-decoration:none;white-space:nowrap;transition:background .2s}
+.banner__line a::after{content:"";width:.5em;height:.5em;background:currentColor;clip-path:polygon(18% 0,100% 0,100% 82%,80% 82%,80% 34%,14% 100%,0 86%,66% 20%,18% 20%)}
+.banner__line a:hover{background:#D9B8F5}
+.banner__line a:focus-visible{outline-color:#fff}
 
 /* figures follow the light/dark switch */
 :root:not([data-theme=light]) .in-light,[data-theme=light] .in-dark{display:none!important}

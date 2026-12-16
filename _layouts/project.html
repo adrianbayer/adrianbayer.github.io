@@ -2,7 +2,7 @@
 layout: default
 ---
 {%- comment -%}
-Front matter: title, description, importance (order on /publications/), recent: true (listed under Recent papers), group: earlier (optional), image (file in
+Front matter: title, description, importance (order on /publications/), recent: true (listed under Recent papers), group: earlier (optional), card (the edge-to-edge picture on the cards, made by make_cards.py), image (file in
 assets/img/projects without extension), image_ext: svg (optional), skies: true (the five HalfDome maps instead of a picture), banner (cmb, matter, tsz, ksz, cib, stars, equations), lead (another picture for the page, optional), lead_alt,
 lead_caption, plate: true (white background behind the lead), year, with (collaborators), papers: [{title, authors, year, url}], clip (an .mp4 in assets/img/projects, optional).
 {%- endcomment -%}
@@ -38,7 +38,7 @@ lead_caption, plate: true (white background behind the lead), year, with (collab
     </div>
   </div>
   <nav class="next" aria-label="More">
-    <a href="{{ next.url | relative_url }}"><span class="next__pic">{% include pic.html name=next.image ext=next.image_ext alt="" lazy=true %}</span><span><small>Next</small><strong>{{ next.title }}</strong></span></a>
+    <a href="{{ next.url | relative_url }}"><span class="next__pic">{% assign card = next.card | default: next.image %}{% include pic.html name=card ext=next.image_ext alt="" lazy=true %}</span><span><small>Next</small><strong>{{ next.title }}</strong></span></a>
     <a class="next__all" href="{{ '/publications/' | relative_url }}">All papers and projects</a>
   </nav>
 </main>
