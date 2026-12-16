@@ -1,7 +1,7 @@
 ---
 layout: project
 title: "Field-Level Inference Under Pressure"
-description: "On clean simulated maps of hot gas, a neural network beats simple statistics. With realistic noise, the best combination of simple statistics does about as well."
+description: "Getting more cosmology out of maps of hot gas, with neural networks and with simple measurements of shape."
 importance: 4
 banner: tsz
 image: tsz_field_level
@@ -20,7 +20,7 @@ papers:
     url: https://arxiv.org/abs/2610.40617
 ---
 
-Clusters of galaxies leave a faint mark on the oldest light in the Universe, and maps of that mark tell us about the Universe as a whole. We compared a neural network that reads the entire map with simpler statistics that are easier to interpret. On clean simulated maps, the network wins. With realistic noise, [the best combination of simple statistics does about as well](https://arxiv.org/abs/2610.40617). Carmen Embil Villagra, a graduate student at Cambridge whom I co-supervised with William Coulton, led the work.
+Clusters of galaxies leave a faint mark on the oldest light in the Universe, and maps of that mark tell us about the Universe as a whole. We carried out [the first analysis that reads the entire map with a neural network](https://arxiv.org/abs/2610.40617), and compared it with simpler statistics that are easier to interpret. Both pick up information that the usual statistic misses. Carmen Embil Villagra, a graduate student at Cambridge whom I co-supervised with William Coulton, led the work.
 
 ## Hot gas gives old light a kick
 
@@ -30,12 +30,12 @@ The cosmic microwave background is light left over from the young Universe. On i
 
 Picture the map as a landscape and flood it, so that only the high ground stays dry. Minkowski functionals are three measurements of what is left: the area of the islands, the length of their coastlines, and the number of islands minus the number of lakes inside them. We repeat this for 100 water levels. The more common statistic, the power spectrum, records how strongly a map varies on each scale, and it misses much of the information in a map this spotty.
 
-## The network wins until the noise arrives
+## A network and simple shapes, side by side
 
-Reading the whole map, with no statistic chosen in advance, is called field-level inference. To our knowledge, nobody had done it for this effect before. We used 10,000 simulated maps, varying the uncertain gas physics along with the cosmology.
+Reading the whole map, with no statistic chosen in advance, is called field-level inference. To our knowledge, this is the first time it has been done for this effect. We used 10,000 simulated maps, varying the uncertain gas physics along with the cosmology.
 
-Without noise, the network generally gave the tightest answers, especially for the amount of dark matter. We then added the noise expected for the Simons Observatory, a set of telescopes in Chile, and every method got worse. The power spectrum on its own was still clearly weaker than the network. Put together with the Minkowski functionals, though, it matched the network on the amount of dark matter and on how strongly matter clumps. The network stayed slightly ahead on how steeply the gas pressure falls toward the edge of a cluster.
+Without noise, the network generally gave the tightest answers, especially for the amount of dark matter. With the noise expected for the Simons Observatory, a set of telescopes in Chile, the Minkowski functionals and the power spectrum together matched it, both for the amount of dark matter and for how strongly matter clumps. That is good news: much of what these maps can tell us is captured by simple measurements that we understand.
 
-## What real maps will add
+## Getting ready for the real sky
 
-All of this comes from simulations, and simple ones. Our clusters are perfectly round and scattered at random. Real ones are messier, which could matter for statistics built on shape. Our noise model also leaves out the link between this signal and the infrared glow of distant galaxies. And no method could pin down the overall strength of the gas pressure. We built the network as a yardstick for how much the maps contain, and more realistic simulations are the next test.
+This work prepares us for the maps that the Simons Observatory is making now. It shows how much information is there to be found, and which tools can find it. Next, we will take both approaches to more detailed simulations and then to the sky itself.

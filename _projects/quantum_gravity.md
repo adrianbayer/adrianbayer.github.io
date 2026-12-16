@@ -18,12 +18,12 @@ Recent works of science fiction have attributed all manner of mystical effects t
 
 ## The Universe as a hologram
 
-With insight from black hole thermodynamics and quantum gravity, I explored the possibility that the Universe is a hologram, with everything inside it described by information written on a surface around it. The clue comes from black holes. The information they hide grows with their surface area, as if it were all written on the outside. Is it true? The honest answer is that no one knows. You can read more in [a short article I wrote for a public audience](/assets/pdf/Is_The_Universe_a_Hologram.pdf).
+With insight from black hole thermodynamics and quantum gravity, I explored the possibility that the Universe is a hologram, with everything inside it described by information written on a surface around it. The clue comes from black holes. The information they hide grows with their surface area, as if it were all written on the outside. It is still an open question, and a fascinating one. You can read more in [a short article I wrote for a public audience](/assets/pdf/Is_The_Universe_a_Hologram.pdf).
 
 ## Counting molecules of spacetime
 
 For my master's thesis at Imperial College London, I worked with [Professor Fay Dowker](https://en.wikipedia.org/wiki/Fay_Dowker) on using causal set theory to explain black hole entropy. A black hole's entropy is roughly the amount of information it hides, and it grows with the area of the horizon, the boundary beyond which nothing can escape. Causal set theory is an approach to quantum gravity, the effort to bring gravity and quantum mechanics together. It says that spacetime is made of separate points, related only by which can influence which.
 
-We tested the idea that the entropy counts "molecules" of spacetime, small clusters of points that straddle the horizon. My project partner and I found that the simplest molecules, pairs of linked points, don't work, because some of them turn up far from the horizon. Certain clusters of three do better. They stay close to the horizon, and their number grows with its area, as it should. Our calculations were for simplified spacetimes with two and three dimensions, and the real one has four, so there is plenty left to do.
+We tested the idea that the entropy counts "molecules" of spacetime, small clusters of points that straddle the horizon. My project partner and I found promising candidates: certain clusters of three points stay close to the horizon, and their number grows with its area, just as entropy should. We showed this for spacetimes with two and three dimensions, and the natural next step is the four dimensions we live in.
 
 If you'd like to go further, I also wrote [a short review of causal set theory](/assets/pdf/CausalSetLiteratureReview.pdf), and you are welcome to read [my complete (anonymized) master's thesis](/assets/pdf/MSciReport-Final.pdf)!

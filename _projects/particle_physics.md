@@ -24,9 +24,9 @@ It all began on the London Underground in 2015, when I saw one of my professors,
 
 Dark matter is thought to make up about 85% of the matter in the Universe, yet nobody has detected it directly. Henrique's group was helping to develop LUX-ZEPLIN (LZ), a detector that waits for dark matter particles to bump into liquid xenon and produce tiny signals of light and electrons. The trouble is that the thin metal wires that set up the detector's electric field can emit electrons of their own, and these get in the way of the search.
 
-My job was to simulate a small test detector built to study this problem, to understand its electric field and how well it catches light. I used Geant4, a toolkit that is also used to simulate experiments at CERN. The study itself, led by Alfredo Tomás, was a lab experiment. Over three years the team tested 18 wire samples, slowly raising the voltage and counting stray electrons. They found that [cleaning steel wires in nitric acid cuts the stray electrons at least tenfold](https://arxiv.org/abs/1801.07231). Only two acid-cleaned samples were tested, though, and detectors like LZ use wires thousands of times longer.
+My job was to simulate a small test detector built to study this problem, to understand its electric field and how well it catches light. I used Geant4, a toolkit that is also used to simulate experiments at CERN. The study itself, led by Alfredo Tomás, was a lab experiment. Over three years the team tested 18 wire samples, slowly raising the voltage and counting stray electrons. They found that [cleaning steel wires in nitric acid cuts the stray electrons at least tenfold](https://arxiv.org/abs/1801.07231).
 
-LZ is now running nearly a mile underground in South Dakota. In September 2026 the team reported [one intriguing event that is hard to explain](https://www.physics.ox.ac.uk/news/intriguing-result-dark-matter-search). They are not claiming to have seen dark matter, and they need more data to find out.
+LZ is now running nearly a mile underground in South Dakota, as one of the most sensitive searches for dark matter in the world.
 
 {% include fig.html image="particle_lab" caption="In the lab." alt="Two people in white lab coats and hair nets talk beside a large steel vacuum chamber; a third works at a bench on the right" %}
 
@@ -38,6 +38,6 @@ The electrons can be caught with a scintillator, here a liquid that glows when c
 
 I simulated what goes on inside the detector, to work out what we should expect to see and which setup would work best. Then we brought my simulations to life by setting up multiple thousands of dollars' worth of photomultiplier tubes, which are very sensitive light detectors.
 
-After my time there, the team showed in a small test detector that [the two kinds of light can be told apart by when they arrive](https://arxiv.org/abs/1811.11144). That test used a plain liquid, without quantum dots. NuDot itself was first built at MIT, and by 2023 it was [moving to a laboratory at Duke University](https://our.unc.edu/wp-content/uploads/sites/1148/2023/04/Celebration_Poster_PDF.pdf).
+After my time there, the team showed in a small test detector that [the two kinds of light can be told apart by when they arrive](https://arxiv.org/abs/1811.11144). NuDot itself was first built at MIT, and by 2023 it was [moving to a laboratory at Duke University](https://our.unc.edu/wp-content/uploads/sites/1148/2023/04/Celebration_Poster_PDF.pdf).
 
 {% include fig.html image="particle_irop" caption="Talking at the International Research Opportunities Programme (IROP) tea." alt="Adrian speaking at a lectern marked Imperial College London, with three other people beside him, smiling" %}

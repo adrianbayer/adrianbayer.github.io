@@ -14,12 +14,11 @@
       {%- for s in site.data.skies %}<img data-src="{{ '/assets/img/site/sky-' | append: s.file | append: '.webp' | relative_url }}" data-label="{{ s.label }}" alt="">{% endfor -%}
     </div>
   </div>
-  <div class="hero__text">
-    <h1 class="hero__name">{{ site.title }}</h1>
-    <p class="hero__line">{{ site.subtitle | replace_first: " @ ", ' <span class="hero__at">@ ' }}{% if site.subtitle contains " @ " %}</span>{% endif %}</p>
-  </div>
   <div class="hero__foot">
-    <a class="hero__cue" href="#main"><svg viewBox="0 0 16 16" width="16" height="16" aria-hidden="true"><path d="M8 2v11M3 8.5 8 13.5l5-5" fill="none" stroke="currentColor" stroke-width="1.6"/></svg>Scroll to the site</a>
+    <div class="hero__text">
+      <h1 class="hero__name">{{ site.title }}</h1>
+      <p class="hero__line">{{ site.subtitle | replace_first: " @ ", ' <span class="hero__at">@ ' }}{% if site.subtitle contains " @ " %}</span>{% endif %}</p>
+    </div>
     <div class="hero__film">
     <p class="hero__credit">{{ f.credit }}</p>
     <div class="hero__buttons">
@@ -29,5 +28,6 @@
       <button class="hero__btn hero__toggle" type="button" hidden><svg viewBox="0 0 16 16" width="14" height="14" aria-hidden="true"><path class="i-pause" d="M3 2h3.500v12H3zM9.500 2H13v12H9.500z" fill="currentColor"/><path class="i-play" d="M3 1.500 14 8 3 14.500z" fill="currentColor"/></svg><span class="hero__label">Pause</span></button>
     </div>
     </div>
+    <a class="hero__cue" href="#main"><svg viewBox="0 0 16 16" width="16" height="16" aria-hidden="true"><path d="M8 2v11M3 8.5 8 13.5l5-5" fill="none" stroke="currentColor" stroke-width="1.6"/></svg>Scroll to the site</a>
   </div>
 </section>

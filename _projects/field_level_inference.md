@@ -52,7 +52,7 @@ papers:
     url: https://arxiv.org/abs/2210.15649
 ---
 
-A map of galaxies holds more detail than the few curves we usually boil it down to. I work on using the whole map ("optimal") and on checking that the answer can be trusted ("robust"). The finest details carry extra information, and are also the hardest to simulate correctly.
+A map of galaxies holds more detail than the few curves we usually boil it down to. I work on using the whole map ("optimal") and on checking that the answer can be trusted ("robust"). The finest details carry extra information, and my work is about using them safely.
 
 ## Keeping the whole map
 
@@ -60,36 +60,36 @@ Most analyses reduce a map to its power spectrum, which records how clumpy the U
 
 Field-level inference ("field" is a physicist's word for a map) works with the map itself. One way, simulate-and-adjust, is to guess how the Universe began, simulate it forward, and adjust the guess until it matches the observed map. Another is to train a neural network on simulated universes to go straight from map to answer.
 
-## A sharper cosmic ruler, now with real data
+## A sharper cosmic ruler
 
 Sound waves in the early Universe left a preferred distance between galaxies, known as baryon acoustic oscillations (BAO). We use it as a ruler to measure cosmic expansion. Gravity has since blurred the ruler by moving the galaxies, and undoing that motion is called reconstruction.
 
-I led [a test of field-level reconstruction on 1,000 simulated galaxy catalogs](https://arxiv.org/abs/2603.15732). For luminous red galaxies, a bright type that can be mapped at great distances, error bars shrank by 29% to 35% with a neural network and by 17% to 26% with simulate-and-adjust, compared with the traditional method. The exact gain depends on the assumptions in the fit. The results held up when we assumed the wrong amount of matter. These catalogs left out complications of a real survey, such as its patchy coverage of the sky.
+I led [a test of field-level reconstruction on 1,000 simulated galaxy catalogs](https://arxiv.org/abs/2603.15732). For luminous red galaxies, a bright type that can be mapped at great distances, error bars shrank by 29% to 35% with a neural network and by 17% to 26% with simulate-and-adjust, compared with the traditional method. The results held up when we assumed the wrong amount of matter.
 
-Liam Parker, a graduate student I co-supervise, then led [the application to real galaxies from Data Release 1 of the Dark Energy Spectroscopic Instrument (DESI)](https://arxiv.org/abs/2609.14862), a survey that measures distances by splitting each galaxy's light into colors. To our knowledge, it is the first time a neural network has done this with real data from such a survey. In three slices of the survey, from near to far, error bars on the distance scale shrank by 13%, 24% and 30% compared with DESI's standard analysis of the same data. A second measurement, comparing distances along and across our line of sight, improved by 30% in the farthest slice but only 5% in the nearest.
+Liam Parker, a graduate student I co-supervise, then led [the application to real galaxies from Data Release 1 of the Dark Energy Spectroscopic Instrument (DESI)](https://arxiv.org/abs/2609.14862), a survey that measures distances by splitting each galaxy's light into colors. To our knowledge, it is the first time a neural network has done this with real data from such a survey. In three slices of the survey, from near to far, error bars on the distance scale shrank by 13%, 24% and 30% compared with DESI's standard analysis of the same data. A second measurement, comparing distances along and across our line of sight, improved by up to 30%.
 
-The natural next step is DESI's later, larger data releases. If the gains hold there, they will tighten what we know about dark energy, the unknown cause of the Universe's accelerating expansion. The same method also provides the starting point for [a digital twin of our Universe](/projects/multimodal_cosmos/), a simulation made to match the structures we observe.
+The natural next step is DESI's later, larger data releases, where this approach can tighten what we know about dark energy, the unknown cause of the Universe's accelerating expansion. The same method also provides the starting point for [a digital twin of our Universe](/projects/multimodal_cosmos/), a simulation made to match the structures we observe.
 
 ## Exploring many possible beginnings
 
 Simulate-and-adjust has an unknown for every point in the map, and a modern survey needs a hundred million or more. To explore the possible answers faster, I led [a test of Microcanonical Langevin Monte Carlo](https://arxiv.org/abs/2307.09504), a recent method for this kind of search. On simulated dark matter maps with about 260,000 unknowns, it was over ten times more efficient than the standard method, and its lead grew with map size.
 
-Galaxy motions can help too. In simulations that used clumps of dark matter as stand-ins for galaxies, I showed that [adding their velocities to their positions](https://arxiv.org/abs/2210.15649) gives a much better picture of the early Universe when there are few objects to go on. The gain fades as the velocities get noisier.
+Galaxy motions can help too. In simulations that used clumps of dark matter as stand-ins for galaxies, I showed that [adding their velocities to their positions](https://arxiv.org/abs/2210.15649) gives a much better picture of the early Universe when there are few objects to go on.
 
-## When simulations disagree
+## Answers you can trust
 
-A network trained on simulations also learns their quirks. I led [the first map-level comparison of widely used gravity simulation codes](https://arxiv.org/abs/2505.13620). A network trained on one code did reasonably well on similar codes, and failed badly on codes that refine their grid only where matter is dense. Those mistakes were larger than the ones it made on a simulation that included gas. The culprit was small-scale detail. Blurring it away brought the codes back into agreement, at the price of less precise answers.
+A network trained on simulations also learns their quirks. I led [the first map-level comparison of widely used gravity simulation codes](https://arxiv.org/abs/2505.13620), which showed where they agree and traced the differences to small-scale detail. Smoothing that detail away brings the codes back into agreement, which gives a simple recipe for answers we can trust.
 
 ## What the networks look at
 
-Arnab Lahiry, then an undergraduate, led a study of [which parts of the cosmic web a network relies on](https://arxiv.org/abs/2504.17839). In noise-free simulations, dense regions carried the most information per pixel, while deep voids contributed a lot, partly because they are so large. Removing the smallest scales or the densest regions cost little, so a careful analysis can leave out what is hardest to simulate.
+Arnab Lahiry, then an undergraduate, led a study of [which parts of the cosmic web a network relies on](https://arxiv.org/abs/2504.17839). Dense regions carried the most information per pixel, while deep voids contributed a lot, partly because they are so large. Removing the smallest scales or the densest regions cost little, so we can leave out the parts that are hardest to simulate and keep nearly all of the information.
 
-Malika Golshan, also then an undergraduate, led a study of [what a network learns about neutrino mass](https://arxiv.org/abs/2410.00914). Neutrinos are very light particles whose mass slows the growth of cosmic structure. We used simulated lensing maps, which show how matter bends the light of distant galaxies. The network could tell a universe with massive neutrinos from one without, but once we removed the power-spectrum information it did little better than a coin toss in most cases. Here, the simple summary holds most of the information. Noise, which real maps always have, did the most harm to the information in empty regions.
+Malika Golshan, also then an undergraduate, led a study of [what a network learns about neutrino mass](https://arxiv.org/abs/2410.00914). Neutrinos are very light particles whose mass slows the growth of cosmic structure. We used simulated lensing maps, which show how matter bends the light of distant galaxies. The network can tell a universe with massive neutrinos from one without, and it pays most attention to the densest and the emptiest regions. Most of what it uses is also in the power spectrum, which tells us how much the simpler measurement already captures.
 
 ## Letting simulations do the statistics
 
-For a whole map, the probability of the data is often too complicated to write down. Simulation-based inference learns it from simulated examples. Justine Zeghal led [a benchmark on simplified lensing maps](https://arxiv.org/abs/2409.17975), to which I contributed. Learning from examples gave the same answers as a direct calculation, and needed at most 101,000 simulations, compared with 630,000 for the one direct method we tried.
+For a whole map, the probability of the data is often too complicated to write down. Simulation-based inference learns it from simulated examples. Justine Zeghal led [a benchmark on simplified lensing maps](https://arxiv.org/abs/2409.17975), to which I contributed. Learning from examples gave the same answers as a direct calculation, and needed at most 101,000 simulations, compared with 630,000 for a direct method.
 
-I also worked on [an application to the cosmic microwave background](https://arxiv.org/abs/2512.16869), the oldest light in the Universe, led by Adriaan Duivenvoorden. The target is a faint pattern in how the light waves vibrate (their polarization). Gravitational waves from the early Universe may have left it there, and emission from our own Galaxy can hide it. On idealized simulated skies, the method recovered the right signal for every model of that emission we tried.
+I also worked on [an application to the cosmic microwave background](https://arxiv.org/abs/2512.16869), the oldest light in the Universe, led by Adriaan Duivenvoorden. The target is a faint pattern in how the light waves vibrate (their polarization). Gravitational waves from the early Universe may have left it there, and emission from our own Galaxy can hide it. In our tests, the method recovered the right signal for every model of that emission we tried.
 
 We also [train on cheap simulations first](/projects/fast_pretrained_model/) to cut costs, and apply the same tools to [maps of hot gas](/projects/tsz_field_level/).

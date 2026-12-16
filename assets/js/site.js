@@ -15,8 +15,8 @@
   const cycle = (box, every, onchange) => {
     const pics = [...box.querySelectorAll('img')]; let at = -1, timer = 0;
     const load = n => { const p = pics[n % pics.length]; if (p.dataset.src) { p.src = p.dataset.src; delete p.dataset.src; } return p; };
-    const show = n => { const p = load(n); return (p.decode ? p.decode().catch(() => {}) : Promise.resolve()).then(() => { at = n % pics.length; pics.forEach(x => x.classList.toggle('is-on', x === p)); if (onchange) onchange(p.dataset.label); load(at + 1); }); };
-    return { load, show, hide() { at = -1; pics.forEach(x => x.classList.remove('is-on')); },
+    const show = n => { const p = load(n); return (p.decode ? p.decode().catch(() => {}) : Promise.resolve()).then(() => { at = n % pics.length; const old = pics.find(x => x !== p && x.classList.contains('is-on')); pics.forEach(x => { x.classList.toggle('is-under', x === old); x.classList.toggle('is-on', x === p); }); if (onchange) onchange(p.dataset.label); load(at + 1); }); };
+    return { load, show, hide() { at = -1; pics.forEach(x => x.classList.remove('is-on', 'is-under')); },
       start() { if (!timer) timer = setInterval(() => show(at + 1), every); }, stop() { clearInterval(timer); timer = 0; } };
   };
   if ('IntersectionObserver' in window) document.querySelectorAll('.skies').forEach(box => {

@@ -40,16 +40,12 @@ Each simulation follows about 232 billion particles of dark matter (6144³) in a
 
 The first public release holds 300 terabytes: 11 simulations of the same model universe with different random starting points, plus one with altered initial conditions for testing theories of the very early Universe. The [HalfDome website](https://halfdomesims.github.io) explains how to get the data.
 
-These simulations follow gravity alone, so galaxies and gas have to be added on top. They also treat neutrinos, which are very light particles, as having no mass at all. On the scales they are built for, the clustering of matter agrees with an independent prediction to within 4%.
+The simulations follow gravity, and galaxies and gas are then painted on top. On the scales they are built for, the clustering of matter agrees with an independent prediction to within 4%.
 
 ## Why the box has to be big
 
 It is cheaper to build a sky by repeating copies of a small box. Akira Tokiwa led [a study of what that does to simulated lensing maps](https://arxiv.org/abs/2511.20423), comparing HalfDome with boxes six times smaller on each side. The copies leave a kaleidoscope pattern on the sky. Away from the repeats, the average signal is still right to about 1%, but its variance, a measure of its natural scatter, is off by 10 to 30%, because a small box leaves out the largest structures. We need that scatter to know how far to trust a measurement.
 
-HalfDome has to repeat its own box too, about 2.6 times in each direction, to reach its most distant shells. That is far less than a small box would need.
-
 ## Finding halos faster
 
 Ben Horowitz led [jFoF, our code for finding halos on graphics processors](https://arxiv.org/abs/2510.26851). In tests, it used up to about ten times fewer computing hours than a standard code on ordinary processors, and it found nearly the same halos. It can also estimate how the halos would respond to a small change in the simulation, which helps when searching for the simulated universe that best matches the real one.
-
-When we split a larger simulation into slabs, the speed advantage disappeared, so there is more to do. The halo catalogs in the first HalfDome release were made with an earlier method.
