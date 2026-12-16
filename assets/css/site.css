@@ -171,6 +171,8 @@ figcaption{font:400 .9375rem/1.5 var(--sans);color:var(--soft);margin-top:.75rem
 @media (max-width:43.99em){.banner__sky{top:calc(100% + var(--tail) - 1rem);bottom:auto}.banner__sky p{text-align:left}.banner__sky .skies__label{display:block}.banner--skies+.page--low{padding-top:calc(var(--tail) + 4rem)}}
 .banner__text{padding-block:calc(var(--bar) + 3rem) clamp(1.75rem,4vw,3rem)}
 .banner h1{font-size:clamp(2.25rem,5.4vw,4.75rem);line-height:1.04;letter-spacing:-.02em;max-width:16em;overflow-wrap:break-word}
+.banner__who{display:none}   /* phones have no name in the menu, so it stands above the title */
+@media (max-width:43.99em){.banner__who{display:inline-flex;align-items:center;min-height:2.75rem;color:inherit;font-size:.9375rem;font-weight:600;font-stretch:125%;text-decoration:none}}
 .banner__sub{margin-top:1rem;font-size:clamp(1.125rem,1.6vw,1.4375rem);line-height:1.4;max-width:36em;text-wrap:pretty}
 
 /* projects: every box the same size. Figures keep their white paper. */
@@ -286,7 +288,7 @@ html:active-view-transition-type(back)::view-transition-new(root){animation-name
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{transition:none!important}@view-transition{navigation:none}}
 @media print{
 :root,[data-theme=light]{--page:#fff;--panel:#fff;--card:#fff;--text:#000;--soft:#444;--link:#5B1E86;--rule:#ccc;color-scheme:light}
-.skip-links,.bar,.page__footer,.next,.hero__media,.hero__film,.hero__cue,.hero__foot::before,.banner__pic,.banner .skies,.banner::after,.banner__sky,.skies__btn{display:none!important}
+.skip-links,.bar,.page__footer,.next,.hero__media,.hero__film,.hero__cue,.hero__foot::before,.banner__who,.banner__pic,.banner .skies,.banner::after,.banner__sky,.skies__btn{display:none!important}
 .hero,.banner{min-height:0;background:none;color:#000}
 .hero__foot{display:block;padding-block:0}.banner__text{padding-block:0 1rem}.banner+.page,.banner+.page--low,.banner--skies+.page--low{padding-top:1rem}
 .latest .tiles{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));margin:1rem 0 0;padding:0;overflow:visible}

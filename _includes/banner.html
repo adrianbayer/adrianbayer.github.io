@@ -4,7 +4,7 @@
 <header class="banner{% if include.pic == "skies" %} banner--skies{% endif %}">
   {% if include.pic == "skies" %}{% include skies.html bare=true %}
   {% else %}<picture class="banner__pic" aria-hidden="true">{% unless include.pic == "equations" or include.pic == "stars" %}<source media="(max-width:30em)" type="image/webp" srcset="{{ b }}-p.webp">{% endunless %}<source type="image/webp" srcset="{{ b }}.webp"><img src="{{ b }}.jpg" width="1920" height="1080" alt=""></picture>{% endif %}
-  <div class="banner__text wrap"><h1>{{ include.title }}</h1>{% if include.sub and include.sub != "" %}<div class="banner__sub">{{ include.sub }}</div>{% endif %}
+  <div class="banner__text wrap"><a class="banner__who" href="{{ '/' | relative_url }}">{{ site.title }}</a><h1>{{ include.title }}</h1>{% if include.sub and include.sub != "" %}<div class="banner__sub">{{ include.sub }}</div>{% endif %}
   {% if include.line %}<div class="banner__line">{{ include.line }}</div>{% endif %}</div>
   {% if include.pic == "skies" %}<div class="banner__sky wrap"><p>HalfDome simulation: {% include skies-controls.html %}</p></div>{% endif %}
 </header>
