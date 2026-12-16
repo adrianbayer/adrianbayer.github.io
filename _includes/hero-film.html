@@ -13,7 +13,7 @@
   </div>
   <div class="hero__text">
     <h1 class="hero__name">{{ site.title }}</h1>
-    <p class="hero__line">{{ site.subtitle }}</p>
+    <p class="hero__line">{{ site.subtitle | replace_first: " @ ", ' <span class="hero__at">@ ' }}{% if site.subtitle contains " @ " %}</span>{% endif %}</p>
     <p class="hero__actions">
       <a class="btn btn--solid" href="{{ '/assets/pdf/CV_AdrianBayer.pdf' | relative_url }}">CV</a>
       <a class="btn" href="{{ f.watch_url }}" target="_blank" rel="noopener">{{ f.watch_label }} <span class="btn__note">{{ f.watch_note }}</span><span class="sr-only"> (opens YouTube in a new tab)</span></a>
