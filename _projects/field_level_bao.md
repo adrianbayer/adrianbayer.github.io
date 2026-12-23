@@ -42,9 +42,7 @@ On independent simulated catalogs, TWIST shrank the error bars on the ruler by 8
 
 ## A closer look at dark energy and neutrinos
 
-We then applied TWIST to luminous red galaxies, a bright type that can be seen at great distances, from DESI's first data release. It tightened the measurements by up to 15%. To our knowledge, these are the first constraints on cosmological parameters from AI-based BAO reconstruction.
-
-Both TWIST and the neural network approach bring the results closer to ΛCDM, the standard model of cosmology, than the traditional method does. With both, the evidence that dark energy, the unknown cause of the Universe's accelerating expansion, changes over time is weaker, by half a sigma with TWIST. With TWIST, the results also leave more room for heavier neutrinos: the upper limit on their total mass rises by 14%. Each sharper reconstruction gives us more insight into the nature of dark energy and the mass of the neutrino.
+We then applied TWIST to luminous red galaxies, a bright type that can be seen at great distances, from DESI's first data release. It tightened the measurements by up to 15%. Both TWIST and the neural network approach bring the results closer to ΛCDM, the standard model of cosmology, than the traditional method does, giving us more insight into the nature of dark energy and the mass of the neutrino. To our knowledge, these are the first constraints on cosmological parameters from AI-based BAO reconstruction.
 
 ## Rebuilding the whole map
 
@@ -53,3 +51,6 @@ I led [the study of both field-level methods](https://arxiv.org/abs/2603.15732),
 We repeated the whole analysis on 1,000 simulated catalogs to check that our error bars mean what they say. They do, even when we start from the wrong amount of matter in the Universe.
 
 DESI's growing maps are the perfect place to use all three methods. Rebuilding the early Universe is also the first step toward [a digital twin of our own](/projects/multimodal_cosmos/).
+
+{% capture cap %}How the evolutionary search found TWIST. Each step up is a new best version of the reconstruction code, proposed by an LLM, that keeps more information about the cosmic ruler (higher is better). The dashed line is the traditional method. Figure 1 of [Zang, Bayer and Münchmeyer (2026)](https://arxiv.org/abs/2612.36655).{% endcapture %}
+{% include fig.html image="twist_evolution_fig" plate=true wide=true caption=cap alt="Step plot of the score of the best reconstruction code against generation, from 0 to 100. It starts at a dashed line for the traditional method, jumps up twice, then creeps up to a point labeled TWIST." %}
