@@ -11,7 +11,7 @@ lead_caption: "A drawing of the problem: a long line of noise with one tall peak
 header:
   teaser: /assets/img/projects/look_elsewhere_fig.jpg
 year: "2020–2024"
-with: "Jakob Robnik, Maria Charisi, Zoltán Haiman, Allison Lin and others"
+with: "Jakob Robnik, Maria Charisi, Zoltán Haiman, Allison Lin and Uroš Seljak"
 papers:
   - title: "The look-elsewhere effect from a unified Bayesian and frequentist perspective"
     authors: "Adrian E. Bayer, Uroš Seljak"

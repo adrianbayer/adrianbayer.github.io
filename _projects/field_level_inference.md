@@ -13,7 +13,7 @@ lead_caption: "The same universe, simulated with seven widely used codes. Top: o
 header:
   teaser: /assets/img/projects/field_level_inference.jpg
 year: "2022–2026"
-with: "Carmen Embil Villagra, Liam Parker, Francisco Villaescusa-Navarro, Chirag Modi, Arnab Lahiry, Malika Golshan, Justine Zeghal, Adriaan J. Duivenvoorden and others"
+with: "Carmen Embil Villagra, Liam Parker, Francisco Villaescusa-Navarro, Chirag Modi, Arnab Lahiry, Malika Golshan, Justine Zeghal, Adriaan J. Duivenvoorden, William R. Coulton, Alina Sabyr, Blake D. Sherwin, Anthony Challinor, J. Colin Hill, Nicholas Battaglia, Uroš Seljak, Richard Feder, David Valcin, Kristen Surrao, Alexandre E. Adler, Nadia Dachlythra, Susanna Azzoni, Sammy Sharief, Romain Teyssier, Lehman H. Garrison, Laurence Perreault-Levasseur, Greg L. Bryan, Marco Gatti, Eli Visbal, Denise Lanzieri, François Lanusse, Alexandre Boucaud, Gilles Louppe, Eric Aubourg, Simone Ferraro and the LSST Dark Energy Science Collaboration"
 papers:
   - title: "Field-level inference under pressure: the information content of the thermal Sunyaev-Zel'dovich field"
     authors: "Carmen Embil Villagra, Adrian E. Bayer, William R. Coulton, Alina Sabyr, Francisco Villaescusa-Navarro, Blake D. Sherwin, Anthony Challinor, J. Colin Hill, Nicholas Battaglia"

@@ -13,7 +13,7 @@ lead_caption: "How the digital twin is made, shown for one 15 by 6 degree patch 
 header:
   teaser: /assets/img/projects/multimodal_cosmos.jpg
 year: "2026"
-with: "Daniel J. Eisenstein and Liam Parker"
+with: "Daniel J. Eisenstein, Liam Parker, Uroš Seljak, Richard Feder and David Valcin"
 papers:
   - title: "DESIgning the Multimodal Cosmos: constrained realization of CMB lensing, galaxy weak lensing, and kSZ from neural reconstruction of DESI DR1 LRGs"
     authors: "Adrian E. Bayer, Daniel J. Eisenstein, Liam Parker"

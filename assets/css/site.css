@@ -250,7 +250,7 @@ figcaption{font:400 .9375rem/1.5 var(--sans);color:var(--soft);margin-top:.75rem
 .project__facts{display:grid;align-content:start;gap:1rem;font:400 1rem/1.4 var(--sans)}
 .project__facts dt{font-size:.875rem;color:var(--soft)}
 .project__facts dd{margin-top:.1rem;font-weight:500}
-.project__facts dd span{white-space:nowrap}   /* names stay whole */
+.project__facts dd span{display:inline-block}   /* names stay whole; one longer than the column wraps inside */
 @media (max-width:59.99em){.project__facts{grid-template-columns:repeat(auto-fit,minmax(min(100%,14rem),1fr));padding-block:1.25rem;border-block:1px solid var(--rule)}}
 @media (min-width:60em){.project__cols{grid-template-columns:minmax(0,15rem) minmax(0,1fr);gap:clamp(3rem,8vw,9rem)}}
 .project .prose h2{font-size:clamp(1.375rem,2vw,1.75rem);margin-top:2.2em}

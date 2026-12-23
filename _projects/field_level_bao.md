@@ -42,7 +42,7 @@ We tried both field-level methods on simulated catalogs made to look like those 
 
 ## Answers you can trust
 
-We repeated the whole analysis on 1,000 simulated catalogs to check that our error bars mean what they say. They do, even when we start from the wrong amount of matter in the Universe. A neural network of this kind, [LiFT](https://arxiv.org/abs/2609.14862), has since been applied to DESI's first data release (DR1).
+We repeated the whole analysis on 1,000 simulated catalogs to check that our error bars mean what they say. They do, even when we start from the wrong amount of matter in the Universe. We have now [applied an approach of this kind to real DESI DR1 data](https://arxiv.org/abs/2609.14862), accounting for survey systematics by using a transformer architecture instead.
 
 ## Evolving the traditional method
 

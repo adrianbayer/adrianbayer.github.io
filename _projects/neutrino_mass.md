@@ -12,7 +12,7 @@ lead_caption: "The cosmic web of a simulated universe, sorted into nodes (red), 
 header:
   teaser: /assets/img/projects/neutrino_mass.jpg
 year: "2020–2025"
-with: "James Sunseri, Jia Liu, Francisco Villaescusa-Navarro, Arka Banerjee, Yu Feng, David N. Spergel, Alice Pisani, Christina D. Kreisch and others"
+with: "James Sunseri, Jia Liu, Francisco Villaescusa-Navarro, Arka Banerjee, Yu Feng, David N. Spergel, Alice Pisani, Christina D. Kreisch, Elena Massara, Licia Verde, Benjamin D. Wandelt, Matteo Viel, Shirley Ho and Uroš Seljak"
 papers:
   - title: "A fast particle-mesh simulation of non-linear cosmological structure formation with massive neutrinos"
     authors: "Adrian E. Bayer, Arka Banerjee, Yu Feng"

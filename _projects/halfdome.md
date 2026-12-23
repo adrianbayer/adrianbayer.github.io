@@ -10,7 +10,7 @@ lead_caption: "The same patch of sky in five HalfDome maps, all made from one si
 header:
   teaser: /assets/img/projects/halfdome.jpg
 year: "2024–2025"
-with: "Yici Zhong, Jia Liu, Zack Li, Joseph DeRose, Yu Feng, Akira Tokiwa, Ben Horowitz and others"
+with: "Yici Zhong, Jia Liu, Zack Li, Joseph DeRose, Yu Feng, Akira Tokiwa, Ben Horowitz, Joaquin Armijo, Ryo Terasawa, Leander Thiele, Marcelo Alvarez, Linda Blot and Masahiro Takada"
 papers:
   - title: "The HalfDome Multi-Survey Cosmological Simulations: N-body Simulations"
     authors: "Adrian E. Bayer, Yici Zhong, Zack Li, Joseph DeRose, Yu Feng, Jia Liu"

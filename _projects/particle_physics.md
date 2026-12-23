@@ -10,7 +10,7 @@ lead_caption: "My computer model of the small test detector in London. The light
 header:
   teaser: /assets/img/projects/particle_physics.jpg
 year: "2015–2016"
-with: "Henrique Araújo, Lindley Winslow, Alfredo Tomás and others"
+with: "Henrique Araújo, Lindley Winslow, Alfredo Tomás, Adam J. Bailey, E. Chen, Brais López Paredes and Tim J. Sumner"
 papers:
   - title: "Study and mitigation of spurious electron emission from cathodic wires in noble liquid time projection chambers"
     authors: "A. Tomás, H. M. Araújo, A. J. Bailey, A. Bayer, E. Chen, B. López Paredes, T. J. Sumner"
