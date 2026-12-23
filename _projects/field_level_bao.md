@@ -14,7 +14,7 @@ lead_caption: "One slice of a simulated universe. Starting from the galaxies (fa
 header:
   teaser: /assets/img/projects/field_level_bao.jpg
 year: "2026"
-with: "Liam Parker, Shihui Zang, Moritz Münchmeyer, David Valcin, Shi-Fan Chen, Chirag Modi and others"
+with: "Liam Parker, David Valcin, Shi-Fan Chen, Chirag Modi and others"
 papers:
   - title: "Field-Level Inference from Galaxies: BAO Reconstruction"
     authors: "Adrian E. Bayer, Liam Parker, David Valcin, Shi-Fan Chen, Chirag Modi, Uroš Seljak"
@@ -42,6 +42,6 @@ We repeated the whole analysis on 1,000 simulated catalogs to check that our err
 
 ## Evolving the traditional method
 
-Shihui Zang, whom I co-advise with Moritz Münchmeyer, led [the third approach](https://arxiv.org/abs/2612.36655). In a framework called MadEvolve, LLMs propose changes to the reconstruction code, and the best versions are kept and improved over many rounds. The search found a new algorithm, TWIST, which tightened the measurements from the luminous red galaxies in DESI's first data release by up to 15%. On the same data, both TWIST and the neural network bring the results closer to ΛCDM, the standard model of cosmology, than the traditional method does, giving us more insight into the nature of dark energy and the mass of the neutrino.
+In [a new study](https://arxiv.org/abs/2612.36655), LLMs propose changes to the reconstruction code, and the best versions are kept and improved over many rounds. On data from DESI's first release, the resulting algorithm sharpens the ruler, and both it and the neural network bring the results closer to ΛCDM, the standard model of cosmology, than the traditional method does. This gives us more insight into the nature of dark energy and the mass of the neutrino.
 
 A sharper ruler gives a sharper view of dark energy, the unknown cause of the Universe's accelerating expansion, and DESI's growing maps are the perfect place to use it. Rebuilding the early Universe is also the first step toward [a digital twin of our own](/projects/multimodal_cosmos/).
