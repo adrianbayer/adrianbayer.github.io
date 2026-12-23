@@ -39,7 +39,7 @@ lead_caption, plate: true (a panel behind the lead), lead_wide: true (for flat, 
     </div>
   </div>
   <nav class="next" aria-label="More">
-    <a href="{{ next.url | relative_url }}"><span class="next__pic">{% assign card = next.card | default: next.image %}{% include pic.html name=card ext=next.image_ext alt="" lazy=true %}</span><span><small>Next</small><strong>{{ next.title }}</strong></span></a>
+    <a href="{{ next.url | relative_url }}"><span class="next__pic">{% assign card = next.card | default: next.image %}{% include pic.html name=card ext=next.image_ext alt="" lazy=true %}</span><span><small>Next</small><strong>{{ next.title | replace: 'LLM-Optimized', '<span class="whole">LLM-Optimized</span>' }}</strong></span></a>
     <a class="next__all" href="{{ '/publications/' | relative_url }}">All papers and projects</a>
   </nav>
 </main>

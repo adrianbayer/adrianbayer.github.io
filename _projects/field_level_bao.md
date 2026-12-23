@@ -14,12 +14,16 @@ lead_caption: "One slice of a simulated universe. Starting from the galaxies (fa
 header:
   teaser: /assets/img/projects/field_level_bao.jpg
 year: "2026"
-with: "Liam Parker, David Valcin, Shi-Fan Chen, Chirag Modi and others"
+with: "Liam Parker, David Valcin, Shi-Fan Chen, Chirag Modi, Uroš Seljak, Richard Feder, Shihui Zang and Moritz Münchmeyer"
 papers:
   - title: "Field-Level Inference from Galaxies: BAO Reconstruction"
     authors: "Adrian E. Bayer, Liam Parker, David Valcin, Shi-Fan Chen, Chirag Modi, Uroš Seljak"
     year: "2026"
     url: https://arxiv.org/abs/2603.15732
+  - title: "Field-Level Baryon Acoustic Oscillation Reconstruction of the DESI DR1 Luminous Red Galaxies with Linear Field Transformer (LiFT)"
+    authors: "Liam Parker, Uroš Seljak, Adrian E. Bayer, Richard Feder, David Valcin"
+    year: "2026"
+    url: https://arxiv.org/abs/2609.14862
   - title: "MadEvolve: LLM-Optimized BAO Reconstruction and Cosmological Constraints from DESI DR1"
     authors: "Shihui Zang, Adrian E. Bayer, Moritz Münchmeyer"
     year: "2026"
@@ -38,7 +42,7 @@ We tried both field-level methods on simulated catalogs made to look like those 
 
 ## Answers you can trust
 
-We repeated the whole analysis on 1,000 simulated catalogs to check that our error bars mean what they say. They do, even when we start from the wrong amount of matter in the Universe.
+We repeated the whole analysis on 1,000 simulated catalogs to check that our error bars mean what they say. They do, even when we start from the wrong amount of matter in the Universe. A neural network of this kind, [LiFT](https://arxiv.org/abs/2609.14862), has since been applied to DESI's first data release (DR1).
 
 ## Evolving the traditional method
 
