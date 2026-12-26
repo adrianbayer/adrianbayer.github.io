@@ -468,6 +468,12 @@ function renderKey() {
     'markers get dimmer with distance from you (gold glows, as the clusters are gold rings on the map and the globe). The CMB shell opens dimmed (' + Math.round(SHELL_DIM * 100) + ' % brightness) ' +
     'so the clusters stand out in front of it; the CMB shell button cycles dim, on (full brightness) and off. ' +
     'Clicking the shell plays the CMB voice whenever it is shown, dim or on; when it is off, only clusters sound.</p>';
+  keyMoreCue();
+}
+/** The Sound key's 'more below' cue (sky.css .key--more): on while the panel has more to scroll. */
+function keyMoreCue() {
+  const k = $('key');
+  k.classList.toggle('key--more', !k.hidden && k.scrollHeight - k.scrollTop - k.clientHeight > 4);
 }
 function wireControls() {
   $('spinBtn').addEventListener('click', () => { V.spin = !V.spin; setToggle('spinBtn', V.spin); });
@@ -496,6 +502,8 @@ function wireControls() {
   }));
   $('keyBtn').addEventListener('click', () => setKey($('key').hidden));
   $('key').addEventListener('click', (e) => { if (e.target && e.target.id === 'keyClose') setKey(false, true); });
+  $('key').addEventListener('scroll', keyMoreCue, { passive: true });
+  if (typeof ResizeObserver === 'function') new ResizeObserver(() => keyMoreCue()).observe($('key'));
   // Sound settings (a details popover; a bottom sheet on phones): Escape, Done, or a press anywhere outside it (a tap
   // on the view or the dimmed page too) closes it
   $('moreDone').addEventListener('click', () => closeSettings(true));

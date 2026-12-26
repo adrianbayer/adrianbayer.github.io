@@ -87,6 +87,12 @@
           <option value="component">physical per component</option>
           <option value="common">common &micro;K (physical)</option>
         </select>
+        <label class="clabel" for="noiseSel">Map noise</label>
+        <select id="noiseSel" title="Nominal white noise of an observed map, used only for the 'equalized per map' scale (a map far below the noise is quiet and nearly flat), never added to the sound: Simons Observatory LAT white-noise levels (Ade et al. 2019, Table 1; no atmospheric 1/f noise); a band without an SO channel takes the nearest SO band (143 → 145, 217 → 225 and 353 → 280 GHz). None: the noise-free maps">
+          <option value="so_baseline" selected>SO baseline</option>
+          <option value="so_goal">SO goal</option>
+          <option value="none">None</option>
+        </select>
         <span class="clabel" id="toneLabel">Tones</span>
         <div class="more__row" role="group" aria-labelledby="toneLabel">
           <button class="btn" id="refBtn" aria-pressed="false" title="Play each voice's centre pitch (the empty-sky level when equalized per map, 0 µK in the physical scales) as a reference">Ref tone</button>
@@ -134,7 +140,7 @@ const BIN_SIZE = [0.021, 0.029, 0.038, 0.049]; // marker size per mass bin (C.MA
                                                // ring (hollow) reads as one; display only (picking uses the centres)
 const V = {
   meta: null, halos: null, hidx: null, store: null, scales: null,
-  comps: ['dT_cmblens'], band: '143', scaleMode: C.DEFAULT_SCALE_MODE, layers: {}, mute: new Set(), solo: new Set(),
+  comps: ['dT_cmblens'], band: '143', scaleMode: C.DEFAULT_SCALE_MODE, mapNoise: C.DEFAULT_NOISE, layers: {}, mute: new Set(), solo: new Set(),
   spin: false, showHalos: true, scan: false, path: null, ear: null, target: null, haloLast: new Map(),
   keyTimer: null, lastKeyPlay: 0, touch: false, vol0: 70, shown: null,   // shown: the point (and cluster) the readout describes
 };
@@ -442,7 +448,7 @@ function samplesAt(theta, phi) {
     return C.voiceSample(c, m ? C.sampleMap(m, theta, phi) : null, C.findMap(V.meta, c, V.band), V.scales[c]);
   });
 }
-function updateScales() { V.scales = C.scaleTable(V.meta, V.band, V.scaleMode); }
+function updateScales() { V.scales = C.scaleTable(V.meta, V.band, V.scaleMode, V.mapNoise); }
 function valueText(s) {
   return s.uK !== null ? C.formatMicroK(s.uK, s.step) : V.store.error(s.comp, V.band) ? '(unavailable)' : '(loading)';
 }
@@ -625,12 +631,12 @@ function toggledComps(c) { return V.comps.length === 1 && V.comps[0] === c ? [] 
 const PHONE = window.matchMedia ? window.matchMedia('(max-width: 480px)') : null;
 if (PHONE && PHONE.addEventListener) PHONE.addEventListener('change', () => renderLegend());
 function renderLegend() {
-  const html = V.meta ? C.legendHTML(C.legendRows(V.meta, V.comps, V.band),
+  const html = V.meta ? C.legendHTML(C.legendRows(V.meta, V.comps, V.band, V.mapNoise),
     { clusters: V.showHalos && V.halos ? (PHONE && PHONE.matches ? 'clusters' : 'clusters (bigger = heavier)') : '' }) : '';   // phones: short
   $('legend').innerHTML = html; $('legend').hidden = !html;
 }
 function updateSettingsSummary() {
-  const r = C.settingsSummary({ scaleMode: V.scaleMode, solo: V.solo, mute: V.mute, ref: audio.state.ref, eq: audio.state.eq,
+  const r = C.settingsSummary({ scaleMode: V.scaleMode, mapNoise: V.mapNoise, solo: V.solo, mute: V.mute, ref: audio.state.ref, eq: audio.state.eq,
     artistic: audio.state.artistic, vol: $('vol').value, vol0: V.vol0 });
   $('moreChips').innerHTML = r.html; $('moreSum').title = r.title;
 }
@@ -655,13 +661,19 @@ function refreshBand() {
   });
   updateScales(); loadValueMaps(); ensureLayers(); composite(); updateNote(); renderKey(); renderLegend(); refreshReadout();
 }
-function updateNote() { $('note').innerHTML = C.noteShortHTML({ meta: V.meta, band: V.band, comps: V.comps, scaleMode: V.scaleMode }); }
+function updateNote() { $('note').innerHTML = C.noteShortHTML({ meta: V.meta, band: V.band, comps: V.comps, scaleMode: V.scaleMode, mapNoise: V.mapNoise }); }
 const KEY_CLOSE = '<button class="btn key__close" id="keyClose" aria-label="Close the Sound key" title="Close (Esc)">&times;</button>';
 function renderKey() {
   const k = $('key'); if (k.hidden || !V.meta) return;
-  k.innerHTML = KEY_CLOSE + C.keyHTML({ meta: V.meta, band: V.band, comps: V.comps, scales: V.scales, scaleMode: V.scaleMode,
+  k.innerHTML = KEY_CLOSE + C.keyHTML({ meta: V.meta, band: V.band, comps: V.comps, scales: V.scales, scaleMode: V.scaleMode, mapNoise: V.mapNoise,
     ref: audio.state.ref, eq: audio.state.eq, artistic: audio.state.artistic, pickPx: PICK_PX, pickMode: 'screen', scanPx: SCAN_PX,
     controlRate: SkyAudio.CONTROL_RATE, stagger: SkyAudio.STAGGER, maxLagS: SCAN_QUEUE / SkyAudio.CONTROL_RATE, view: 'globe', note: true });
+  keyMoreCue();
+}
+/** The Sound key's 'more below' cue (sky.css .key--more): on while the panel has more to scroll. */
+function keyMoreCue() {
+  const k = $('key');
+  k.classList.toggle('key--more', !k.hidden && k.scrollHeight - k.scrollTop - k.clientHeight > 4);
 }
 function wireControls() {
   $('spinBtn').addEventListener('click', () => { V.spin = !V.spin; setToggle('spinBtn', V.spin); });
@@ -683,6 +695,7 @@ function wireControls() {
   $('refBtn').addEventListener('click', () => { const on = !audio.state.ref; audio.setRef(on); setToggle('refBtn', on); renderKey(); updateSettingsSummary(); });
   $('eqBtn').addEventListener('click', () => { const on = !audio.state.eq; audio.setEq(on); setToggle('eqBtn', on); renderKey(); updateSettingsSummary(); });
   $('scaleSel').addEventListener('change', (e) => { V.scaleMode = e.target.value; updateScales(); updateNote(); renderKey(); updateSettingsSummary(); });
+  $('noiseSel').addEventListener('change', (e) => { V.mapNoise = e.target.value; updateScales(); updateNote(); renderKey(); renderLegend(); updateSettingsSummary(); });
   $('haloSel').addEventListener('change', (e) => { audio.setArtistic(e.target.value === 'artistic'); renderKey(); updateSettingsSummary(); });
   $('vol').addEventListener('input', (e) => { audio.setVolume(e.target.value / 100); updateSettingsSummary(); });
   $('haloRecBtn').addEventListener('click', () => audio.recordClip((st) => {
@@ -693,6 +706,8 @@ function wireControls() {
   }));
   $('keyBtn').addEventListener('click', () => setKey($('key').hidden));
   $('key').addEventListener('click', (e) => { if (e.target && e.target.id === 'keyClose') setKey(false, true); });
+  $('key').addEventListener('scroll', keyMoreCue, { passive: true });
+  if (typeof ResizeObserver === 'function') new ResizeObserver(() => keyMoreCue()).observe($('key'));
   // Sound settings (a details popover; a bottom sheet on phones): Escape, Done, or a press anywhere outside it (a tap
   // on the globe or the dimmed page too) closes it
   $('moreDone').addEventListener('click', () => closeSettings(true));
@@ -735,6 +750,8 @@ async function init() {
   const bands = C.bandList(V.meta).map(String);
   V.band = bands.indexOf('143') >= 0 ? '143' : bands[0];
   V.scaleMode = $('scaleSel').value || C.DEFAULT_SCALE_MODE;
+  V.mapNoise = $('noiseSel').value || C.DEFAULT_NOISE;
+  $('noiseSel').title = C.noiseSelectTitle(bands);   // the nearest-SO-band mapping of the data's bands
   V.vol0 = Number($('vol').value);
   updateScales();
   V.store = C.createMapStore(V.meta, { base: 'sky_img/', fetch: (u) => fetch(u), inflate: C.inflateStream,   // failures reported once

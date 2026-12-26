@@ -314,6 +314,8 @@ details.popover[open] > summary { margin-bottom: 0; background: var(--select-bg)
 .readout b { color: var(--text); font-weight: 600; }
 .readout-notes { display: flex; flex-wrap: wrap; align-items: baseline; gap: 2px 12px; }
 .readout-notes[hidden] { display: none; }        /* (#mixNote: only while the dashed mix is drawn) */
+#tszNullNote { margin: 0; }
+#tszNullNote[hidden] { display: none; }          /* (only while the tSZ is heard at the tSZ null) */
 .readout-notes details[open] { flex-basis: 100%; }
 
 /* ------------------------------------------------------------------ settings */
@@ -420,7 +422,7 @@ details.drawer[open] > summary { border-bottom: 1px solid var(--border); border-
   .mix-key[hidden] { display: none; }
   .start-here__label { line-height: 32px; }
   .demo-chip { min-height: 32px; }
-  /* the band row in one line, each survey's name under its pair (six buttons, three captions and 'GHz' fit in 288 px) */
+  /* the band row in one line, each survey's name under its group (seven buttons, three captions and 'GHz' fit in 288 px) */
   .freq-groups { gap: 4px 8px; }
   .freq-group .freq-btn { min-width: 36px; padding: 3px 6px; }
   .df { white-space: normal; }
@@ -473,10 +475,10 @@ details.drawer[open] > summary { border-bottom: 1px solid var(--border); border-
   }
   .transport__keys { grid-template-columns: 1.25fr repeat(3, minmax(0, 1fr)) 40px; }
 }
-/* the band row in one line at 320 px: three pairs, their captions and 'GHz' */
+/* the band row in one line at 320 px: three groups (two, three and two bands: seven buttons), their captions and 'GHz' */
 @media (max-width: 360px) {
-  .freq-groups { gap: 4px 5px; }
-  .freq-group .freq-btn { min-width: 35px; padding: 3px 4px; }
+  .freq-groups { gap: 4px 4px; }
+  .freq-group .freq-btn { min-width: 31px; padding: 3px 3px; }
 }
 @media print {
   .transport { position: static; }
@@ -519,7 +521,7 @@ details.drawer[open] > summary { border-bottom: 1px solid var(--border); border-
         <button class="btn demo-chip" id="demoBuildup" data-demo="buildup" aria-pressed="false" tabindex="0"
                 title="The CMB alone, then the tSZ, CIB and kSZ added in turn, then the Total: the overall level barely changes, but the highest audio frequencies fill in, and the last stage should sound like the fourth.">Build up the sky</button>
         <button class="btn demo-chip" id="demoTszNull" data-demo="tsznull" aria-pressed="false" tabindex="-1"
-                title="The tSZ alone through the six bands on one reference: it keeps its spectral shape and only its level changes, nearly vanishing at 225 GHz, near its null at 217 GHz, and loudest at 353 GHz.">The tSZ null</button>
+                title="The tSZ alone through the seven bands on one reference: it keeps its spectral shape and only its level changes, almost vanishing at its 217 GHz null, faint at 225 GHz, and loudest at 353 GHz.">The tSZ null</button>
         <button class="btn demo-chip" id="demoCib353" data-demo="cib353" aria-pressed="false" tabindex="-1"
                 title="The whole sky through the bands on one reference: the CIB takes over the top of the audio range, over a range that widens downwards from band to band, so the 353 GHz sky should sound brighter.">The CIB at 353 GHz</button>
         <button class="btn demo-chip" id="demoDuet143" data-demo="duet143" aria-pressed="false" tabindex="-1"
@@ -636,6 +638,9 @@ details.drawer[open] > summary { border-bottom: 1px solid var(--border); border-
 
   <div class="readout-strip">
     <div class="readout"><span class="stereo-indicator" id="stereoIndicator" style="display:none;">Stereo</span><span id="levelReadout"></span></div>
+    <!-- #tszNullNote: shown while the tSZ is heard at the tSZ null (217 GHz): how far below its 143 GHz level, from
+         cl_data.json, and what the Map noise does there (tszNullNote(); Core.tszNullInfo) -->
+    <p class="note" id="tszNullNote" hidden></p>
     <!-- #mixNote: shown only while the dashed mix is drawn (with #mixKey: two or more components, played as one mix) -->
     <div class="readout-notes" id="mixNote" hidden>
       <p class="note">The selected components play as one mix, cross-spectra included: the dashed white curve is what you hear.</p>
@@ -676,7 +681,7 @@ details.drawer[open] > summary { border-bottom: 1px solid var(--border); border-
             <span class="group-label" id="g-vpreset">Voice preset</span>
             <div class="seg">
               <button class="btn voice-preset-btn active" data-vpreset="analysis" title="Sustained voices: no re-striking, vibrato, auto-wah or reverb; the data gain comes after any distortion">Analysis</button>
-              <button class="btn voice-preset-btn" data-vpreset="musical" title="The v1 behaviour: struck/bowed articulation, vibrato, auto-wah, reverb (decorative)">Musical <span class="tag">decorative</span></button>
+              <button class="btn voice-preset-btn" data-vpreset="musical" title="Struck/bowed articulation, vibrato, auto-wah, reverb (decorative)">Musical <span class="tag">decorative</span></button>
             </div>
           </div>
           <div class="sub-group" role="group" aria-labelledby="g-palette">
@@ -737,6 +742,16 @@ details.drawer[open] > summary { border-bottom: 1px solid var(--border); border-
               <button class="btn duet-level-btn" data-dlevel="data" title="Each voice at its data level (Absolute or Equalized, under Level &amp; space). One component can be 20-60 dB weaker than the other, so voice B or its noise cue may be inaudible">Data levels <span class="tag">B may be inaudible where one component is much weaker</span></button>
             </div>
           </div>
+          <!-- titles rebuilt when the data load, from Core.NOISE and the band list (mapNoiseTitles); these copies are tested against it -->
+          <div class="sub-group" role="group" aria-labelledby="g-dnoise" id="mapNoiseGroup"
+               title="Nominal white noise of the maps, used only for the significance of r (sigma_r and the gate), never added to the sound: Simons Observatory LAT white-noise levels (Ade et al. 2019, Table 1; no atmospheric 1/f noise); a band without an SO channel takes the nearest SO band (143 → 145, 217 → 225 and 353 → 280 GHz). None: noise-free maps">
+            <span class="group-label" id="g-dnoise">Map noise</span>
+            <div class="btn-row">
+              <button class="btn map-noise-btn active" data-map-noise="so_baseline" title="Simons Observatory LAT baseline white noise (8.0, 10, 22, 54 µK-arcmin at 93, 145, 225, 280 GHz) in each map; only sigma_r and the gate use it">SO baseline</button>
+              <button class="btn map-noise-btn" data-map-noise="so_goal" title="Simons Observatory LAT goal white noise (5.8, 6.3, 15, 37 µK-arcmin at 93, 145, 225, 280 GHz) in each map; only sigma_r and the gate use it">SO goal</button>
+              <button class="btn map-noise-btn" data-map-noise="none" title="Noise-free maps: sigma_r = (1 - r^2)/sqrt(N_modes)">None</button>
+            </div>
+          </div>
           <!-- the same setting (S.snap) as the Instruments panel's checkbox, which Duet mode hides; Share links unchanged -->
           <label class="check" id="duetSnapLabel"
                  title="Snapping keeps the interval ladder exact: voice A steps along the A-minor pentatonic scale and voice B sits exactly the rung's interval above it, so both voices hold equal-tempered notes. Off plays the continuous duet map: voice A glides with the multipole and voice B keeps the same interval above it. On by default; the same setting as 'Snap notes' in the Instruments panel.">
@@ -749,8 +764,13 @@ details.drawer[open] > summary { border-bottom: 1px solid var(--border); border-
               Two voices, one per probe; voice B sits an interval above voice A. The interval follows the
               cross-correlation r<sub>&#8467;</sub> (interpolated in ln&nbsp;&#8467;), ordered by sensory dissonance:
               <span id="duetLadderText"></span>. The stereo spread grows as (1&minus;r)/2.
-              Where |r| &lt; 2&sigma;<sub>r</sub>, with &sigma;<sub>r</sub> = (1&minus;r&sup2;)/&radic;N<sub>modes</sub>,
-              the correlation is <b>not significant</b>: voice B is replaced by a band-pass noise cue at voice A&rsquo;s pitch,
+              Where |r| &lt; 2&sigma;<sub>r</sub> the correlation is <b>not significant</b>, with
+              &sigma;<sub>r</sub> = (1&minus;r&sup2;)/&radic;N<sub>modes</sub> for noise-free maps and, with <b>Map noise</b>
+              (default: SO baseline), &sigma;<sub>r</sub>&sup2; = [&alpha;&beta; + r&sup2;(1 + &alpha;&sup2;/2 + &beta;&sup2;/2 &minus; 2&alpha; &minus; 2&beta; + r&sup2;)]/N<sub>modes</sub>,
+              &alpha; = 1 + N<sub>&#8467;</sub>/C<sup>A</sup><sub>&#8467;</sub>, &beta; = 1 + N<sub>&#8467;</sub>/C<sup>B</sup><sub>&#8467;</sub>
+              (the band&rsquo;s SO white noise N<sub>&#8467;</sub>, independent in each map and never added to the sound;
+              where one map is far below the noise, as the tSZ is near 217&nbsp;GHz, r cannot be measured, so the gate closes).
+              Then voice B is replaced by a band-pass noise cue at voice A&rsquo;s pitch,
               with B&rsquo;s level and no stereo spread, so you hear one tone and noise. Between 2&sigma; and 3&sigma; the
               interval fades in as the noise fades out (equal power at 2.5&sigma;). Switch bands to hear tSZ flip sign at 217&nbsp;GHz.
               <b>Common level</b> (default): both voices and the cue play at one constant level, so loudness carries no data and
@@ -930,7 +950,7 @@ details.drawer[open] > summary { border-bottom: 1px solid var(--border); border-
 // (window.SonifyCore; also exposed as window.SONIFY_API) and is unit-tested in tests/.
 // ============================================================================
 const Core = window.SonifyCore;
-const PAGE_VERSION = '2.2.0';
+const PAGE_VERSION = '0.1.0';
 const XF = 0.08;                     // crossfade on every rebuild / stop (s)
 const CTRL_DT = 0.02;                // step of the scheduled control automation (s)
 const LOOKAHEAD = 0.15;              // scheduling horizon on the audio clock (s)
@@ -971,6 +991,12 @@ const DEFAULTS = {
   // Duet levels: 'common' (default; both voices and the cue at Core.DUET.COMMON_DB re L_REF, constant) or 'data'
   // (each voice at its data level, S.level; one voice can then be 20-60 dB below the other and inaudible).
   duetLevel: 'common',
+  // Map noise (author decision 2026-12-25): the nominal white noise assumed for the duet's sigma_r and gate only, never
+  // added to the sound (Core section 2.6a): 'so_baseline' (default), 'so_goal' or 'none' (noise-free, as before). Last
+  // key, so the Share links of the other settings are unchanged; links without it open at the default, sidecars
+  // without it (rendered before it existed) load as 'none' (applySidecar). Named mapNoise, not noise: 'noise' is a
+  // value of method (Shaped noise) and the duet has a noise cue.
+  mapNoise: 'so_baseline',
 };
 function clone(o) { return JSON.parse(JSON.stringify(o)); }
 const S = clone(DEFAULTS);
@@ -1004,10 +1030,12 @@ async function loadData() {
     if (a.json.version !== 2 || !a.json.Dl) throw new Error('cl_data.json is not version 2 (needs the Dl/ell grid)');
     RT.cl = a.json; RT.hashes.cl_data = a.hash;
     RT.bands = Core.bandsOf(RT.cl);
+    extendCalibration(RT.bands);
     if (RT.bands.indexOf(S.band) < 0) S.band = RT.bands.indexOf(143) >= 0 ? 143 : RT.bands[0];
     showTotalParts();
     try { const x = await fetchJSON('cross_data.json'); RT.cross = x.json; RT.hashes.cross_data = x.hash; } catch (e) { RT.cross = null; }
     buildBandButtons();
+    mapNoiseTitles();                    // the nearest-SO-band mapping of the data's bands
     setStatus('Ready');
     syncUI();
     try { setTourLength(); } catch (e) { console.error(e); }
@@ -1623,6 +1651,14 @@ function createVoice(instrument, ctx, dest, opt) {
 // number of periods 2/f after the filters have settled (Core.periodicWindow): it then equals the
 // long-term RMS. (v2.0 measured 0.3 s of a beating voice: errors of up to +-4 dB.)
 const CAL_F = [110, 220, 440, 880, 1760, 3520, 7040];
+/** When the data load: adds the top of the musical map for the data's bands (the highest band's note, five octaves up:
+ *  7040 Hz for six bands, 8.37 kHz for the seven of the current data) to CAL_F if it lies above it, so no instrument
+ *  plays above its calibrated range (calAt holds the level beyond the last pitch). In place: CAL_F stays one array. */
+function extendCalibration(bands) {
+  if (!bands.length) return;
+  const top = Core.musicalFreq(Core.ELL_MAX, bands[bands.length - 1], bands, false);
+  if (top > CAL_F[CAL_F.length - 1] * (1 + 1e-9)) CAL_F.push(top);
+}
 const CAL_RENDER = 1.2, CAL_SKIP = 0.2;      // s
 async function calibrate(instrument, sr) {
   const key = instrument + '@' + sr;
@@ -1760,11 +1796,10 @@ const DUET_CUE_Q = 4;
 DuetPlayer.prototype.ellAt = function (t) { return posToEll(clockPos(this.clock, t)); };
 DuetPlayer.prototype.values = function (ell) {
   const A = this.A, B = this.B, M = model(), sr = this.ctx.sampleRate, V = this.voices;
-  const same = Core.SHORT[A] === Core.SHORT[B];
-  const r = same ? 1 : (RT.cross ? Core.crossR(RT.cross, A, B, S.band, ell) : 0);
-  const n = RT.cross ? Core.crossNModes(RT.cross, ell) : null;
-  const sig = n ? Core.duetSigmaR(r, n) : Infinity;
-  const s = same ? 1 : (n ? Core.duetGate(r, sig) : 0);
+  // r, n_modes, sigma_r with the Map noise of the band (S.mapNoise; never added to the sound) and the gate weight s
+  const w = Core.noiseLevel(S.mapNoise, S.band), st = Core.duetStats(RT.cl, RT.cross, A, B, S.band, ell, w);
+  const r = st.r, n = st.n, sig = st.sig, s = st.s;
+  const s0 = w > 0 ? Core.duetStats(RT.cl, RT.cross, A, B, S.band, ell, 0).s : s;   // noise-free, for the readout
   const iv = Core.duetInterval(r), mix = Core.duetGateMix(s);
   const fA = Core.duetFreq(ell, S.snap);                 // the duet map: 110-880 Hz for every band
   const fB = fA * Math.pow(2, iv.semis / 12);            // always the interval (<= 1760 Hz), never a unison
@@ -1775,7 +1810,7 @@ DuetPlayer.prototype.values = function (ell) {
   // alpha/(1 + alpha) (Core.rbjBandpassNoiseGain; = pi/2 f0/Q / (sr/2) for f0 << sr), not f0/Q
   const fCue = Math.min(fA, 0.45 * sr), cueRms = lCue.rms * mix.cue;
   const cueGain = MONO_PAN_COMP * cueRms / (Math.sqrt(1 / 3) * Math.sqrt(Core.rbjBandpassNoiseGain(fCue, DUET_CUE_Q, sr)));
-  return { ell: ell, r: r, n: n, sig: sig, s: s, iv: iv, fA: fA, fB: fB, fCue: fCue, lA: lA, lB: lB, lCue: lCue, mix: mix,
+  return { ell: ell, r: r, n: n, sig: sig, s: s, s0: s0, w: w, alpha: st.alpha, beta: st.beta, iv: iv, fA: fA, fB: fB, fCue: fCue, lA: lA, lB: lB, lCue: lCue, mix: mix,
     gA: this.voiceComp * lA.rms / calAt(V.A, sr, fA),
     gB: this.voiceComp * lB.rms * mix.tone / calAt(V.B, sr, fB),
     spread: spread, cueGain: cueGain };
@@ -2047,7 +2082,7 @@ async function renderWav() {
     const M = model();
     const sidecar = {
       generator: 'sonifier.html ' + PAGE_VERSION, core_version: Core.VERSION, rendered_at: new Date().toISOString(),
-      mode: kind, settings: clone(S), seed: S.seed,
+      mode: kind, settings: clone(S), seed: S.seed, map_noise: noiseConventions(),
       audio: { file: name + '.wav', sample_rate: sr, channels: 2, frames: frames, duration_s: frames / sr,
         bit_depth: S.bitDepth, encoding: 'PCM, round to nearest, no dither', fnv1a32: Core.fnv1a32(wav.bytes),
         clipped_samples: wav.clipped, peak: wav.peak },
@@ -2095,10 +2130,24 @@ function duetConventions() {
     tone: V.timbre === 'tone' ? { harmonics: D.N_HARM, rolloff_per_harmonic: D.ROLLOFF, body_filters: 'none', calibrated: 'RMS = the voice\'s level (see levels)' } : null,
     calibrated_for_dissonance: V.timbre === 'tone',
     levels: duetLevelConventions(),
-    gate: { sigma_r: '(1 - r^2)/sqrt(N_modes)', closed_below_sigma: 2, equal_power_at_sigma: 2.5, open_at_sigma: 3,
+    gate: { sigma_r: S.mapNoise === 'none' || !Core.NOISE[S.mapNoise] ? '(1 - r^2)/sqrt(N_modes)'
+      : 'sqrt([alpha beta + r^2 (1 + alpha^2/2 + beta^2/2 - 2 alpha - 2 beta + r^2)]/N_modes), alpha = 1 + D^N_l/D^A_l, beta = 1 + D^N_l/D^B_l (stored beam-convolved D_l), D^N_l = l(l+1)(w arcmin)^2/2pi',
+      map_noise: 'the sidecar\'s map_noise record (Map noise ' + S.mapNoise + ')', closed_below_sigma: 2, equal_power_at_sigma: 2.5, open_at_sigma: 3,
       voice_b_tone_amplitude: 'sqrt(s) x voice B level at f_B', cue_amplitude: 'sqrt(1 - s) x voice B level at f_A',
       cue: 'band-pass noise, Q ' + DUET_CUE_Q + ', centred on f_A', spread: '0.95 (1 - r)/2 s' },
   };
+}
+/** The Map noise as used (sidecar map_noise and conventions.duet.gate.map_noise): the setting, w per band of the data,
+ *  the SO band each band takes, the source; never added to the sound. */
+function noiseConventions() {
+  const N = Core.NOISE[S.mapNoise] || Core.NOISE.none, w = {}, so = {};
+  for (const b of RT.bands) { w[b] = Core.noiseLevel(S.mapNoise, b); so[b] = Core.noiseSoBand(b); }
+  return { setting: S.mapNoise, label: N.label, white_noise_uK_arcmin: w, so_band: N.w ? so : null, source: N.w ? Core.NOISE_SOURCE : null,
+    applies_to: 'the duet sigma_r and its gate only (the sky views: the equalized-per-map scale); never added to the sound',
+    model: N.w ? 'white only (SO\'s atmospheric 1/f term, l_knee = 1000, alpha_knee = -3.5, Ade et al. 2019 Sec. 2.2 Eq. 1, is ' +
+      'omitted, so the gate is optimistic at l below ~1000), temperature, CMB thermodynamic units, not beam-convolved (set against ' +
+      'the simulation\'s 2 arcmin beam, not SO\'s per-band beams), independent in each map; n_modes full sky (SO f_sky = 0.4 not ' +
+      'applied); bands above 280 GHz take the 280 GHz level as a placeholder' : 'noise-free maps' };
 }
 /** The duet's level convention as played (sidecar conventions.duet.levels). */
 function duetLevelConventions() {
@@ -2128,7 +2177,7 @@ const ENUMS = {
   method: ['noise', 'additive', 'layers', 'instruments', 'duet'], stereo: ['mono', 'comp', 'freq'],
   level: ['absolute', 'equalized'], beam: ['observed', 'deconvolved'], windowOct: [0.25, 0.5, 1],
   voicePreset: ['analysis', 'musical'], duetA: Core.VOICED, duetB: Core.VOICED, duetTimbre: ['tone', 'instruments'],
-  duetLevel: Core.DUET_LEVELS,
+  duetLevel: Core.DUET_LEVELS, mapNoise: Core.NOISE_MODES,
   additiveSpacing: ['semitone', 'grid'], bitDepth: [16, 24],
 };
 const INSTRUMENT_IDS = INSTRUMENTS.map(function (x) { return x[0]; });
@@ -2152,6 +2201,35 @@ function applySettings(obj) {
   S.sweepSpeed = Core.clamp(Math.round(S.sweepSpeed), 2, 30);
   S.monitorDb = Core.clamp(Math.round(S.monitorDb), -40, 12);
   if (RT.monitor) RT.monitor.gain.value = dbToGain(S.monitorDb);
+}
+/**
+ * Load a JSON sidecar (Load settings): its settings through applySettings. A sidecar holds every setting, so one without
+ * mapNoise was rendered before the Map noise existed, i.e. with noise-free maps: it loads as 'none' and reproduces its
+ * render (a Share link without the key opens at the default instead).
+ */
+function applySidecar(obj) {
+  if (obj && typeof obj === 'object' && obj.settings && typeof obj.settings === 'object' && !('mapNoise' in obj.settings)) {
+    obj = Object.assign({}, obj, { settings: Object.assign({ mapNoise: 'none' }, obj.settings) });
+  }
+  applySettings(obj);
+}
+/**
+ * The Map noise tooltips from Core (the levels from Core.NOISE, the nearest-band mapping from the data's bands), so they
+ * cannot drift from the code; the static titles in the HTML are the same text for the current data (tested).
+ */
+function mapNoiseTitles() {
+  const g = $('mapNoiseGroup'), map = Core.noiseBandMapText(RT.bands);
+  if (g) {
+    g.title = 'Nominal white noise of the maps, used only for the significance of r (sigma_r and the gate), never added to the sound: ' +
+      'Simons Observatory LAT white-noise levels (Ade et al. 2019, Table 1; no atmospheric 1/f noise)' +
+      (map ? '; a band without an SO channel takes the nearest SO band (' + map + ')' : '') + '. None: noise-free maps';
+  }
+  document.querySelectorAll('.map-noise-btn').forEach(function (b) {
+    const m = b.dataset.mapNoise, N = Core.NOISE[m];
+    if (!N) return;
+    b.title = N.w ? 'Simons Observatory LAT ' + (m === 'so_goal' ? 'goal' : 'baseline') + ' white noise (' + Core.noiseLevelsText(m) +
+      ') in each map; only sigma_r and the gate use it' : 'Noise-free maps: sigma_r = (1 - r^2)/sqrt(N_modes)';
+  });
 }
 function shareParams() {
   const diff = {};
@@ -2579,6 +2657,7 @@ function syncUI() {
   document.querySelectorAll('.voice-preset-btn').forEach(function (b) { setPressed(b, b.dataset.vpreset === S.voicePreset); });
   document.querySelectorAll('.duet-timbre-btn').forEach(function (b) { setPressed(b, b.dataset.dtimbre === S.duetTimbre); });
   document.querySelectorAll('.duet-level-btn').forEach(function (b) { setPressed(b, b.dataset.dlevel === S.duetLevel); });
+  document.querySelectorAll('.map-noise-btn').forEach(function (b) { setPressed(b, b.dataset.mapNoise === S.mapNoise); });
   document.querySelectorAll('.preset-btn').forEach(function (b) {
     const pal = PALETTES[b.dataset.preset];
     setPressed(b, !!pal && Core.VOICED.every(function (c) { return pal[c] === S.instruments[c]; }));
@@ -2614,6 +2693,7 @@ function syncUI() {
   setHTML('levelLead', levelLead());
   setHTML('musicalLead', musicalLead());
   setHTML('duetLead', duetLead());
+  tszNullNote();
   $('renderNote').textContent = $('renderNote').dataset.locked ? $('renderNote').textContent :
     'Render WAV renders: ' + renderKind() + ' (' + renderDuration(renderKind()).toFixed(2) + ' s at 44.1 kHz), plus a JSON sidecar with every setting, the seed and the code version.';
   updatePanelChips();
@@ -2710,6 +2790,42 @@ function duetLead() {
   return 'Voice B plays an interval above voice A: ' + ladder + ' as r goes from +1 to &minus;1. Where r is not significant you hear one tone and a noise cue.' +
     (duetVoices().timbre === 'tone' ? '' : ' <b class="warn">Instrument voices: decorative, not calibrated for dissonance.</b>') +
     (S.duetLevel === 'data' ? ' <b class="warn">Data levels: voice B or its cue may be inaudible where one component is much weaker.</b>' : '');
+}
+/**
+ * The tSZ null note (#tszNullNote; author decision 2026-12-25): while the tSZ is heard (in the selection, or a Duet voice)
+ * in a band at the tSZ null (217 GHz), how far it is below its 143 GHz level and whether it is below the Map noise there,
+ * all from the data (Core.tszNullInfo); in Duet mode also what the gate does. Hidden elsewhere. A nu-Sweep that passes
+ * the null keeps the note's line for the whole sweep (visible only while the null band plays), so the readout strip
+ * does not change height in mid-sweep.
+ */
+function tszNullHtml(band, pair) {
+  const z = RT.cl ? Core.tszNullInfo(RT.cl, band, S.mapNoise) : null;
+  if (!z) return '';
+  const N = Core.NOISE[S.mapNoise];
+  let html = '<b>tSZ null:</b> at ' + z.band + '&nbsp;GHz the tSZ is about ' + Math.round(-z.dB) + '&nbsp;dB below its ' + z.refBand + '&nbsp;GHz level' +
+    (z.belowNoise ? ', below the ' + N.label + ' map noise at every &#8467;' : '');
+  if (pair) {
+    html += z.belowNoise ? ', so r cannot be measured and the gate stays closed (one tone and the noise cue). With Map noise <b>None</b> the gate follows the noise-free r.'
+      : z.w > 0 ? '; the Map noise widens &sigma;<sub>r</sub> there.' : '; with Map noise <b>None</b> the gate follows the noise-free r, as if this faint map were measured perfectly.';
+  } else html += z.belowNoise ? ' (the noise is not played; only the Duet&rsquo;s gate uses it).' : '.';
+  return html;
+}
+function tszNullNote() {
+  const el = $('tszNullNote');
+  if (!el) return;
+  const duet = S.method === 'duet', band = duet ? S.band : activeBand(), pair = duet && S.duetA !== S.duetB;   // (tSZ x tSZ: r = 1, no gate)
+  const heard = duet ? (S.duetA === 'dT_tsz' || S.duetB === 'dT_tsz') : activeComps().indexOf('dT_tsz') >= 0;
+  const html = heard ? tszNullHtml(band, pair) : '';
+  let keep = '';
+  if (!html && !duet && RT.kind === 'freqsweep' && RT.player && RT.player.items) {
+    const it = RT.player.items.find(function (x) { return x.comps.indexOf('dT_tsz') >= 0 && Core.isTszNull(x.band); });
+    if (it) keep = tszNullHtml(it.band, false);
+  }
+  const shown = html || keep;
+  // compared with the last string written, not with el.innerHTML (a browser serializes &#8467; back as ℓ)
+  if (RT.tszNullShown !== shown) { RT.tszNullShown = shown; el.innerHTML = shown; }
+  el.hidden = !shown;
+  el.style.visibility = html || !keep ? '' : 'hidden';
 }
 function methodNote() {
   const pm = 'Pitch: f = 40 Hz &middot; (&#8467;/2)<sup>' + Core.ALPHA.toFixed(3) + '</sup> (&#8467; 2&ndash;6000 &rarr; 40&ndash;8000 Hz). ';
@@ -2837,6 +2953,7 @@ function playLevelText(comps, band, refComps) {
 }
 function updateReadouts() {
   if (!RT.cl) return;
+  tszNullNote();                         // (follows the band a nu-Sweep is playing)
   const el = $('levelReadout'), M = model(), p = RT.player, now = RT.ctx ? RT.ctx.currentTime : 0;
   let txt = '';
   const sel = activeComps().map(function (c) { return COMP_LABELS[c]; }).join(' + ');
@@ -2932,11 +3049,14 @@ function duetReadout(v, p) {
   const fmtR = (v.r >= 0 ? '+' : '&minus;') + Math.abs(v.r).toFixed(2);
   const gate = v.s <= 0 ? '<span class="gate gate--closed">gated</span>'
     : v.s < 1 ? '<span class="gate gate--fading">fading in</span>' : '<span class="gate gate--open">sounding</span>';
-  const note = v.s <= 0 ? 'r is <b>not significant</b> (' + (sig ? '|r| &lt; 2&sigma;' : 'no data') + '): one tone + noise cue (voice B replaced)'
+  const byNoise = v.w > 0 && v.s0 > 0 && v.s <= 0;      // significant in the noise-free maps, not with the Map noise
+  const note = v.s <= 0 ? 'r is <b>not significant</b> (' + (sig ? '|r| &lt; 2&sigma;' : v.n ? 'no signal in one map' : 'no data') +
+      (byNoise ? ' with the ' + Core.NOISE[S.mapNoise].label + ' noise; it would be without noise' : '') + '): one tone + noise cue (voice B replaced)'
     : v.s < 1 ? 'Voice B&rsquo;s ' + v.iv.name + ' fades in over the noise cue (' + (2 + v.s).toFixed(1) + '&sigma;; full at 3&sigma;).'
       : 'Significant (|r| &ge; 3&sigma;): voice B plays the ' + v.iv.name + ' above voice A.';
   const html = duetFields(duetPairHTML(p.A, p.B), '&asymp; <b>' + Math.round(v.ell) + '</b>',
-    'r = <b>' + fmtR + '</b>' + (sig ? ' &plusmn; ' + sig.toFixed(3) + ' <span class="df__sub">(N<sub>modes</sub> &asymp; ' + Math.round(v.n) + ')</span>' : ''),
+    'r = <b>' + fmtR + '</b>' + (sig ? ' &plusmn; ' + sig.toFixed(3) + ' <span class="df__sub">(N<sub>modes</sub> &asymp; ' + Math.round(v.n) +
+      (v.w > 0 ? ', ' + Core.NOISE[S.mapNoise].label + ' noise' : '') + ')</span>' : ''),
     v.s > 0 ? '<b>' + v.iv.name + '</b>' : 'none', gate, note);
   if ($('duetReadout').innerHTML !== html) $('duetReadout').innerHTML = html;
   setRbar(v.r, sig, v.s, v.iv.idx);
@@ -3061,6 +3181,10 @@ function setup() {
     // read live by DuetPlayer.values at every control step: no restart
     b.addEventListener('click', function () { S.duetLevel = b.dataset.dlevel; settingsChanged('duetLevel'); });
   });
+  document.querySelectorAll('.map-noise-btn').forEach(function (b) {
+    // read live by DuetPlayer.values (sigma_r, the gate) at every control step: no restart
+    b.addEventListener('click', function () { S.mapNoise = b.dataset.mapNoise; settingsChanged('mapNoise'); });
+  });
   $('duetA').addEventListener('change', function (e) { S.duetA = e.target.value; settingsChanged('voices'); });
   $('duetB').addEventListener('change', function (e) { S.duetB = e.target.value; settingsChanged('voices'); });
   document.querySelectorAll('.level-btn').forEach(function (b) { b.addEventListener('click', function () { S.level = b.dataset.level; settingsChanged('spectrum'); }); });
@@ -3111,7 +3235,7 @@ function setup() {
   $('loadSettings').addEventListener('change', function (e) {
     const f = e.target.files && e.target.files[0];
     if (!f) return;
-    f.text().then(function (t) { applySettings(JSON.parse(t)); settingsChanged('spectrum'); }).catch(function (err) { alert('Could not read settings: ' + err.message); });
+    f.text().then(function (t) { applySidecar(JSON.parse(t)); settingsChanged('spectrum'); }).catch(function (err) { alert('Could not read settings: ' + err.message); });
     e.target.value = '';
   });
   // sweep position scrubbing
@@ -3382,8 +3506,9 @@ function tourSteps() {
     }, set: noise({ comps: ['dT_tsz'], band: TB.def, level: 'equalized' }), action: 'play', dur: 6500 },
     { cap: function () {
       const nullDb = lv('dT_tsz', TB.tszNull) - lv('dT_tsz', TB.def);
-      return 'Tune to <b>' + TB.tszNull + ' GHz</b>: ' + (nullDb < -10 ? 'the tSZ almost <b>vanishes</b> near its 217 GHz null (' + Math.round(nullDb) + ' dB).'
-        : 'the tSZ is faintest of these bands (' + Math.round(nullDb) + ' dB); its null is at 217 GHz.') + eq;
+      return 'Tune to <b>' + TB.tszNull + ' GHz</b>: ' + (Core.isTszNull(TB.tszNull) ? 'at the <b>tSZ null</b> the tSZ almost <b>vanishes</b> (' + Math.round(nullDb) + ' dB).'
+        : nullDb < -10 ? 'the tSZ almost <b>vanishes</b> near its 217 GHz null (' + Math.round(nullDb) + ' dB).'
+          : 'the tSZ is faintest of these bands (' + Math.round(nullDb) + ' dB); its null is at 217 GHz.') + eq;
     }, set: noise({ comps: ['dT_tsz'], band: TB.tszNull, level: 'equalized' }), action: 'play', dur: 6500 },
     { cap: function () { return '<b>The cosmic infrared background</b>, dusty star-forming galaxies. Faint at ' + TB.lo + ' GHz&hellip;' + eq; },
       set: noise({ comps: ['dT_cib'], band: TB.lo, level: 'equalized' }), action: 'play', dur: 5000 },
@@ -3397,7 +3522,7 @@ function tourSteps() {
   if (RT.cross) {
     const duet = function (band) {
       return Object.assign({ method: 'duet', duetA: 'dT_tsz', duetB: 'dT_cib', comps: ['dT_tsz', 'dT_cib'], band: band, duetTimbre: 'tone', duetLevel: 'common',
-        snap: true, ellMin: 2, ellMax: 6000 }, timing);
+        mapNoise: DEFAULTS.mapNoise, snap: true, ellMin: 2, ellMax: 6000 }, timing);
     };
     // one sweep pass at the step's own timing (10.6 s)
     const pass = function () { return Math.round(timing.sweepSpeed * (timing.pingPong ? 2 : 1) * 1000) + 600; };

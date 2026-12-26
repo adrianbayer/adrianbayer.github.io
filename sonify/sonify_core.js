@@ -33,7 +33,7 @@
 }(typeof self !== 'undefined' ? self : this, function () {
   'use strict';
 
-  const VERSION = '2.2.0';
+  const VERSION = '0.1.0';
 
   // ==========================================================================
   // Constants
@@ -1169,6 +1169,129 @@
   }
 
   // ==========================================================================
+  // 2.6a Nominal instrument noise: statistics and scales only, never added to the sound
+  // ==========================================================================
+  // Author decision 2026-12-25: by default the suite assumes Simons-Observatory-like white noise, so the duet's
+  // significance gate and the sky views' 'equalized per map' loudness scale follow what a map with that noise could
+  // measure: where a component is far below the noise (the tSZ near its 217 GHz null) its auto-spectrum cannot be
+  // measured, so neither can r (which needs it; its cross-spectrum with a strong map can still be detected): the duet
+  // gate closes, and its clusters fade on the sky.
+  // The noise enters ONLY sigma_r (duetStats -> duetSigmaR) and the per-map scale of the sky views
+  // (SkyCore.voiceScales); the maps, the spectra and the sound stay noise-free (no hiss is added). 'none' is the
+  // noise-free behaviour, bit for bit.
+  // What the model leaves out (so it is an idealized SO, not SO itself): only SO's WHITE noise is used. SO's LAT
+  // temperature noise also has an atmospheric 1/f part, N_l = N_red (l/l_knee)^alpha_knee + N_white with l_knee = 1000
+  // and alpha_knee = -3.5 (Ade et al. 2019, Sec. 2.2, Eq. 1, p. 5-6), which dominates at l below ~1000, so the gate is
+  // optimistic there. The noise ratio uses the simulation's common 2 arcmin beam (cl_data.json beam_fwhm_arcmin), not
+  // SO's per-band beams (2.2, 1.4, 1.0, 0.9 arcmin at 93-280 GHz, same Table 1); with SO's beams no bin of the paper's
+  // demo pairs changes state and no other pair and band moves by more than 3 significant bins (of 71). 353 GHz, above
+  // SO's highest band, borrows the 280 GHz level as a placeholder (likely optimistic for a real 353 GHz channel).
+  // Levels: white noise in muK-arcmin (temperature, CMB thermodynamic units, homogeneous hits) of the SO Large
+  // Aperture Telescope (f_sky = 0.4): Ade et al. 2019, 'The Simons Observatory: science goals and forecasts', JCAP
+  // 02, 056 (arXiv:1808.07445v2), Table 1 'Properties of the planned SO surveys', p. 6, LAT columns 'Noise
+  // (baseline)' and 'Noise (goal)' [muK-arcmin]: 93 GHz 8.0 / 5.8, 145 GHz 10 / 6.3, 225 GHz 22 / 15, 280 GHz 54 / 37
+  // (read from the paper's PDF, 2026-12-25; the 27 and 39 GHz channels are below the data's bands). The beam is not
+  // applied to the noise. A band without an SO channel takes the nearest SO band in ln nu (noiseSoBand): of the
+  // data's bands 143 -> 145, 217 -> 225 and 353 -> 280 (93, 145, 225, 280 are SO bands).
+  // n_modes stays that of the full sky (the simulation's): the gate is that of a full-sky map with SO's noise per
+  // pixel (SO's f_sky = 0.4 alone would widen sigma_r by 1/sqrt(0.4) = 1.6; not applied).
+  const NOISE_SO_BANDS = Object.freeze([93, 145, 225, 280]);
+  const NOISE = Object.freeze({
+    so_baseline: Object.freeze({ label: 'SO baseline', w: Object.freeze({ 93: 8.0, 145: 10, 225: 22, 280: 54 }) }),
+    so_goal: Object.freeze({ label: 'SO goal', w: Object.freeze({ 93: 5.8, 145: 6.3, 225: 15, 280: 37 }) }),
+    none: Object.freeze({ label: 'None', w: null }),
+  });
+  const NOISE_MODES = Object.freeze(['so_baseline', 'so_goal', 'none']);
+  const DEFAULT_NOISE = 'so_baseline';
+  const NOISE_SOURCE = 'Ade et al. 2019, The Simons Observatory: science goals and forecasts (arXiv:1808.07445v2), ' +
+    'Table 1, p. 6: LAT white-noise levels for temperature, muK-arcmin';
+  const ARCMIN = Math.PI / 10800;            // 1 arcmin in rad
+  /** The SO band whose noise a band takes: the nearest of NOISE_SO_BANDS in ln nu; null for a non-numeric band. */
+  function noiseSoBand(band) {
+    const b = Number(band);
+    if (!(b > 0)) return null;
+    let best = null, d = Infinity;
+    for (const s of NOISE_SO_BANDS) { const x = Math.abs(Math.log(b / s)); if (x < d) { d = x; best = s; } }
+    return best;
+  }
+  /** White-noise level w [muK-arcmin] of a noise mode (NOISE_MODES) in a band; 0 for 'none', an unknown mode or band. */
+  function noiseLevel(mode, band) {
+    const m = NOISE[mode], s = noiseSoBand(band);
+    return m && m.w && s != null ? m.w[s] : 0;
+  }
+  /** D^N_l = l(l+1) N / 2 pi [muK^2] of white noise w [muK-arcmin], N = (w arcmin)^2 [muK^2 sr]. */
+  function noiseDl(w, ell) { const n = w * ARCMIN; return ell * (ell + 1) * n * n / (2 * Math.PI); }
+  /** Noise rms [muK] in a HEALPix pixel of a map at this NSIDE: w / pixel side [arcmin], side = sqrt(4 pi / 12 NSIDE^2).
+   *  This is white noise of unlimited bandwidth averaged over the pixel; noise band-limited and pixel-averaged like the
+   *  sky views' value maps (l <= 3000, cosine taper from 2500) has 0.90 of this rms (healpy, NSIDE 512), so the sky
+   *  scale's noise is slightly conservative. */
+  function noisePixelSigma(w, nside) { return w / (Math.sqrt(4 * Math.PI / (12 * nside * nside)) / ARCMIN); }
+  /** The SO levels of a noise mode as text, e.g. '8.0, 10, 22, 54 µK-arcmin at 93, 145, 225, 280 GHz' (the paper's
+   *  digits, two significant figures); '' for 'none' or an unknown mode. For the tooltips and about.html (tested). */
+  function noiseLevelsText(mode) {
+    const m = NOISE[mode];
+    if (!m || !m.w) return '';
+    return NOISE_SO_BANDS.map(function (b) { return m.w[b].toPrecision(2); }).join(', ') + ' µK-arcmin at ' + NOISE_SO_BANDS.join(', ') + ' GHz';
+  }
+  /** The bands of a band list that take another SO band's level, as text: '143 → 145, 217 → 225 and 353 → 280 GHz' for
+   *  the data's seven bands; '' if every band is an SO band. */
+  function noiseBandMapText(bands) {
+    const xs = [];
+    for (const b of bands || []) {
+      const so = noiseSoBand(b);
+      if (so != null && Number(b) !== so && xs.indexOf(b + ' → ' + so) < 0) xs.push(b + ' → ' + so);
+    }
+    xs.sort(function (a, b) { return parseFloat(a) - parseFloat(b); });
+    if (!xs.length) return '';
+    return (xs.length === 1 ? xs[0] : xs.slice(0, -1).join(', ') + ' and ' + xs[xs.length - 1]) + ' GHz';
+  }
+
+  // The tSZ null (author decision 2026-12-25). A band where |g(nu)| < TSZ_NULL_G is 'at the tSZ null': 217 GHz, Planck's
+  // channel next to the null at 217.5 GHz, where g = -0.0083 and the tSZ is 42 dB below its level at 143 GHz. With the
+  // default Map noise its spectrum is far below the noise there (at every l), so r cannot be measured and the duet gate
+  // closes, and its clusters fade on the sky (sky_core.js voiceScales); the pages say so in a short 'tSZ null' note
+  // whose numbers come from the data (tszNullInfo; SkyCore.tszNull for the sky maps). g(x) = x coth(x/2) - 4 with
+  // x = nu / 56.8 GHz (sonify_config.py tsz_g, the formula of sky_img.json tsz_g; tested). TSZ_NULL_G = 0.02 puts the
+  // tSZ more than 34 dB below its 143 GHz level; the next band, 225 GHz (g = +0.115, 19 dB below), is a faint increment.
+  const TSZ_X_GHZ = 56.8;
+  const TSZ_NULL_G = 0.02;
+  const TSZ_NULL_REF_GHZ = 143;              // the level the note compares with: the default band
+  /** The non-relativistic tSZ spectral function g(x) = x coth(x/2) - 4 at nu [GHz] (DeltaT / T_CMB = g y). */
+  function tszG(band) { const x = Number(band) / TSZ_X_GHZ; return x / Math.tanh(x / 2) - 4; }
+  /** True for a band at the tSZ null (|g| < TSZ_NULL_G). */
+  function isTszNull(band) { const b = Number(band); return b > 0 && Math.abs(tszG(b)) < TSZ_NULL_G; }
+  /** The band the tSZ null note compares with: 143 GHz, or the band of the list nearest to it in ln nu. */
+  function tszNullRefBand(bands) {
+    let best = null, d = Infinity;
+    for (const b of bands || []) {
+      const x = Math.abs(Math.log(Number(b) / TSZ_NULL_REF_GHZ));
+      if (Number(b) > 0 && x < d) { d = x; best = Number(b); }
+    }
+    return best;
+  }
+  /**
+   * The Sonifier's tSZ null note, from cl_data.json: null unless `band` is at the tSZ null (isTszNull) and the data hold
+   * the tSZ there and at the reference band; else {band, refBand, dB: the tSZ power over l 2-6000 at band re refBand
+   * (10 log10, so about -42 dB at 217 GHz), w: the white noise of `mode` there (noiseLevel), belowNoise: the tSZ D_l is
+   * below the noise D^N_l at every grid l in 2-6000 (false without noise)}.
+   */
+  function tszNullInfo(clData, band, mode) {
+    if (!clData || !isTszNull(band)) return null;
+    const ref = tszNullRefBand(bandsOf(clData));
+    const D = getSpectrum(clData, 'dT_tsz', band), D0 = ref != null ? getSpectrum(clData, 'dT_tsz', ref) : null;
+    if (!D || !D0 || ref === Number(band)) return null;
+    const g = gridOf(clData), p = bandPower(g, D, ELL_MIN, ELL_MAX), p0 = bandPower(g, D0, ELL_MIN, ELL_MAX);
+    if (!(p > 0 && p0 > 0)) return null;
+    const w = noiseLevel(mode, band);
+    let below = w > 0;
+    for (let i = 0; below && i < clData.ell.length; i++) {
+      const l = clData.ell[i];
+      if (l >= ELL_MIN && l <= ELL_MAX && !(D[i] < noiseDl(w, l))) below = false;
+    }
+    return { band: Number(band), refBand: ref, dB: 10 * Math.log10(p / p0), w: w, belowNoise: below };
+  }
+
+  // ==========================================================================
   // 2.6 Duet: correlation -> interval (ordered by sensory dissonance), register, tone, significance gate
   // ==========================================================================
   // Ladder. From r = +1 to r = -1, ordered by Sethares' sensory dissonance of two harmonic tones in
@@ -1249,8 +1372,58 @@
     const L = DUET_LADDER.length, idx = clamp(Math.floor((1 - clamp(r, -1, 1)) / 2 * L), 0, L - 1);
     return { idx: idx, semis: DUET_LADDER[idx].semis, name: DUET_LADDER[idx].name };
   }
-  /** sigma_r ~ (1 - r^2) / sqrt(n_modes) (Gaussian full-sky fields). */
-  function duetSigmaR(r, nModes) { return (1 - r * r) / Math.sqrt(Math.max(nModes, 1)); }
+  /**
+   * sigma_r of r at n_modes (Gaussian full-sky fields). Noise-free (alpha = beta = 1, or omitted): (1 - r^2)/sqrt(n_modes),
+   * exactly as before. With independent white noise in each map, alpha = 1 + N_l/C^A_l and beta = 1 + N_l/C^B_l, the
+   * first-order (delta-method) variance of the noise-debiased r = C^AB / sqrt((C^AA - N)(C^BB - N)) over n_modes real
+   * Gaussian modes:
+   *   sigma_r^2 = [alpha beta + r^2 (1 + alpha^2/2 + beta^2/2 - 2 alpha - 2 beta + r^2)] / n_modes,
+   * which is (1 - r^2)^2 / n_modes at alpha = beta = 1 (derivation: about.html#map-noise; Monte Carlo check:
+   * paper/analysis/sigma_r_noise_mc.json). Infinite where a component has no power (alpha or beta infinite).
+   * It is the width of r_hat, i.e. how well r is MEASURED: with one map far below the noise (alpha >> 1) the r^2 alpha^2/2
+   * term of the unmeasurable auto-spectrum dominates, though the cross-spectrum alone may still be detected. First
+   * order: accurate while eps = sqrt(2/n_modes) max(alpha, beta), the relative scatter of the debiased auto-spectra, is
+   * small (MC, alpha up to 1000: the sd within 2.8 per cent, the robust width within 1.3 at eps <= 0.1); only indicative
+   * beyond eps ~ 0.5.
+   */
+  function duetSigmaR(r, nModes, alpha, beta) {
+    const n = Math.max(nModes, 1);
+    if ((alpha == null || alpha === 1) && (beta == null || beta === 1)) return (1 - r * r) / Math.sqrt(n);
+    const a = alpha == null ? 1 : alpha, b = beta == null ? 1 : beta;
+    if (!(a < Infinity && b < Infinity)) return Infinity;
+    const r2 = r * r;
+    return Math.sqrt(Math.max(a * b + r2 * (1 + a * a / 2 + b * b / 2 - 2 * a - 2 * b + r2), 0) / n);
+  }
+  /**
+   * alpha = 1 + D^N_l/D^A_l and beta = 1 + D^N_l/D^B_l of the duet pair in a band at l, for white noise w
+   * [muK-arcmin] (noiseLevel), with D^A, D^B the stored beam-convolved auto-spectra (cl_data.json, interpolated as
+   * dlAt) and the noise not beam-convolved: the ratio of the observed map's noise to its signal, the same whether
+   * the page plays the spectra observed or deconvolved (both divide by B_l^2). w = 0: alpha = beta = 1.
+   */
+  function duetNoiseFactors(clData, A, B, band, ell, w) {
+    if (!(w > 0) || !clData) return { alpha: 1, beta: 1, DN: 0 };
+    const g = gridOf(clData), DN = noiseDl(w, ell);
+    const f = function (c) {
+      const D = getSpectrum(clData, c, band), d = D ? dlAt(g, D, ell) : 0;
+      return d > 0 ? 1 + DN / d : Infinity;
+    };
+    return { alpha: f(A), beta: f(B), DN: DN };
+  }
+  /**
+   * What the duet plays at l (DuetPlayer.values): r (crossR; 1 for a component with itself, 0 without cross_data),
+   * n (crossNModes, null without cross_data), sigma_r with the noise w [muK-arcmin] (duetSigmaR, duetNoiseFactors),
+   * the gate weight s (1 for a component with itself, 0 without cross_data), alpha, beta and D^N_l. A component with
+   * itself is one map, noise included, so r = 1 exactly and sigma_r = 0 whatever the noise (alpha = beta = 1 there).
+   */
+  function duetStats(clData, crossData, A, B, band, ell, w) {
+    const same = SHORT[A] === SHORT[B];
+    const r = same ? 1 : (crossData ? crossR(crossData, A, B, band, ell) : 0);
+    const n = crossData ? crossNModes(crossData, ell) : null;
+    const nf = same ? { alpha: 1, beta: 1, DN: 0 } : duetNoiseFactors(clData, A, B, band, ell, w);
+    const sig = n ? duetSigmaR(r, n, nf.alpha, nf.beta) : Infinity;
+    const s = same ? 1 : (n ? duetGate(r, sig) : 0);
+    return { r: r, n: n, sig: sig, s: s, alpha: nf.alpha, beta: nf.beta, DN: nf.DN, w: w > 0 ? w : 0 };
+  }
   /** Significance weight s in [0, 1]: 0 for |r| < 2 sigma (gate closed), rising to 1 at 3 sigma. */
   function duetGate(r, sigma) { return clamp(Math.abs(r) / Math.max(sigma, 1e-12) - 2, 0, 1); }
   /**
@@ -1424,7 +1597,13 @@
     bufferLength: bufferLength, buildTargetPSD: buildTargetPSD, synthShapedNoise: synthShapedNoise,
     additivePartials: additivePartials, synthAdditive: synthAdditive, cmbPeaks: cmbPeaks, synthLayers: synthLayers,
     sweepPos: sweepPos, sweepEll: sweepEll, sweepPosOfEll: sweepPosOfEll,
-    duetInterval: duetInterval, duetSigmaR: duetSigmaR, duetGate: duetGate, duetSpread: duetSpread,
+    NOISE: NOISE, NOISE_MODES: NOISE_MODES, DEFAULT_NOISE: DEFAULT_NOISE, NOISE_SO_BANDS: NOISE_SO_BANDS, NOISE_SOURCE: NOISE_SOURCE,
+    ARCMIN: ARCMIN, noiseSoBand: noiseSoBand, noiseLevel: noiseLevel, noiseDl: noiseDl, noisePixelSigma: noisePixelSigma,
+    noiseLevelsText: noiseLevelsText, noiseBandMapText: noiseBandMapText,
+    TSZ_X_GHZ: TSZ_X_GHZ, TSZ_NULL_G: TSZ_NULL_G, TSZ_NULL_REF_GHZ: TSZ_NULL_REF_GHZ, tszG: tszG, isTszNull: isTszNull,
+    tszNullRefBand: tszNullRefBand, tszNullInfo: tszNullInfo,
+    duetInterval: duetInterval, duetSigmaR: duetSigmaR, duetNoiseFactors: duetNoiseFactors, duetStats: duetStats,
+    duetGate: duetGate, duetSpread: duetSpread,
     duetFreq: duetFreq, duetToneAmps: duetToneAmps, duetGateMix: duetGateMix, duetCompMaxDb: duetCompMaxDb,
     setharesPair: setharesPair, dyadDissonance: dyadDissonance, registerDissonance: registerDissonance,
     xfadeGains: xfadeGains, correlation: correlation, periodicWindow: periodicWindow,

@@ -28,7 +28,7 @@
   'use strict';
   if (!SonifyCore) throw new Error('sky_core.js needs sonify_core.js (load it first)');
 
-  const VERSION = '2.2.0';
+  const VERSION = '0.1.0';
   const TWO_PI = 2 * Math.PI;
   const DEG = Math.PI / 180;
 
@@ -541,8 +541,9 @@
   // min(1, |dT - empty| / (K_SIGMA sigmaRef)), empty = the map median (the empty-sky level).
   //  'map' (DEFAULT, labelled 'equalized per map'): centre = that map's median; pitchScale = that
   //     map's max |v - median| over its stored range [vmin, vmax]; sigmaRef = that map's sigma_uK.
-  //     Every component in every band uses its full register and its own sigma, so a weak band
-  //     (CIB at 93-145 GHz, tSZ near its 217 GHz null) is still audible. The tSZ sign stays
+  //     Every component in every band uses its full register and its own sigma, so without noise a weak
+  //     band (CIB at 93-145 GHz, tSZ near its 217 GHz null) is still audible (with the default nominal
+  //     noise, below, a map far below the noise is quiet). The tSZ sign stays
   //     audible: clusters sound below (decrement) or above (increment) the empty-sky pitch. Levels
   //     are NOT comparable across bands or components in this mode (stated in the UI).
   //  'component' ('physical per component'): centre = 0 muK; pitchScale and sigmaRef = the
@@ -551,6 +552,23 @@
   //     loudest band.
   //  'common' ('common muK, physical'): centre = 0 muK; one pitchScale and one sigmaRef for every
   //     map (the largest), so weak components are quiet and nearly flat, as they are in muK.
+  // Nominal noise (SonifyCore section 2.6a; author decision 2026-12-25; never added to the sound): in mode 'map' only,
+  //     the map's own scales include the white noise an observed map of this band would carry in each value-map pixel,
+  //     sigma_n = w / pixel side (SonifyCore.noisePixelSigma; w = SonifyCore.noiseLevel(noise, band), NSIDE from
+  //     value_maps): sigmaRef = sqrt(sigma_uK^2 + sigma_n^2) (the rms of map + noise) and pitchScale =
+  //     sqrt(pitchScale^2 + (NOISE_TAIL_Z sigma_n)^2), NOISE_TAIL_Z = 3.29 the noise's own 99.95 percentile: the
+  //     stored range is the map's 0.05-99.95 percentile range (sky_img.json value_maps.clip), and for a Gaussian map
+  //     plus Gaussian noise the percentiles of the sum add in quadrature, so for a Gaussian map this is exactly the
+  //     range the observed map would store (not the ~5 sigma_n maximum of 3e6 noise pixels: the range is a percentile,
+  //     not a maximum); for the skewed tSZ, kSZ and CIB maps it is an upper estimate (2-25 per cent above the measured
+  //     percentile range of map + noise; sigmaRef is exact for any map). sigma_n is the unfiltered pixel noise, 0.90 of
+  //     which a noise map band-limited like the value maps would have (SonifyCore.noisePixelSigma): slightly
+  //     conservative. White noise only (SonifyCore section 2.6a: no 1/f term). A map far below the noise (the tSZ at
+  //     its 217 GHz null, and at 225 GHz) is then quiet and nearly flat; a map far above it is unchanged. 'component' and 'common' are physical scales already and stay as they are. noise
+  //     'none' (or omitted): the noise-free scales, bit for bit. Band-independent maps (CMB, kSZ) take the noise of the
+  //     selected band; a view without a band (the lightcone's CMB) has none.
+  const NOISE_TAIL_Z = 3.290526731491926;     // Phi^-1(0.9995)
+  const DEFAULT_NOISE = SonifyCore.DEFAULT_NOISE, NOISE_MODES = SonifyCore.NOISE_MODES;
   const SCALE_MODES = ['map', 'component', 'common'];
   const DEFAULT_SCALE_MODE = 'map';
   const SCALE_LABELS = { map: 'equalized per map', component: 'physical per component', common: 'common µK (physical)' };
@@ -573,9 +591,27 @@
     for (const k in out) out[k].centre = 0;
     return out;
   }
+  /** Noise rms [muK] in one value-map pixel for a noise mode (SonifyCore.NOISE_MODES) in a band; 0 for 'none', an
+   *  omitted mode, a band-less view or value maps without an NSIDE. */
+  function pixelNoise(meta, band, noise) {
+    const w = SonifyCore.noiseLevel(noise, band), nside = meta.value_maps && meta.value_maps.nside;
+    return w > 0 && nside > 0 ? SonifyCore.noisePixelSigma(w, nside) : 0;
+  }
+  /** The Map noise selector's tooltip for a band list (the nearest-SO-band mapping from SonifyCore.noiseBandMapText), so
+   *  it cannot drift from the code; the static title in sky.html and globe.html is the same text for the current data
+   *  (tested). */
+  function noiseSelectTitle(bands) {
+    const map = SonifyCore.noiseBandMapText(bands);
+    return 'Nominal white noise of an observed map, used only for the \'equalized per map\' scale (a map far below the noise is ' +
+      'quiet and nearly flat), never added to the sound: Simons Observatory LAT white-noise levels (Ade et al. 2019, Table 1; no ' +
+      'atmospheric 1/f noise)' + (map ? '; a band without an SO channel takes the nearest SO band (' + map + ')' : '') +
+      '. None: the noise-free maps';
+  }
   /** {centre, pitchScale, sigmaRef, mode} of one voice (component comp in band) for a scale mode
-   *  (see SCALE_MODES above; unknown modes fall back to the default 'map'). */
-  function voiceScales(meta, comp, band, mode) {
+   *  (see SCALE_MODES above; unknown modes fall back to the default 'map'). noise: a SonifyCore.NOISE_MODES key
+   *  (omitted: 'none'); in mode 'map' it adds sigmaMap (the map's own sigma_uK), sigmaNoise (the pixel noise rms) and
+   *  noiseW (muK-arcmin), and enters sigmaRef and pitchScale as described above. */
+  function voiceScales(meta, comp, band, mode, noise) {
     if (mode === 'component' || mode === 'common') {
       const s = componentScales(meta, mode)[comp];
       if (!s) throw new Error('no value maps for ' + comp);
@@ -583,13 +619,16 @@
     }
     const e = findMap(meta, comp, band);
     if (!e) throw new Error('no value map for ' + comp + ' at ' + band + ' GHz');
-    const c = e.median_uK;
-    return { centre: c, pitchScale: Math.max(1e-12, e.vmax - c, c - e.vmin), sigmaRef: e.sigma_uK, mode: 'map' };
+    const c = e.median_uK, sn = pixelNoise(meta, band, noise);
+    let p = Math.max(1e-12, e.vmax - c, c - e.vmin), sig = e.sigma_uK;
+    if (sn > 0) { p = Math.sqrt(p * p + (NOISE_TAIL_Z * sn) ** 2); sig = Math.sqrt(sig * sig + sn * sn); }
+    return { centre: c, pitchScale: p, sigmaRef: sig, mode: 'map', sigmaMap: e.sigma_uK, sigmaNoise: sn,
+      noiseW: sn > 0 ? SonifyCore.noiseLevel(noise, band) : 0 };
   }
   /** voiceScales for every component that has a map in this band: {comp: scales}. */
-  function scaleTable(meta, band, mode) {
+  function scaleTable(meta, band, mode, noise) {
     const out = {};
-    for (const comp of meta.components || []) if (findMap(meta, comp, band)) out[comp] = voiceScales(meta, comp, band, mode);
+    for (const comp of meta.components || []) if (findMap(meta, comp, band)) out[comp] = voiceScales(meta, comp, band, mode, noise);
     return out;
   }
   /** The sample the audio engine (sky_audio.js) consumes for one voice. uK: the sky value [muK]
@@ -623,12 +662,27 @@
    *  One table, shared with the sonifier: SonifyCore.BAND_GROUPS. */
   function bandGroup(b) { return SonifyCore.BAND_GROUPS[b] || 'other'; }
 
-  /** tSZ sign at a band from sky_img.json tsz_g (g(x) < 0: decrement, > 0: increment). */
+  /** tSZ sign at a band from sky_img.json tsz_g (g(x) < 0: decrement, > 0: increment; 'null' only where g = 0). The sign
+   *  holds at the null too: at 217 GHz (g = -0.0083) the tSZ is a faint decrement, and tszNull says how faint. */
   function tszPolarity(meta, band) {
     const g = meta.tsz_g ? meta.tsz_g[String(band)] : undefined;
     if (g === undefined) return 'unknown';
-    if (Math.abs(g) < 0.02) return 'null';
-    return g < 0 ? 'decrement' : 'increment';
+    return g < 0 ? 'decrement' : g > 0 ? 'increment' : 'null';
+  }
+  /** The tSZ null at a band (author decision 2026-12-25; SonifyCore.isTszNull's threshold |g| < TSZ_NULL_G on sky_img.json
+   *  tsz_g): null elsewhere, else the numbers of the pages' 'tSZ null' note, from the data: {band, refBand (143 GHz, the
+   *  default band: SonifyCore.tszNullRefBand), dB (20 log10 of the tSZ map's sigma_uK at band over refBand's: -42 dB at
+   *  217 GHz), sigmaMap, sigmaNoise (the pixel noise of `noise` at band, pixelNoise; 0 without noise), belowNoise
+   *  (sigmaMap < sigmaNoise)}. */
+  function tszNull(meta, band, noise) {
+    const g = meta && meta.tsz_g ? meta.tsz_g[String(band)] : undefined;
+    if (g === undefined || !(Math.abs(g) < SonifyCore.TSZ_NULL_G)) return null;
+    const ref = SonifyCore.tszNullRefBand(bandList(meta));
+    const e = findMap(meta, 'dT_tsz', band), e0 = ref != null ? findMap(meta, 'dT_tsz', ref) : null;
+    if (!e || !e0 || ref === Number(band) || !(e.sigma_uK > 0 && e0.sigma_uK > 0)) return null;
+    const sn = pixelNoise(meta, band, noise);
+    return { band: String(band), refBand: String(ref), dB: 20 * Math.log10(e.sigma_uK / e0.sigma_uK), sigmaMap: e.sigma_uK,
+      sigmaNoise: sn, belowNoise: sn > e.sigma_uK };
   }
 
   /** The Total's parts from sky_img.json T_tot_parts (CMB + tSZ + CIB when absent: older files). */
@@ -860,9 +914,9 @@
    *  sky_img.json (display.range_uK) and the words for its ends (cold to hot; weak to strong for |ΔT|). One map: its
    *  classic colour map. Overlaid (2 or more): the dark-centred variant where there is one, drawn in the component's
    *  colour (tint, see blendLuminosity), as the pages draw them. sign: the tSZ sign at this band (the tSZ, and a
-   *  Total holding it), which the pages show on a line of its own. text: the colour bar as one sentence (its
-   *  accessible name). */
-  function legendRows(meta, comps, band) {
+   *  Total holding it), which the pages show on a line of its own. nul: at the tSZ null (tszNull with the Map noise
+   *  `noise`), the tSZ's line on how faint it is, or null. text: the colour bar as one sentence (its accessible name). */
+  function legendRows(meta, comps, band, noise) {
     const multi = comps.length >= 2;
     return VOICE_ORDER.filter((c) => comps.indexOf(c) >= 0).map((c) => {
       const e = findMap(meta, c, band); if (!e || !e.display) return null;
@@ -874,9 +928,14 @@
       const lo = legendNumber(rng[0], sym), hi = legendNumber(rng[1], sym), ends = mag ? ['weak', 'strong'] : ['cold', 'hot'];
       const withTsz = c === 'dT_tsz' || (c === 'T_tot' && totalParts(meta).indexOf('dT_tsz') >= 0);
       const sg = withTsz && e.band != null ? tszSign(meta, e.band) : null;
-      const sign = sg ? Object.assign({}, sg, { text: (c === 'T_tot' ? 'tSZ ' : '') + sg.text }) : null;
+      // at the tSZ null the sign line gives the sign alone (the null line below and the audio note say what is heard),
+      // and for a Total that the tSZ is negligible there
+      const zs = sg ? tszNull(meta, e.band, noise) : null;
+      const sign = sg ? Object.assign({}, sg, { text: (c === 'T_tot' ? 'tSZ ' : '') + (!zs ? sg.text : sg.pol + (c === 'T_tot' ? ', negligible at the null' : '')) }) : null;
+      const z = c === 'dT_tsz' ? zs : null;
+      const nul = z ? { arrow: '≈', text: 'tSZ null: ' + Math.round(-z.dB) + ' dB below ' + z.refBand + ' GHz' + (z.belowNoise ? ', below the noise' : '') } : null;
       return { comp: c, name, band: e.band != null ? String(e.band) : null, quantity, cmap, tint, stops,
-        gradient: stops ? stopsGradient(stops) : null, lo, hi, ends, sign,
+        gradient: stops ? stopsGradient(stops) : null, lo, hi, ends, sign, nul,
         text: name + ' ' + quantity + ': ' + lo + ' µK (' + ends[0] + ') to ' + hi + ' µK (' + ends[1] + ')' +
           (tint ? ', in its component colour' : '') };
     }).filter(Boolean);
@@ -899,6 +958,7 @@
         '<span class="legend__bar' + (o.dim ? ' legend__bar--dim' : '') + '" style="background:' + r.gradient + '"></span>' +
         '<span class="legend__hi">' + r.hi + ' µK</span></div>';
       if (r.sign) h += '<div class="legend__row legend__row--sign">' + r.sign.arrow + ' ' + r.sign.text + '</div>';
+      if (r.nul) h += '<div class="legend__row legend__row--sign">' + r.nul.arrow + ' ' + r.nul.text + '</div>';
     }
     if (rows.some((r) => r.tint)) h += '<div class="legend__row legend__row--note">overlaid: colour = component, brighter = stronger</div>';
     if (o.clusters) {
@@ -911,11 +971,14 @@
   /** The Sound settings summary of the sky views: a badge for every setting that differs from its default (the
    *  scale, Solo, Mute, Ref tone, Equal loudness off, the artistic halo sound, Vol). One shows in full; with several,
    *  the first and a count ('+2'), so the toolbar keeps one row, and the others in words for screen readers; the
-   *  title lists them all. s = {scaleMode (omit: no scale setting), solo, mute (Sets of components), ref, eq,
-   *  artistic, vol, vol0}. Returns {html, title, n}. */
+   *  title lists them all. s = {scaleMode (omit: no scale setting), noise (omit: no noise setting), solo, mute (Sets
+   *  of components), ref, eq, artistic, vol, vol0}. Returns {html, title, n}. */
   function settingsSummary(s) {
     const b = [], names = (set) => VOICE_ORDER.filter((c) => set.has(c)).map((c) => COMP_LABELS[c]).join(', ');
     if (s.scaleMode && s.scaleMode !== DEFAULT_SCALE_MODE) b.push({ t: SCALE_BADGE[s.scaleMode], full: 'Scale: ' + SCALE_LABELS[s.scaleMode] });
+    if (s.mapNoise && s.mapNoise !== SonifyCore.DEFAULT_NOISE && SonifyCore.NOISE[s.mapNoise]) {
+      b.push({ t: s.mapNoise === 'none' ? 'no noise' : 'noise: ' + SonifyCore.NOISE[s.mapNoise].label, full: 'Map noise: ' + SonifyCore.NOISE[s.mapNoise].label });
+    }
     if (s.solo && s.solo.size) b.push({ t: 'Solo ' + names(s.solo) });
     if (s.mute && s.mute.size) b.push({ t: 'Mute ' + names(s.mute) });
     if (s.ref) b.push({ t: 'Ref tone' });
@@ -945,8 +1008,25 @@
       .filter((e) => e && /^APPROXIMATE/i.test(e.provisional_method || ''));
   }
 
+  /** The 'tSZ null' note of the Sound key (author decision 2026-12-25), or '' away from the null: how far the tSZ is below
+   *  its 143 GHz level (tszNull, from the maps' sigma), whether it is below the Map noise, and what the scale then does.
+   *  s = {meta, band, scaleMode, mapNoise}; tszOn: the tSZ itself is active (else it is a part of the Total). */
+  function tszNullHTML(s, tszOn) {
+    const z = tszNull(s.meta, s.band, s.mapNoise);
+    if (!z) return '';
+    const mode = SCALE_MODES.indexOf(s.scaleMode) >= 0 ? s.scaleMode : DEFAULT_SCALE_MODE, pol = tszPolarity(s.meta, s.band);
+    const N = SonifyCore.NOISE[s.mapNoise], noise = N ? N.label : '';
+    let t = '<b>tSZ null</b>: at ' + z.band + ' GHz the tSZ is about ' + Math.round(-z.dB) + ' dB below its ' + z.refBand + ' GHz level';
+    if (!tszOn) return t + ', negligible in the Total';
+    if (mode !== 'map') return t + ', so on this physical scale clusters are nearly silent';
+    if (z.sigmaNoise > 0) {
+      return t + (z.belowNoise ? ', below the map noise (' + noise + '), so clusters fade' : ', so the map noise (' + noise + ') makes clusters quieter') +
+        '; with Map noise <b>None</b> its tiny ' + pol + ' is equalized to full level';
+    }
+    return t + '; ' + (s.mapNoise ? 'with Map noise <b>None</b> ' : '') + 'its tiny ' + pol + ' is equalized to full level';
+  }
   /** One-line statement of the audio mapping, the scale mode and the tSZ polarity at the current
-   *  band. s = {meta, band, comps, scaleMode}. opt (optional): {scale: false} leaves out the scale sentence,
+   *  band. s = {meta, band, comps, scaleMode, mapNoise (optional: the Map noise)}. opt (optional): {scale: false} leaves out the scale sentence,
    *  {provisional: false} the PROVISIONAL warning (the Sound key states both on its own). */
   function noteHTML(s, opt) {
     opt = opt || {};
@@ -955,8 +1035,10 @@
       (mode === 'map' ? 'relative to the empty sky' : 'relative to 0 µK') + ', each component in its own register; ' +
       'loudness = |ΔT − empty sky| / σ'];
     if (s.scaleMode && opt.scale !== false) {
+      const noisy = mode === 'map' && !!s.meta && pixelNoise(s.meta, s.band, s.mapNoise) > 0;
       parts.push(mode === 'map'
-        ? 'scale: <b>equalized per map</b> (each component and band uses its full register and its own σ: ' +
+        ? 'scale: <b>equalized per map</b> (each component and band uses its full register and its own σ' +
+          (noisy ? ' with the nominal ' + SonifyCore.NOISE[s.mapNoise].label + ' noise, so a map far below the noise is quiet' : '') + ': ' +
           'levels are not comparable across bands; use a physical scale for that)'
         : mode === 'component'
           ? 'scale: <b>physical per component</b> (one µK scale per component, set by its loudest band: weak bands are quiet and nearly flat)'
@@ -969,7 +1051,9 @@
         : pol === 'increment' ? 'an <b>increment</b>: clusters sound <b>higher</b>'
           : pol === 'null' ? 'near its <b>null</b>: clusters nearly silent' : 'of unknown sign';
       parts.push('tSZ at ' + s.band + ' GHz is ' + said + (mode === 'map' ? ' than the empty sky' : '') +
-        (tsz ? ' (the tSZ image shows |ΔT|, brighter = stronger)' : ''));
+        (tsz ? ' (the tSZ image shows |ΔT|)' : ''));
+      const nul = tszNullHTML(s, tsz);
+      if (nul) parts.push(nul);
     }
     if (s.meta.provisional && opt.provisional !== false) {
       const approx = approximateEntries(s.meta, s.comps, s.band);
@@ -983,26 +1067,56 @@
   const SCALE_SHORT = { map: 'equalized per map', component: 'physical per component', common: 'common µK' };
   /** The short audio note above the toolbar (a line or two, so that the map does not move when the band changes):
    *  the mapping in plain words, the scale by its name in Sound settings and, with the tSZ (or a Total holding it) on,
-   *  the tSZ sign at this band. The full statement (noteHTML) opens the Sound key. s = {meta, band, comps, scaleMode}. */
+   *  the tSZ sign at this band (at the tSZ null, how faint it is there: tszNull). The full statement (noteHTML) opens the
+   *  Sound key. s = {meta, band, comps, scaleMode, mapNoise (optional: the Map noise)}. */
   function noteShortHTML(s) {
     const mode = SCALE_MODES.indexOf(s.scaleMode) >= 0 ? s.scaleMode : DEFAULT_SCALE_MODE;
     const parts = ['<b>Audio:</b> hotter = higher pitch' + (mode === 'map' ? '' : ' (0 µK at the centre)') +
       ', farther from the empty sky = louder', 'scale: <b>' + SCALE_SHORT[mode] + '</b>'];
     const tsz = s.comps.indexOf('dT_tsz') >= 0, tot = s.comps.indexOf('T_tot') >= 0 && totalParts(s.meta).indexOf('dT_tsz') >= 0;
     if (tsz || tot) {
-      const pol = tszPolarity(s.meta, s.band);
-      parts.push('tSZ at ' + s.band + ' GHz: ' + (pol === 'decrement' ? 'a <b>decrement</b>, clusters sound <b>lower</b>'
+      const pol = tszPolarity(s.meta, s.band), z = tszNull(s.meta, s.band, s.mapNoise);
+      // at the tSZ null: what the sound does there, in the selected scale and Map noise, in no more words than the sign
+      // takes elsewhere, so the note keeps its height and the map does not move (the numbers are in the Sound key)
+      const faint = '<b>tSZ null</b>, a faint <b>' + pol + '</b>';
+      const nul = !z ? null : !tsz ? faint : mode !== 'map' ? faint + ', nearly silent'
+        : z.sigmaNoise > 0 ? faint + (z.belowNoise ? ', clusters fade' : ', clusters quieter')
+          // noise-free and equalized: the tiny decrement at full level, so the pitch direction is what the note says
+          : '<b>tSZ null</b>, clusters sound <b>' + (pol === 'increment' ? 'higher' : 'lower') + '</b> at full level';
+      parts.push('tSZ at ' + s.band + ' GHz: ' + (nul || (pol === 'decrement' ? 'a <b>decrement</b>, clusters sound <b>lower</b>'
         : pol === 'increment' ? 'an <b>increment</b>, clusters sound <b>higher</b>'
-          : pol === 'null' ? 'near its <b>null</b>, clusters nearly silent' : 'of unknown sign'));
+          : pol === 'null' ? 'near its <b>null</b>, clusters nearly silent' : 'of unknown sign')));
     }
     if (s.meta.provisional) parts.push('<span class="warn">sky values are PROVISIONAL (see the Sound key)</span>');
     return parts.join(' &middot; ');
   }
 
-  /** The 'Sound key' panel. s = {meta, band, comps, scales (scaleTable), scaleMode, ref, eq,
+  /** The Sound key's noise sentence (scale mode 'map'): the setting, w at the band's SO channel and the pixel rms, or
+   *  that the scale is noise-free; how it enters the scale (in quadrature) is on How it works (#map-noise), linked.
+   *  s = {meta, band, mapNoise}; '' for a view without a noise setting (mapNoise omitted). */
+  function noiseKeyText(s) {
+    if (!s.mapNoise) return '';
+    const N = SonifyCore.NOISE[s.mapNoise], w = SonifyCore.noiseLevel(s.mapNoise, s.band), so = SonifyCore.noiseSoBand(s.band);
+    if (!N || !(w > 0)) return 'Map noise: <b>None</b> (the noise-free maps set σ and the pitch range).';
+    const sn = pixelNoise(s.meta, s.band, s.mapNoise), side = healpixResolution(s.meta.value_maps.nside) / DEG * 60;
+    return 'Map noise: <b>' + N.label + '</b>, ' + w + ' µK-arcmin white noise at ' + s.band + ' GHz' +
+      (String(so) === String(s.band) ? '' : ' (the SO ' + so + ' GHz level: the nearest SO band' +
+        (Number(s.band) > Math.max.apply(null, SonifyCore.NOISE_SO_BANDS) ? ', a placeholder above SO’s bands' : '') + ')') + ', ' +
+      unsignedMicroK(sn) + ' rms per ' + side.toFixed(1) + '′ pixel. White noise only (Ade et al. 2019), never added to the sound ' +
+      '(<a class="inline" href="about.html#map-noise">details</a>).';
+  }
+  /** A register's Hz range, the unit once when both ends share it ('311–554 Hz', '1.40–2.49 kHz'). */
+  function fmtHzRange(a, b) {
+    const lo = fmtHz(a), hi = fmtHz(b), u = (t) => t.replace(/^[\d.]+ /, '');
+    return u(lo) === u(hi) ? lo.replace(/ \S+$/, '') + '–' + hi : lo + '–' + hi;
+  }
+  /** The 'Sound key' panel. s = {meta, band, comps, scales (scaleTable), scaleMode, mapNoise, ref, eq,
    *  artistic, pickPx, pickMode: 'angle' | 'screen', scanPx, controlRate, stagger, maxLagS,
    *  view: 'map' | 'globe' | 'lightcone', note: true to open with the audio mapping and the tSZ sign (noteHTML),
-   *  which the pages' short note leaves out}. */
+   *  which the pages' short note leaves out}. Each fact is said once, in short sentences: the mapping, the scale with the
+   *  Map noise, the numbers and how pitch and loudness follow them fill the panel's first screen on a 1440 x 900 desktop
+   *  (one voice); Clusters, Scan and Coordinates follow below the 'more below' cue (sky.css .key--more). The derivations
+   *  (the noise in quadrature, the halo formulas) are on How it works (the noise sentence links it). */
   function keyHTML(s) {
     const mode = SCALE_MODES.indexOf(s.scaleMode) >= 0 ? s.scaleMode : DEFAULT_SCALE_MODE;
     const comps = VOICE_ORDER.filter((c) => s.comps.indexOf(c) >= 0);
@@ -1010,70 +1124,66 @@
       const e = findMap(s.meta, c, s.band), sc = s.scales[c], r = registerRange(c);
       return '<tr><td><b style="color:var(--' + CSS_VAR[c] + ')">' + COMP_LABELS[c] + '</b>' +
         (e && e.band != null ? ' ' + e.band : '') + '</td>' +
-        '<td>' + fmtHz(r[0]) + '–' + fmtHz(r[1]) + '<br>' + TIMBRES[c].name + '</td>' +
+        '<td>' + fmtHzRange(r[0], r[1]) + '<br>' + TIMBRES[c].name + '</td>' +
         '<td>1 semitone = ' + unsignedMicroK(sc.pitchScale / HALF_RANGE_ST) + '<br>centre = ' +
-        (sc.centre ? formatMicroK(sc.centre) + ' (empty sky)' : '0 µK') + '</td>' +
-        '<td>empty ' + (e ? formatMicroK(e.median_uK) : '?') + '<br>full at ' + unsignedMicroK(K_SIGMA * sc.sigmaRef) +
-        ' = ' + K_SIGMA + 'σ<br>σ = ' + unsignedMicroK(sc.sigmaRef) + ' (' + SIGMA_FROM[mode] + ')</td></tr>';
+        (mode === 'map' ? 'empty sky' : '0 µK') + '</td>' +
+        '<td>empty = ' + (e ? formatMicroK(e.median_uK) : '?') + '<br>full at ' + K_SIGMA + 'σ = ' + unsignedMicroK(K_SIGMA * sc.sigmaRef) +
+        '<br>σ = ' + unsignedMicroK(sc.sigmaRef) + ' (' + SIGMA_FROM[mode] +
+        (sc.sigmaNoise > 0 ? ' ' + unsignedMicroK(sc.sigmaMap).replace(/ µK$/, '') + ' ⊕ noise ' + unsignedMicroK(sc.sigmaNoise) : '') + ')</td></tr>';
     }).join('');
-    const pitchRef = mode === 'map' ? 'that map’s largest |ΔT − empty| (its stored 0.05–99.95 percentile range)'
+    const nz = mode === 'map' ? noiseKeyText(s) : '', noisy = mode === 'map' && !!s.meta && pixelNoise(s.meta, s.band, s.mapNoise) > 0;
+    const pitchRef = mode === 'map' ? 'the map’s largest |ΔT − empty| (its stored 0.05–99.95 percentile range' + (noisy ? ', with the noise' : '') + ')'
       : mode === 'component' ? 'the largest |ΔT| of that component over all bands' : 'the largest |ΔT| of any map';
     let h = '<h2>Sound key</h2>' + (s.note ? '<p>' + noteHTML(s, { scale: false, provisional: false }) + '</p>' : '') +
       '<p>Scale: <b>' + SCALE_LABELS[mode] + '</b>. ' +
-      (mode === 'map' ? 'Each component and band is normalized by its own map, so every voice uses its full register and ' +
-        'is audible, but levels and pitch steps are not comparable across bands or components. '
+      (mode === 'map' ? (noisy ? 'Each voice is scaled to its own map and the band’s nominal noise: its full register where the map ' +
+        'is well above the noise, quiet and nearly flat where it is far below. '
+        : 'Each voice is scaled to its own map, so every voice uses its full register. ') +
+        'Levels and pitch steps are not comparable across bands or components.'
         : mode === 'component' ? 'Within a component, bands share one µK scale (the band dependence is physical); each ' +
-          'component is normalized to its loudest band. '
-          : 'One µK scale for every map: physical, so weak components are quiet and nearly flat. ') + '</p>' +
-      '<table><tr><th>voice</th><th>register &middot; timbre</th><th>pitch (signed ΔT − centre)</th>' +
-      '<th>loudness (|ΔT − empty|)</th></tr>' + rows + '</table>' +
-      '<p>Registers are ordered by each component’s typical angular scale (CMB lowest, CIB highest) and do not ' +
-      'overlap. Pitch is linear in ΔT − centre (hot = high): ±' + HALF_RANGE_ST + ' semitones at ± ' + pitchRef +
-      '; the centre is ' + (mode === 'map' ? 'the empty-sky level (map median)' : '0 µK') + '. Loudness (amplitude) grows ' +
-      'linearly with |ΔT − empty|, full at ' + K_SIGMA + 'σ, with σ the rms of ' + SIGMA_FROM[mode] +
-      ' (value-map σ over ℓ ≤ the map’s ℓ<sub>max</sub>); "empty" is the map median (the diffuse level). ' +
-      'Click notes start ' + Math.round(s.stagger * 1000) + ' ms apart in register order.' +
-      (s.ref ? ' The reference tone (a pure sine at the register centre, i.e. ' +
-        (mode === 'map' ? 'the empty-sky level' : '0 µK') + ') plays just before each note.' : '') +
-      (s.eq ? ' Equal-loudness weighting (ISO 226, 60 phon, on the fundamental) is ON, for the voices and the ' +
-        'cluster sounds: approximate, listener and device dependent.' : ' Equal-loudness weighting is OFF.') + '</p>';
+          'component is normalized to its loudest band.'
+          : 'One µK scale for every map: physical, so weak components are quiet and nearly flat.') + (nz ? ' ' + nz : '') + '</p>' +
+      '<table><tr><th>voice</th><th>register &middot; timbre</th><th>pitch</th><th>loudness</th></tr>' + rows + '</table>' +
+      '<p>Pitch is linear in ΔT, ±' + HALF_RANGE_ST + ' semitones at ± ' + pitchRef + '; loudness is linear in |ΔT − empty|, ' +
+      'full at ' + K_SIGMA + 'σ; “empty” is the map median. Registers do not overlap (CMB lowest, CIB highest). Click notes ' +
+      'start ' + Math.round(s.stagger * 1000) + ' ms apart in register order.' +
+      (s.ref ? ' The reference tone (a sine at the register centre: ' + (mode === 'map' ? 'the empty-sky level' : '0 µK') +
+        ') plays just before each note.' : '') +
+      (s.eq ? ' Equal loudness (ISO 226, 60 phon) is ON for the voices and the clusters (approximate: listener and ' +
+        'device dependent).' : ' Equal loudness is OFF.') + '</p>';
     const lo = massToFreq(HALO_PITCH.topLogM), hi = massToFreq(HALO_PITCH.anchorLogM);
     const screenPick = s.pickMode === 'screen' || s.view === 'globe' || s.view === 'lightcone';
     const pickText = screenPick
-      ? 'A click picks the visible cluster marker nearest to the click on screen, within ' + s.pickPx + ' CSS pixels'
-      : 'A click picks the nearest cluster within ' + s.pickPx + ' screen pixels (great-circle distance, converted with the map’s scale)';
+      ? 'A click picks the visible marker nearest to the click on screen (within ' + s.pickPx + ' CSS pixels)'
+      : 'A click picks the nearest cluster within ' + s.pickPx + ' screen pixels';
     h += '<h3>Clusters</h3><p>' + (s.artistic ? '<b>Artistic</b> sound (decorative; pitch still follows mass). ' : '') +
-      'Mass → pitch: heavier = lower, −3 semitones per 0.1 dex (' + fmtHz(hi) + ' at 10<sup>14.7</sup> to ' +
-      fmtHz(lo) + ' at 10<sup>' + HALO_PITCH.topLogM + '</sup> M⊙/h, M₂₀₀c). Distance → level ∝ 1/χ beyond ' +
-      DIST_CUE.chiRef + ' Mpc/h, duller (low-pass) and relatively more reverberant when farther. ' +
+      'Heavier = lower: −3 semitones per 0.1 dex (' + fmtHz(hi) + ' at 10<sup>14.7</sup> to ' + fmtHz(lo) + ' at 10<sup>' +
+      HALO_PITCH.topLogM + '</sup> M⊙/h, M₂₀₀c). Farther = quieter (∝ 1/χ beyond ' + DIST_CUE.chiRef +
+      ' Mpc/h), duller and more reverberant. ' +
       (s.eq && !s.artistic ? 'With equal loudness ON, lighter (higher) clusters are attenuated by the 60-phon contour ' +
-        '(up to ' + Math.abs(20 * Math.log10(haloLoudnessGain(hi))).toFixed(1) + ' dB at ' + fmtHz(hi) + ', none at ' +
-        fmtHz(lo) + '), so every mass sounds equally loud at the same distance and pitch does not change the ' +
-        'distance (level) cue. ' : '');
+        '(up to ' + Math.abs(20 * Math.log10(haloLoudnessGain(hi))).toFixed(1) + ' dB at ' + fmtHz(hi) + '), so mass does not ' +
+        'change the distance cue. ' : '');
     if (s.view === 'lightcone') {
-      h += 'Here the 1/distance level comes from your actual distance to the cluster (HRTF panner, inverse model), ' +
-        'so it changes as you fly. ' + pickText + '; hidden clusters are silent.</p>';
+      h += 'Here the level follows your actual distance (HRTF panner, inverse model), so it changes as you fly. ' +
+        pickText + '; hidden clusters are silent.</p>';
     } else {
       h += pickText + (s.view === 'globe' ? '; hidden clusters are silent; sounds come from the clicked direction (HRTF).'
         : '; hidden clusters (Clusters off) are silent.') +
-        (s.scanPx ? ' While scanning, the ear rings each cluster it passes (within the same radius around the ear).' : '') + '</p>';
+        (s.scanPx ? ' A scan rings each cluster the ear passes.' : '') + '</p>';
     }
     if (s.scanPx) {
-      h += '<h3>Scan</h3><p>The ear moves along your drag (or arrow-key) path at ' + s.scanPx * s.controlRate +
-        ' screen px/s: the path is sampled every ' + s.scanPx + ' px (a fixed angle at this zoom) and one sample ' +
-        'sounds every ' + Math.round(1000 / s.controlRate) + ' ms as a continuous glide. If you drag faster it lags ' +
-        'up to ' + s.maxLagS.toFixed(1) + ' s and then skips ahead.</p>';
+      h += '<h3>Scan</h3><p>The ear glides along your drag (or arrow-key) path at ' + s.scanPx * s.controlRate +
+        ' screen px/s, a sample every ' + s.scanPx + ' px (a fixed angle at this zoom) every ' + Math.round(1000 / s.controlRate) +
+        ' ms; a faster drag lags up to ' + s.maxLagS.toFixed(1) + ' s, then skips ahead.</p>';
     }
     const cmb = findMap(s.meta, 'dT_cmblens', null) || {};
-    h += '<h3>Coordinates and data</h3><p>Simulation HEALPix (θ, φ), not Galactic. ' +
-      (s.view === 'map' ? 'θ = 0 at the top, φ increases to the right (the mirror of the astronomical ' +
-        'longitude-left convention). '
+    h += '<h3>Coordinates and data</h3><p>Simulation HEALPix (θ, φ), not Galactic: ' +
+      (s.view === 'map' ? 'θ = 0 at the top, φ increases to the right (the mirror of the astronomical convention). '
         : s.view === 'globe' ? 'θ = 0 (north) is up (+y); seen from outside, φ increases to the right. '
-          : 'Seen from inside, the sky is the mirror image of the globe view, as the real sky is. ') +
+          : 'seen from inside, the sky is the mirror image of the globe view, as the real sky is. ') +
       'Values come from 16-bit equal-area HEALPix maps (NSIDE ' + s.meta.value_maps.nside + ', ' +
       (healpixResolution(s.meta.value_maps.nside) / DEG * 60).toFixed(1) + '′ pixels, ℓ ≤ ' + cmb.ell_max +
-      ', no smoothing), decoded in the browser: a point takes the value of the pixel that contains it, the mean ΔT ' +
-      'over that pixel (no interpolation), so equal skies sound alike at every latitude' +
+      ', no smoothing): a point takes its pixel’s mean ΔT (no interpolation), so equal skies sound alike at every latitude' +
       (s.meta.provisional ? ' once the full render replaces the provisional maps.' : '.');
     if (s.meta.provisional) {
       h += ' <span class="warn">PROVISIONAL maps (the 8-bit 21′ v1 maps averaged onto these pixels, so no detail ' +
@@ -1103,7 +1213,8 @@
     REGISTER_BASE_HZ, REGISTER_STEP_ST, HALF_RANGE_ST, REGISTER_SLOT, VOICE_ORDER, COMP_LABELS, K_SIGMA,
     registerCentre, registerRange, pitchSemitones, voiceFreq, voiceAmp, TIMBRES, timbreRmsScale,
     SCALE_MODES, DEFAULT_SCALE_MODE, SCALE_LABELS, componentScales, voiceScales, scaleTable, voiceSample, valueStep,
-    isFreqIndep, findMap, bandList, bandGroup, tszPolarity, totalParts, toggleComponent, totalTitle,
+    NOISE_TAIL_Z, DEFAULT_NOISE, NOISE_MODES, pixelNoise, noiseSelectTitle,
+    isFreqIndep, findMap, bandList, bandGroup, tszPolarity, tszNull, totalParts, toggleComponent, totalTitle,
     ISO226, iso226SPL, equalLoudnessGain, EQ_PHON, EQ_REF_HZ, EQ_CAP_DB,
     HALO_PITCH, massToFreq, HALO_EQ_REF_HZ, haloLoudnessGain, DIST_CUE, distanceCue, EARCON, DEMO_HALO_THETA_DEG, demoHaloIndex,
     // cosmology
@@ -1114,6 +1225,6 @@
     DISPLAY_TIER, displayTier, displayImages, CMAP_STOPS, cmapGradient, COMP_HEX, blendLuminosity, legendNumber, tszSign, legendRows,
     legendHTML, settingsSummary,
     // UI text
-    fmtHz, CSS_VAR, noteHTML, noteShortHTML, keyHTML, approximateEntries,
+    fmtHz, CSS_VAR, tszNullHTML, noteHTML, noteShortHTML, keyHTML, approximateEntries,
   };
 });

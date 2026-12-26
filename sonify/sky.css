@@ -177,6 +177,7 @@ body { display: flex; flex-direction: column; min-height: 100vh; min-height: 100
   position: absolute; right: 10px; top: 10px; z-index: 5;
   width: min(440px, calc(100% - 20px));
   max-height: calc(100% - 20px); max-height: max(55%, calc(100% - 30px - var(--mapctl-h, 130px))); overflow: auto;
+  overscroll-behavior: contain;          /* a swipe that reaches its end does not scroll the page under it (phones) */
   font-size: var(--fs-13); line-height: 1.45; font-variant-numeric: tabular-nums; color: var(--text-2);
   background: rgba(17, 22, 42, .97); border: 1px solid var(--border); border-radius: var(--r-md);
   padding: 10px var(--sp-3);
@@ -193,6 +194,17 @@ body { display: flex; flex-direction: column; min-height: 100vh; min-height: 100
 .key table { border-collapse: collapse; width: 100%; margin: var(--sp-1) 0; }
 .key td, .key th { border-bottom: 1px solid var(--border); padding: 2px var(--sp-1); text-align: left; vertical-align: top; }
 .key th { color: var(--muted); font-weight: 400; }
+/* more below: while the key has more to scroll, a fade and a cue sit on its bottom edge (sticky; the pages toggle
+   key--more when it renders, scrolls or changes size). It takes no layout space, so the text never moves; screen
+   readers skip it (the empty alt text) and read the whole key anyway. */
+.key.key--more::after {
+  content: '\2193\00a0 more below'; content: '\2193\00a0 more below' / '';
+  position: sticky; bottom: -10px; z-index: 1;
+  display: flex; align-items: flex-end; justify-content: center;
+  height: 44px; margin: -44px calc(-1 * var(--sp-3)) 0; padding-bottom: 6px;
+  font-size: var(--fs-12); font-weight: 600; color: var(--text); pointer-events: none;
+  background: linear-gradient(rgba(17, 22, 42, 0), rgba(17, 22, 42, .97) 60%);
+}
 
 /* ------------------------------------------------------------------ desktop: title + note, one toolbar row, the map */
 @media (min-width: 721px) and (min-height: 501px) {
@@ -235,9 +247,13 @@ body { display: flex; flex-direction: column; min-height: 100vh; min-height: 100
 }
 @media (max-height: 500px) { .pagehead .page-title { font-size: var(--fs-16); } }   /* short (landscape) screens: the map first */
 @media (max-width: 400px) {
-  /* the three band pairs and their captions stay on one row down to 320 px */
+  /* the three band groups (seven bands) and their captions stay on one row down to 320 px */
   .freq-group .freq-btn { min-width: 36px; padding-left: 6px; padding-right: 6px; }
   #bandGroup { gap: 4px 6px; }
+}
+@media (max-width: 360px) {
+  .freq-group .freq-btn { min-width: 31px; padding-left: 3px; padding-right: 3px; }
+  #bandGroup { gap: 4px 4px; }
 }
 @media (max-width: 420px) {
   .legend__q { display: none; }   /* the quantity stays in each row's accessible name */

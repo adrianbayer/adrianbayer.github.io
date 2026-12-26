@@ -167,7 +167,7 @@ button, input, select, textarea { font: inherit; color: inherit; }
 .skip-link:focus { transform: translateY(8px); }
 
 /* The observing band: one component on the Sonifier, the Sky Explorer and the Globe. The label 'Band (GHz)' ('GHz' on
-   phones, where the group keeps its full name for screen readers), then one segmented pair per survey with its name
+   phones, where the group keeps its full name for screen readers), then one segmented group per survey with its name
    ('SO MF', 'Planck', 'SO HF': sonify_core.js BAND_GROUPS) before it, as a caption under it on phones. The selected band
    is a secondary selection (surface-3 with a light outline): solid white stays for the primary action and the selected
    segment of a setting. .freq-btn is a JS hook (data-freq on the Sonifier, data-band on the sky views). */
@@ -189,6 +189,9 @@ button, input, select, textarea { font: inherit; color: inherit; }
   .band-unit { display: inline; }
   .freq-group { display: inline-grid; grid-auto-flow: column; grid-template-rows: auto auto; align-items: start; }
   .freq-group-label { grid-row: 2; grid-column: 1 / span 2; margin: 2px 0 0; text-align: center; letter-spacing: .02em; }
+  /* a group of three or four bands (Planck: 143, 217, 353 GHz): the caption under all of them */
+  .freq-group:has(> .freq-btn:nth-of-type(3)) .freq-group-label { grid-column: 1 / span 3; }
+  .freq-group:has(> .freq-btn:nth-of-type(4)) .freq-group-label { grid-column: 1 / span 4; }
 }
 
 /* details.help: an info toggle holding a formula or a longer explanation */

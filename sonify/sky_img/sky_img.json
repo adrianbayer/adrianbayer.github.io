@@ -5,6 +5,7 @@
   93,
   143,
   145,
+  217,
   225,
   280,
   353
@@ -102,6 +103,7 @@
   "93": -1.571964250525785,
   "143": -1.0406655233098667,
   "145": -1.0160816697026172,
+  "217": -0.008348220312901056,
   "225": 0.11503199172102097,
   "280": 1.0013738471228129,
   "353": 2.2396931972549297
@@ -283,6 +285,42 @@
     "range_uK": [
      0.0,
      18.341251043952752
+    ],
+    "shared": "the |dT| display is per-map normalized, so it is the same image in every band"
+   }
+  },
+  {
+   "component": "dT_tsz",
+   "band": 217,
+   "file": "dT_tsz_dec_val16_n512.png",
+   "vmin": -0.3731670287456148,
+   "vmax": -0.004125459145347006,
+   "clip_frac": 0.0010000864664713542,
+   "mean_uK": -0.023349875406291114,
+   "median_uK": -0.018496315719999993,
+   "sigma_uK": 0.020747971113212003,
+   "rms_uK": 0.03123611670492984,
+   "bytes": 5728126,
+   "tsz_g": -0.008348220312901056,
+   "shared_file": true,
+   "ell_max": 3000,
+   "taper": {
+    "type": "cosine",
+    "ell_lo": 2500,
+    "ell_hi": 3000,
+    "w": "1 for l<=ell_lo; 0.5(1+cos(pi(l-ell_lo)/(ell_hi-ell_lo))) up to ell_hi; 0 above"
+   },
+   "provisional": false,
+   "sigma_field_uK": 0.029319468483507128,
+   "display": {
+    "hi": "dT_tsz.jpg",
+    "md": "dT_tsz_md.jpg",
+    "lo": "dT_tsz_lo.jpg",
+    "cmap": "magma",
+    "mode": "mag",
+    "range_uK": [
+     0.0,
+     0.1506934029958022
     ],
     "shared": "the |dT| display is per-map normalized, so it is the same image in every band"
    }
@@ -604,6 +642,75 @@
   },
   {
    "component": "dT_cib",
+   "band": 217,
+   "file": "dT_cib_f217_val16_n512.png",
+   "vmin": 7.0825953054353965,
+   "vmax": 51.77148445218463,
+   "clip_frac": 0.0010000864664713542,
+   "mean_uK": 20.12026729732072,
+   "median_uK": 19.696543141501124,
+   "sigma_uK": 5.106713328177464,
+   "rms_uK": 20.758219507747256,
+   "bytes": 6147843,
+   "ell_max": 3000,
+   "taper": {
+    "type": "cosine",
+    "ell_lo": 2500,
+    "ell_hi": 3000,
+    "w": "1 for l<=ell_lo; 0.5(1+cos(pi(l-ell_lo)/(ell_hi-ell_lo))) up to ell_hi; 0 above"
+   },
+   "provisional": false,
+   "sigma_field_uK": 8.607333452797597,
+   "display": {
+    "hi": "dT_cib_f217.jpg",
+    "md": "dT_cib_f217_md.jpg",
+    "lo": "dT_cib_f217_lo.jpg",
+    "cmap": "inferno",
+    "mode": "pos",
+    "range_uK": [
+     7.95293806758036,
+     39.775361407072346
+    ]
+   }
+  },
+  {
+   "component": "T_tot",
+   "band": 217,
+   "file": "T_tot_f217_val16_n512.png",
+   "vmin": -318.17037162007006,
+   "vmax": 358.9614194584091,
+   "clip_frac": 0.0010000864664713542,
+   "mean_uK": 20.10714737211669,
+   "median_uK": 19.97706298167543,
+   "sigma_uK": 103.06225887332832,
+   "rms_uK": 105.00536452732771,
+   "bytes": 5984017,
+   "ell_max": 3000,
+   "taper": {
+    "type": "cosine",
+    "ell_lo": 2500,
+    "ell_hi": 3000,
+    "w": "1 for l<=ell_lo; 0.5(1+cos(pi(l-ell_lo)/(ell_hi-ell_lo))) up to ell_hi; 0 above"
+   },
+   "provisional": false,
+   "sigma_field_uK": 105.86904505475917,
+   "display": {
+    "hi": "T_tot_f217.jpg",
+    "md": "T_tot_f217_md.jpg",
+    "lo": "T_tot_f217_lo.jpg",
+    "cmap": "RdBu_r",
+    "mode": "sym",
+    "range_uK": [
+     -296.89788348936474,
+     296.89788348936474
+    ],
+    "hi_dk": "T_tot_f217_dk.jpg",
+    "md_dk": "T_tot_f217_dk_md.jpg",
+    "lo_dk": "T_tot_f217_dk_lo.jpg"
+   }
+  },
+  {
+   "component": "dT_cib",
    "band": 225,
    "file": "dT_cib_f225_val16_n512.png",
    "vmin": 7.90868022345841,
@@ -812,7 +919,7 @@
  ],
  "source": {
   "generated_by": "export_sky_images.py (full render)",
-  "data_dir": "/mnt/ceph/users/abayer/fastpm/halfdome/sonification/b16_v2",
+  "data_dir": "/mnt/ceph/users/abayer/fastpm/halfdome/sonification/b16_v3",
   "nside_render": 2048,
   "tsz_linearity_check": {
    "93": {
@@ -824,6 +931,11 @@
     "s_fit": 0.9763767963321366,
     "s_g": 0.9763767963321588,
     "resid": 2.279503774138936e-14
+   },
+   "217": {
+    "s_fit": 0.008022001426883744,
+    "s_g": 0.008022001426884308,
+    "resid": 7.000328218015898e-14
    },
    "225": {
     "s_fit": -0.11053694885092175,
@@ -841,6 +953,6 @@
     "resid": 1.277289272824988e-13
    }
   },
-  "seconds": 89.3
+  "seconds": 110.0
  }
 }
