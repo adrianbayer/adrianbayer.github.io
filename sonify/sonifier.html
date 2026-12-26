@@ -315,7 +315,7 @@ details.popover[open] > summary { margin-bottom: 0; background: var(--select-bg)
 .readout-notes { display: flex; flex-wrap: wrap; align-items: baseline; gap: 2px 12px; }
 .readout-notes[hidden] { display: none; }        /* (#mixNote: only while the dashed mix is drawn) */
 #tszNullNote { margin: 0; }
-#tszNullNote[hidden] { display: none; }          /* (only while the tSZ is heard at the tSZ null) */
+#tszNullNote[hidden] { display: none; }          /* (only while the tSZ is selected at the tSZ null) */
 .readout-notes details[open] { flex-basis: 100%; }
 
 /* ------------------------------------------------------------------ settings */
@@ -638,8 +638,7 @@ details.drawer[open] > summary { border-bottom: 1px solid var(--border); border-
 
   <div class="readout-strip">
     <div class="readout"><span class="stereo-indicator" id="stereoIndicator" style="display:none;">Stereo</span><span id="levelReadout"></span></div>
-    <!-- #tszNullNote: shown while the tSZ is heard at the tSZ null (217 GHz): how far below its 143 GHz level, from
-         cl_data.json, and what the Map noise does there (tszNullNote(); Core.tszNullInfo) -->
+    <!-- #tszNullNote: one line while the tSZ is selected at the tSZ null (217 GHz; tszNullNote()) -->
     <p class="note" id="tszNullNote" hidden></p>
     <!-- #mixNote: shown only while the dashed mix is drawn (with #mixKey: two or more components, played as one mix) -->
     <div class="readout-notes" id="mixNote" hidden>
@@ -742,14 +741,12 @@ details.drawer[open] > summary { border-bottom: 1px solid var(--border); border-
               <button class="btn duet-level-btn" data-dlevel="data" title="Each voice at its data level (Absolute or Equalized, under Level &amp; space). One component can be 20-60 dB weaker than the other, so voice B or its noise cue may be inaudible">Data levels <span class="tag">B may be inaudible where one component is much weaker</span></button>
             </div>
           </div>
-          <!-- titles rebuilt when the data load, from Core.NOISE and the band list (mapNoiseTitles); these copies are tested against it -->
           <div class="sub-group" role="group" aria-labelledby="g-dnoise" id="mapNoiseGroup"
-               title="Nominal white noise of the maps, used only for the significance of r (sigma_r and the gate), never added to the sound: Simons Observatory LAT white-noise levels (Ade et al. 2019, Table 1; no atmospheric 1/f noise); a band without an SO channel takes the nearest SO band (143 → 145, 217 → 225 and 353 → 280 GHz). None: noise-free maps">
+               title="Nominal map noise for the significance of r, never added to the sound">
             <span class="group-label" id="g-dnoise">Map noise</span>
             <div class="btn-row">
-              <button class="btn map-noise-btn active" data-map-noise="so_baseline" title="Simons Observatory LAT baseline white noise (8.0, 10, 22, 54 µK-arcmin at 93, 145, 225, 280 GHz) in each map; only sigma_r and the gate use it">SO baseline</button>
-              <button class="btn map-noise-btn" data-map-noise="so_goal" title="Simons Observatory LAT goal white noise (5.8, 6.3, 15, 37 µK-arcmin at 93, 145, 225, 280 GHz) in each map; only sigma_r and the gate use it">SO goal</button>
-              <button class="btn map-noise-btn" data-map-noise="none" title="Noise-free maps: sigma_r = (1 - r^2)/sqrt(N_modes)">None</button>
+              <button class="btn map-noise-btn active" data-map-noise="so_baseline" title="Simons-Observatory-like white noise in each map (nominal, never added to the sound)">SO-like</button>
+              <button class="btn map-noise-btn" data-map-noise="none" title="Noise-free maps">Off</button>
             </div>
           </div>
           <!-- the same setting (S.snap) as the Instruments panel's checkbox, which Duet mode hides; Share links unchanged -->
@@ -765,14 +762,12 @@ details.drawer[open] > summary { border-bottom: 1px solid var(--border); border-
               cross-correlation r<sub>&#8467;</sub> (interpolated in ln&nbsp;&#8467;), ordered by sensory dissonance:
               <span id="duetLadderText"></span>. The stereo spread grows as (1&minus;r)/2.
               Where |r| &lt; 2&sigma;<sub>r</sub> the correlation is <b>not significant</b>, with
-              &sigma;<sub>r</sub> = (1&minus;r&sup2;)/&radic;N<sub>modes</sub> for noise-free maps and, with <b>Map noise</b>
-              (default: SO baseline), &sigma;<sub>r</sub>&sup2; = [&alpha;&beta; + r&sup2;(1 + &alpha;&sup2;/2 + &beta;&sup2;/2 &minus; 2&alpha; &minus; 2&beta; + r&sup2;)]/N<sub>modes</sub>,
-              &alpha; = 1 + N<sub>&#8467;</sub>/C<sup>A</sup><sub>&#8467;</sub>, &beta; = 1 + N<sub>&#8467;</sub>/C<sup>B</sup><sub>&#8467;</sub>
-              (the band&rsquo;s SO white noise N<sub>&#8467;</sub>, independent in each map and never added to the sound;
-              where one map is far below the noise, as the tSZ is near 217&nbsp;GHz, r cannot be measured, so the gate closes).
+              &sigma;<sub>r</sub> = (1&minus;r&sup2;)/&radic;N<sub>modes</sub> for noise-free maps (Map noise <b>Off</b>);
+              the default, <b>SO-like</b>, widens &sigma;<sub>r</sub> by the maps&rsquo; nominal noise, never added to the sound
+              (<a class="inline" href="about.html#map-noise">details</a>).
               Then voice B is replaced by a band-pass noise cue at voice A&rsquo;s pitch,
               with B&rsquo;s level and no stereo spread, so you hear one tone and noise. Between 2&sigma; and 3&sigma; the
-              interval fades in as the noise fades out (equal power at 2.5&sigma;). Switch bands to hear tSZ flip sign at 217&nbsp;GHz.
+              interval fades in as the noise fades out (equal power at 2.5&sigma;). Switch bands across 217&nbsp;GHz to hear the tSZ flip sign.
               <b>Common level</b> (default): both voices and the cue play at one constant level, so loudness carries no data and
               both voices stay audible; <b>Data levels</b> make each voice follow its own band power instead.
             </div>
@@ -992,7 +987,7 @@ const DEFAULTS = {
   // (each voice at its data level, S.level; one voice can then be 20-60 dB below the other and inaudible).
   duetLevel: 'common',
   // Map noise (author decision 2026-12-25): the nominal white noise assumed for the duet's sigma_r and gate only, never
-  // added to the sound (Core section 2.6a): 'so_baseline' (default), 'so_goal' or 'none' (noise-free, as before). Last
+  // added to the sound (Core section 2.6a): 'so_baseline' (default, 'SO-like') or 'none' ('Off', noise-free). Last
   // key, so the Share links of the other settings are unchanged; links without it open at the default, sidecars
   // without it (rendered before it existed) load as 'none' (applySidecar). Named mapNoise, not noise: 'noise' is a
   // value of method (Shaped noise) and the duet has a noise cue.
@@ -1035,7 +1030,6 @@ async function loadData() {
     showTotalParts();
     try { const x = await fetchJSON('cross_data.json'); RT.cross = x.json; RT.hashes.cross_data = x.hash; } catch (e) { RT.cross = null; }
     buildBandButtons();
-    mapNoiseTitles();                    // the nearest-SO-band mapping of the data's bands
     setStatus('Ready');
     syncUI();
     try { setTourLength(); } catch (e) { console.error(e); }
@@ -2213,24 +2207,6 @@ function applySidecar(obj) {
   }
   applySettings(obj);
 }
-/**
- * The Map noise tooltips from Core (the levels from Core.NOISE, the nearest-band mapping from the data's bands), so they
- * cannot drift from the code; the static titles in the HTML are the same text for the current data (tested).
- */
-function mapNoiseTitles() {
-  const g = $('mapNoiseGroup'), map = Core.noiseBandMapText(RT.bands);
-  if (g) {
-    g.title = 'Nominal white noise of the maps, used only for the significance of r (sigma_r and the gate), never added to the sound: ' +
-      'Simons Observatory LAT white-noise levels (Ade et al. 2019, Table 1; no atmospheric 1/f noise)' +
-      (map ? '; a band without an SO channel takes the nearest SO band (' + map + ')' : '') + '. None: noise-free maps';
-  }
-  document.querySelectorAll('.map-noise-btn').forEach(function (b) {
-    const m = b.dataset.mapNoise, N = Core.NOISE[m];
-    if (!N) return;
-    b.title = N.w ? 'Simons Observatory LAT ' + (m === 'so_goal' ? 'goal' : 'baseline') + ' white noise (' + Core.noiseLevelsText(m) +
-      ') in each map; only sigma_r and the gate use it' : 'Noise-free maps: sigma_r = (1 - r^2)/sqrt(N_modes)';
-  });
-}
 function shareParams() {
   const diff = {};
   for (const k of Object.keys(DEFAULTS)) if (JSON.stringify(S[k]) !== JSON.stringify(DEFAULTS[k])) diff[k] = S[k];
@@ -2791,41 +2767,15 @@ function duetLead() {
     (duetVoices().timbre === 'tone' ? '' : ' <b class="warn">Instrument voices: decorative, not calibrated for dissonance.</b>') +
     (S.duetLevel === 'data' ? ' <b class="warn">Data levels: voice B or its cue may be inaudible where one component is much weaker.</b>' : '');
 }
-/**
- * The tSZ null note (#tszNullNote; author decision 2026-12-25): while the tSZ is heard (in the selection, or a Duet voice)
- * in a band at the tSZ null (217 GHz), how far it is below its 143 GHz level and whether it is below the Map noise there,
- * all from the data (Core.tszNullInfo); in Duet mode also what the gate does. Hidden elsewhere. A nu-Sweep that passes
- * the null keeps the note's line for the whole sweep (visible only while the null band plays), so the readout strip
- * does not change height in mid-sweep.
- */
-function tszNullHtml(band, pair) {
-  const z = RT.cl ? Core.tszNullInfo(RT.cl, band, S.mapNoise) : null;
-  if (!z) return '';
-  const N = Core.NOISE[S.mapNoise];
-  let html = '<b>tSZ null:</b> at ' + z.band + '&nbsp;GHz the tSZ is about ' + Math.round(-z.dB) + '&nbsp;dB below its ' + z.refBand + '&nbsp;GHz level' +
-    (z.belowNoise ? ', below the ' + N.label + ' map noise at every &#8467;' : '');
-  if (pair) {
-    html += z.belowNoise ? ', so r cannot be measured and the gate stays closed (one tone and the noise cue). With Map noise <b>None</b> the gate follows the noise-free r.'
-      : z.w > 0 ? '; the Map noise widens &sigma;<sub>r</sub> there.' : '; with Map noise <b>None</b> the gate follows the noise-free r, as if this faint map were measured perfectly.';
-  } else html += z.belowNoise ? ' (the noise is not played; only the Duet&rsquo;s gate uses it).' : '.';
-  return html;
-}
+/** The tSZ null line (#tszNullNote): shown while the tSZ is selected (or a Duet voice) at a band at the tSZ null (217 GHz). */
 function tszNullNote() {
   const el = $('tszNullNote');
   if (!el) return;
-  const duet = S.method === 'duet', band = duet ? S.band : activeBand(), pair = duet && S.duetA !== S.duetB;   // (tSZ x tSZ: r = 1, no gate)
-  const heard = duet ? (S.duetA === 'dT_tsz' || S.duetB === 'dT_tsz') : activeComps().indexOf('dT_tsz') >= 0;
-  const html = heard ? tszNullHtml(band, pair) : '';
-  let keep = '';
-  if (!html && !duet && RT.kind === 'freqsweep' && RT.player && RT.player.items) {
-    const it = RT.player.items.find(function (x) { return x.comps.indexOf('dT_tsz') >= 0 && Core.isTszNull(x.band); });
-    if (it) keep = tszNullHtml(it.band, false);
-  }
-  const shown = html || keep;
-  // compared with the last string written, not with el.innerHTML (a browser serializes &#8467; back as ℓ)
-  if (RT.tszNullShown !== shown) { RT.tszNullShown = shown; el.innerHTML = shown; }
-  el.hidden = !shown;
-  el.style.visibility = html || !keep ? '' : 'hidden';
+  const duet = S.method === 'duet';
+  const on = (duet ? (S.duetA === 'dT_tsz' || S.duetB === 'dT_tsz') : S.comps.indexOf('dT_tsz') >= 0) && Core.isTszNull(S.band);
+  const html = on ? '<b>' + S.band + '&nbsp;GHz: the tSZ null</b>, where it almost vanishes.' : '';
+  if (RT.tszNullShown !== html) { RT.tszNullShown = html; el.innerHTML = html; }   // (a browser serializes &nbsp; back)
+  el.hidden = !html;
 }
 function methodNote() {
   const pm = 'Pitch: f = 40 Hz &middot; (&#8467;/2)<sup>' + Core.ALPHA.toFixed(3) + '</sup> (&#8467; 2&ndash;6000 &rarr; 40&ndash;8000 Hz). ';
@@ -2953,7 +2903,6 @@ function playLevelText(comps, band, refComps) {
 }
 function updateReadouts() {
   if (!RT.cl) return;
-  tszNullNote();                         // (follows the band a nu-Sweep is playing)
   const el = $('levelReadout'), M = model(), p = RT.player, now = RT.ctx ? RT.ctx.currentTime : 0;
   let txt = '';
   const sel = activeComps().map(function (c) { return COMP_LABELS[c]; }).join(' + ');
@@ -3505,10 +3454,10 @@ function tourSteps() {
         ' dB fainter than the CMB at ' + TB.def + ' GHz.' + eq;
     }, set: noise({ comps: ['dT_tsz'], band: TB.def, level: 'equalized' }), action: 'play', dur: 6500 },
     { cap: function () {
-      const nullDb = lv('dT_tsz', TB.tszNull) - lv('dT_tsz', TB.def);
-      return 'Tune to <b>' + TB.tszNull + ' GHz</b>: ' + (Core.isTszNull(TB.tszNull) ? 'at the <b>tSZ null</b> the tSZ almost <b>vanishes</b> (' + Math.round(nullDb) + ' dB).'
-        : nullDb < -10 ? 'the tSZ almost <b>vanishes</b> near its 217 GHz null (' + Math.round(nullDb) + ' dB).'
-          : 'the tSZ is faintest of these bands (' + Math.round(nullDb) + ' dB); its null is at 217 GHz.') + eq;
+      const nullDb = lv('dT_tsz', TB.tszNull) - lv('dT_tsz', TB.def), db = String(Math.round(nullDb)).replace('-', '&minus;');
+      return 'Tune to <b>' + TB.tszNull + ' GHz</b>: ' + (Core.isTszNull(TB.tszNull) ? 'at the <b>tSZ null</b> the tSZ almost <b>vanishes</b> (' + db + ' dB).'
+        : nullDb < -10 ? 'the tSZ almost <b>vanishes</b> near its 217 GHz null (' + db + ' dB).'
+          : 'the tSZ is faintest of these bands (' + db + ' dB); its null is at 217 GHz.') + eq;
     }, set: noise({ comps: ['dT_tsz'], band: TB.tszNull, level: 'equalized' }), action: 'play', dur: 6500 },
     { cap: function () { return '<b>The cosmic infrared background</b>, dusty star-forming galaxies. Faint at ' + TB.lo + ' GHz&hellip;' + eq; },
       set: noise({ comps: ['dT_cib'], band: TB.lo, level: 'equalized' }), action: 'play', dur: 5000 },

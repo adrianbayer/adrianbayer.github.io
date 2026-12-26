@@ -88,10 +88,9 @@
           <option value="common">common &micro;K (physical)</option>
         </select>
         <label class="clabel" for="noiseSel">Map noise</label>
-        <select id="noiseSel" title="Nominal white noise of an observed map, used only for the 'equalized per map' scale (a map far below the noise is quiet and nearly flat), never added to the sound: Simons Observatory LAT white-noise levels (Ade et al. 2019, Table 1; no atmospheric 1/f noise); a band without an SO channel takes the nearest SO band (143 → 145, 217 → 225 and 353 → 280 GHz). None: the noise-free maps">
-          <option value="so_baseline" selected>SO baseline</option>
-          <option value="so_goal">SO goal</option>
-          <option value="none">None</option>
+        <select id="noiseSel" title="Nominal map noise for the 'equalized per map' scale, never added to the sound">
+          <option value="so_baseline" selected>SO-like</option>
+          <option value="none">Off</option>
         </select>
         <span class="clabel" id="toneLabel">Tones</span>
         <div class="more__row" role="group" aria-labelledby="toneLabel">
@@ -631,7 +630,7 @@ function toggledComps(c) { return V.comps.length === 1 && V.comps[0] === c ? [] 
 const PHONE = window.matchMedia ? window.matchMedia('(max-width: 480px)') : null;
 if (PHONE && PHONE.addEventListener) PHONE.addEventListener('change', () => renderLegend());
 function renderLegend() {
-  const html = V.meta ? C.legendHTML(C.legendRows(V.meta, V.comps, V.band, V.mapNoise),
+  const html = V.meta ? C.legendHTML(C.legendRows(V.meta, V.comps, V.band),
     { clusters: V.showHalos && V.halos ? (PHONE && PHONE.matches ? 'clusters' : 'clusters (bigger = heavier)') : '' }) : '';   // phones: short
   $('legend').innerHTML = html; $('legend').hidden = !html;
 }
@@ -661,7 +660,7 @@ function refreshBand() {
   });
   updateScales(); loadValueMaps(); ensureLayers(); composite(); updateNote(); renderKey(); renderLegend(); refreshReadout();
 }
-function updateNote() { $('note').innerHTML = C.noteShortHTML({ meta: V.meta, band: V.band, comps: V.comps, scaleMode: V.scaleMode, mapNoise: V.mapNoise }); }
+function updateNote() { $('note').innerHTML = C.noteShortHTML({ meta: V.meta, band: V.band, comps: V.comps, scaleMode: V.scaleMode }); }
 const KEY_CLOSE = '<button class="btn key__close" id="keyClose" aria-label="Close the Sound key" title="Close (Esc)">&times;</button>';
 function renderKey() {
   const k = $('key'); if (k.hidden || !V.meta) return;
@@ -695,7 +694,7 @@ function wireControls() {
   $('refBtn').addEventListener('click', () => { const on = !audio.state.ref; audio.setRef(on); setToggle('refBtn', on); renderKey(); updateSettingsSummary(); });
   $('eqBtn').addEventListener('click', () => { const on = !audio.state.eq; audio.setEq(on); setToggle('eqBtn', on); renderKey(); updateSettingsSummary(); });
   $('scaleSel').addEventListener('change', (e) => { V.scaleMode = e.target.value; updateScales(); updateNote(); renderKey(); updateSettingsSummary(); });
-  $('noiseSel').addEventListener('change', (e) => { V.mapNoise = e.target.value; updateScales(); updateNote(); renderKey(); renderLegend(); updateSettingsSummary(); });
+  $('noiseSel').addEventListener('change', (e) => { V.mapNoise = e.target.value; updateScales(); renderKey(); updateSettingsSummary(); });
   $('haloSel').addEventListener('change', (e) => { audio.setArtistic(e.target.value === 'artistic'); renderKey(); updateSettingsSummary(); });
   $('vol').addEventListener('input', (e) => { audio.setVolume(e.target.value / 100); updateSettingsSummary(); });
   $('haloRecBtn').addEventListener('click', () => audio.recordClip((st) => {
@@ -751,7 +750,6 @@ async function init() {
   V.band = bands.indexOf('143') >= 0 ? '143' : bands[0];
   V.scaleMode = $('scaleSel').value || C.DEFAULT_SCALE_MODE;
   V.mapNoise = $('noiseSel').value || C.DEFAULT_NOISE;
-  $('noiseSel').title = C.noiseSelectTitle(bands);   // the nearest-SO-band mapping of the data's bands
   V.vol0 = Number($('vol').value);
   updateScales();
   V.store = C.createMapStore(V.meta, { base: 'sky_img/', fetch: (u) => fetch(u), inflate: C.inflateStream,   // failures reported once

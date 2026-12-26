@@ -110,10 +110,9 @@
           <option value="common">common &micro;K (physical)</option>
         </select>
         <label class="clabel" for="noiseSel">Map noise</label>
-        <select id="noiseSel" title="Nominal white noise of an observed map, used only for the 'equalized per map' scale (a map far below the noise is quiet and nearly flat), never added to the sound: Simons Observatory LAT white-noise levels (Ade et al. 2019, Table 1; no atmospheric 1/f noise); a band without an SO channel takes the nearest SO band (143 → 145, 217 → 225 and 353 → 280 GHz). None: the noise-free maps">
-          <option value="so_baseline" selected>SO baseline</option>
-          <option value="so_goal">SO goal</option>
-          <option value="none">None</option>
+        <select id="noiseSel" title="Nominal map noise for the 'equalized per map' scale, never added to the sound">
+          <option value="so_baseline" selected>SO-like</option>
+          <option value="none">Off</option>
         </select>
         <span class="clabel" id="toneLabel">Tones</span>
         <div class="more__row" role="group" aria-labelledby="toneLabel">
@@ -733,7 +732,7 @@ $('scanBtn').addEventListener('click', () => {
 $('refBtn').addEventListener('click', () => { const on = !audio.state.ref; audio.setRef(on); setToggle('refBtn', on); renderKey(); updateSettingsSummary(); });
 $('eqBtn').addEventListener('click', () => { const on = !audio.state.eq; audio.setEq(on); setToggle('eqBtn', on); renderKey(); updateSettingsSummary(); });
 $('scaleSel').addEventListener('change', (e) => { V.scaleMode = e.target.value; updateScales(); updateNote(); renderKey(); updateSettingsSummary(); });
-$('noiseSel').addEventListener('change', (e) => { V.mapNoise = e.target.value; updateScales(); updateNote(); renderKey(); renderLegend(); updateSettingsSummary(); });
+$('noiseSel').addEventListener('change', (e) => { V.mapNoise = e.target.value; updateScales(); renderKey(); updateSettingsSummary(); });
 $('haloSel').addEventListener('change', (e) => { audio.setArtistic(e.target.value === 'artistic'); renderKey(); updateSettingsSummary(); });
 $('vol').addEventListener('input', (e) => { audio.setVolume(e.target.value / 100); updateSettingsSummary(); });
 $('haloRecBtn').addEventListener('click', () => audio.recordClip((st) => {
@@ -776,7 +775,7 @@ window.addEventListener('resize', resize);
 
 // ============================== text: polarity note + sound key ==============================
 function updateNote() {
-  $('note').innerHTML = C.noteShortHTML({ meta: V.meta, band: V.band, comps: V.comps, scaleMode: V.scaleMode, mapNoise: V.mapNoise });
+  $('note').innerHTML = C.noteShortHTML({ meta: V.meta, band: V.band, comps: V.comps, scaleMode: V.scaleMode });
 }
 /** The colour bar of each displayed map (component, band, the display range in muK from sky_img.json, cold to hot;
  *  overlaid maps in their component colours), the tSZ sign at this band, and the cluster marker, bottom left on the
@@ -786,7 +785,7 @@ function updateNote() {
 const PHONE = window.matchMedia ? window.matchMedia('(max-width: 480px)') : null;
 if (PHONE && PHONE.addEventListener) PHONE.addEventListener('change', () => renderLegend());
 function renderLegend() {
-  const html = V.meta ? C.legendHTML(C.legendRows(V.meta, V.comps, V.band, V.mapNoise),
+  const html = V.meta ? C.legendHTML(C.legendRows(V.meta, V.comps, V.band),
     { clusters: V.showHalos && V.halos ? (PHONE && PHONE.matches ? 'clusters' : 'clusters (bigger = heavier)') : '' }) : '';   // phones: short
   $('legend').innerHTML = html; $('legend').hidden = !html;
 }
@@ -819,7 +818,7 @@ const DEMO = (() => {
   try { v = new URLSearchParams(String(location.hash || '').replace(/^#/, '')).get('demo'); } catch (e) { v = null; }
   return v === 'cluster' ? v : null;
 })();
-const DEMO_NOTE = "The paper's cluster demo: click the ringed cluster, then try 217, 225 and 353 GHz.";
+const DEMO_NOTE = "The paper's cluster demo: click the ringed cluster, then try 217 and 353 GHz.";
 function demoView() {
   const H = V.halos, i = V.demoHalo;
   V.scale = V.maxScale;
@@ -840,12 +839,11 @@ $('wrap').addEventListener('pointerdown', () => {
   if (window.matchMedia && window.matchMedia('(max-width: 480px)').matches && /for-touch/.test(r.innerHTML)) r.innerHTML = '';
 });
 // The demo's cue walks through the paper's steps: the light ring (.cue-ring) sits on the cluster at a demo band where it
-// has not been clicked yet, otherwise on the button of the next such band (143, then 217, 225 and 353 GHz: the tSZ null
-// in the middle, so the cluster is a decrement, then faded at the null with the default Map noise, a faint increment and
-// an increment; author decision 2026-12-25); once the cluster has been heard at all four, the cues go. Nothing plays
-// by itself: the visitor clicks and presses.
-const DEMO_BANDS = ['143', '217', '225', '353'];
-/** 'cluster', a band ('217', '225' or '353') or null: where the cue is. */
+// has not been clicked yet, otherwise on the button of the next such band (143, 217 and 353 GHz, three of Planck's bands:
+// a low note, near silence at the tSZ null, a high note); once the cluster has been heard at all three, the cues go.
+// Nothing plays by itself: the visitor clicks and presses.
+const DEMO_BANDS = ['143', '217', '353'];
+/** 'cluster', a band ('217' or '353') or null: where the cue is. */
 function demoCueAt() {
   if (!V.demoOn || V.demoHalo == null) return null;
   const next = DEMO_BANDS.find((b) => !V.demoHeard.has(b));
@@ -902,7 +900,6 @@ async function init() {
     if (DEMO && (V.meta.components || []).indexOf('dT_tsz') >= 0) V.comps = ['dT_tsz'];   // the cluster demo: tSZ on, CMB off
     V.scaleMode = $('scaleSel').value || C.DEFAULT_SCALE_MODE;
     V.mapNoise = $('noiseSel').value || C.DEFAULT_NOISE;
-    $('noiseSel').title = C.noiseSelectTitle(bands);   // the nearest-SO-band mapping of the data's bands
     V.vol0 = Number($('vol').value);
     updateScales();
     V.store = C.createMapStore(V.meta, {     // a failed map is reported once (not per audio tick) and shown in the hint
