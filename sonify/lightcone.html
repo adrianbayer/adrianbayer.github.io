@@ -317,7 +317,7 @@ function recolourHalos() {
 }
 
 // ============================== listening ==============================
-/** The CMB voice sample at a sky point (SkyCore.voiceSample; scale 'equalized per map', which for
+/** The CMB voice sample at a sky point (SkyCore.voiceSample; scale 'scaled per map', which for
  *  the single CMB map is its own median, range and sigma). */
 function cmbSample(sky) {
   const m = V.store.get('dT_cmblens', null);

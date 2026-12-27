@@ -49,7 +49,14 @@
   // files written before that field existed summed CMB + tSZ + CIB.
   const LEGACY_T_TOT_PARTS = Object.freeze(['dT_cmblens', 'dT_tsz', 'dT_cib']);
   const COMP_LABELS = Object.freeze({ dT_cmblens: 'CMB', dT_tsz: 'tSZ', dT_cib: 'CIB', dT_ksz: 'kSZ', T_tot: 'Total' });
-  const SHORT = { dT_cmblens: 'cmblens', dT_tsz: 'tsz', dT_cib: 'cib', dT_ksz: 'ksz', T_tot: 'ttot' };
+  // Fields observed in no band (cl_data.json 'unobserved', author decision 2026-12-27): the CMB lensing convergence kappa
+  // and the unlensed CMB. One D_l array each (band-independent, beam-convolved like every D_l), in no T_tot, mix, band
+  // sweep or sky view; only the Duet plays them (DUET_PAIRS). They carry no instrument noise (duetStats); kappa is
+  // dimensionless, so it has no level in muK (duetLevels plays it at the common level).
+  const UNOBSERVED = Object.freeze(['kappa', 'dT_cmbunl']);
+  const UNOBSERVED_LABELS = Object.freeze({ kappa: 'κ', dT_cmbunl: 'unlensed CMB' });
+  // the short names of cross_data.json's pair keys ('kappa-cib', 'cmblens-cmbunl' for the unobserved fields)
+  const SHORT = { dT_cmblens: 'cmblens', dT_tsz: 'tsz', dT_cib: 'cib', dT_ksz: 'ksz', T_tot: 'ttot', kappa: 'kappa', dT_cmbunl: 'cmbunl' };
   const LAYER_BANDS = [[2, 100], [100, 1000], [1000, 6000]];
   const BUFFER_LOG2 = 19;      // loop length 2^19 samples = 11.9 s at 44.1 kHz (>= 8 s up to 65 kHz)
   // Experiment grouping of the observing bands (GHz): labels for the band buttons of the sonifier and
@@ -280,6 +287,13 @@
   // Data access (cl_data.json v2, cross_data.json v2)
   // ==========================================================================
   function isFreqIndep(clData, comp) { return (clData.freq_indep || []).indexOf(comp) >= 0; }
+  /** True for a field observed in no band (UNOBSERVED: kappa, the unlensed CMB): no instrument noise, one D_l array. */
+  function isUnobserved(comp) { return UNOBSERVED.indexOf(comp) >= 0; }
+  /** True for a field without a level in muK (kappa: cl_data unobserved_info[comp].units 'dimensionless'). */
+  function isDimensionless(clData, comp) {
+    const info = clData && clData.unobserved_info && clData.unobserved_info[comp];
+    return info ? info.units === 'dimensionless' : comp === 'kappa';
+  }
   /** D_l array of one component in one band (band ignored for band-independent components). */
   function getSpectrum(clData, comp, band) {
     const v = clData.Dl && clData.Dl[comp];
@@ -735,10 +749,14 @@
     this._initRefs();
   }
   LevelModel.prototype._key = function (comps, band) { return comps.slice().sort().join('+') + '@' + band; };
-  /** Mixed, beam-treated D (no compensation, no log). */
+  /** Mixed, beam-treated D (no compensation, no log). A field observed in no band (UNOBSERVED; it is never mixed) is its
+   *  own stored D_l (the unlensed CMB's data level in the Duet; kappa has none in muK, see duetLevels). */
   LevelModel.prototype.baseDensity = function (comps, band) {
     const k = 'base:' + this._key(comps, band);
-    if (!this._cache.has(k)) this._cache.set(k, displayDensity(mixDl(this.cl, this.cross, comps, band), { B2: this.B2 }));
+    if (!this._cache.has(k)) {
+      const one = comps.length === 1 && isUnobserved(comps[0]) ? getSpectrum(this.cl, comps[0], band) : null;
+      this._cache.set(k, displayDensity(one ? Float64Array.from(one) : mixDl(this.cl, this.cross, comps, band), { B2: this.B2 }));
+    }
     return this._cache.get(k);
   };
   /** The density synthesized by the analysis-map modes (beam, ISO weighting at f(l), log volume). */
@@ -847,7 +865,7 @@
     const k = 'veq:' + comp + (duet ? ':duet' : '');
     if (!this._cache.has(k)) {
       let m = 0;
-      const bands = isFreqIndep(this.cl, comp) ? [this.bands[0]] : this.bands;
+      const bands = isFreqIndep(this.cl, comp) || isUnobserved(comp) ? [this.bands[0]] : this.bands;
       for (const b of bands) {
         for (const up of (duet ? DUET_PITCH_OFFSETS : [0])) {
           const a = this.voiceAmpArray(comp, b, map, up);
@@ -909,20 +927,28 @@
    *  duetLevel 'data': each voice's data level (voiceLevel on the duet map; levelMode 'absolute' or
    *    'equalized'), with the ISO gain at each voice's own pitch (B's tone at f_B, the cue at f_A). One
    *    component can then be 20-60 dB below the other (paper/impl_notes/sonifier.md section 10).
+   *    A pair with a voice that has no level in muK (kappa, isDimensionless) plays at the common level
+   *    instead (duetDataLevels false; each voice then has forced: 'dimensionless').
+   * bandB (optional, default band): voice B's band, when it differs from A's (two bands of one component,
+   * two maps); B's tone and its cue take B's level in that band.
    */
-  LevelModel.prototype.duetLevels = function (A, B, band, ell, semis, levelMode, duetLevel) {
+  LevelModel.prototype.duetLevels = function (A, B, band, ell, semis, levelMode, duetLevel, bandB) {
     const o = this.o, fA = duetFreq(ell, false), fB = fA * Math.pow(2, (semis || 0) / 12);
+    const bB = bandB == null ? band : bandB;
     const comp = function (f) { return o.loudComp ? loudnessCompDb(f, o.phon, o.capDb) : 0; };
-    if (duetLevel === 'data') {
+    const forced = duetLevel === 'data' && !duetDataLevels(this.cl, A, B);
+    if (duetLevel === 'data' && !forced) {
       const tag = function (lv, f) { lv.f = f; lv.compDb = comp(f); lv.mode = 'data'; return lv; };
       return { A: tag(this.voiceLevel(A, band, ell, levelMode, 'duet', 0), fA),
-        B: tag(this.voiceLevel(B, band, ell, levelMode, 'duet', semis || 0), fB),
-        cue: tag(this.voiceLevel(B, band, ell, levelMode, 'duet', 0), fA) };
+        B: tag(this.voiceLevel(B, bB, ell, levelMode, 'duet', semis || 0), fB),
+        cue: tag(this.voiceLevel(B, bB, ell, levelMode, 'duet', 0), fA) };
     }
     const top = o.loudComp ? duetCompMaxDb(o.phon, o.capDb) : 0;
     const common = function (f) {
       const c = o.loudComp ? comp(f) - top : 0, db = DUET.COMMON_DB + c, ratio = Math.pow(10, db / 20);
-      return { rms: L_REF * ratio, ratio: ratio, db: db, amp: null, ref: null, f: f, compDb: c, mode: 'common' };
+      const lv = { rms: L_REF * ratio, ratio: ratio, db: db, amp: null, ref: null, f: f, compDb: c, mode: 'common' };
+      if (forced) lv.forced = 'dimensionless';
+      return lv;
     };
     return { A: common(fA), B: common(fB), cue: common(fA) };
   };
@@ -1172,7 +1198,7 @@
   // 2.6a Nominal instrument noise: statistics and scales only, never added to the sound
   // ==========================================================================
   // Author decision 2026-12-25: by default the suite assumes Simons-Observatory-like white noise ('SO-like'), so the
-  // duet's significance gate and the sky views' 'equalized per map' loudness scale follow what a map with that noise
+  // duet's significance gate and the sky views' 'scaled per map' loudness scale follow what a map with that noise
   // could measure: a component far below the noise (the tSZ near its 217 GHz null) gives no measurable r, and its
   // clusters are quiet on the sky. Two settings: 'so_baseline' (label 'SO-like', the default; the value is kept so
   // share links keep working) and 'none' (label 'Off': the noise-free behaviour, bit for bit).
@@ -1354,21 +1380,103 @@
     };
     return { alpha: f(A), beta: f(B), DN: DN };
   }
+  /** 1 + D^N_l/D_l of one map (comp in band) at l for white noise w [muK-arcmin] (duetNoiseFactors, one voice); 1 for w = 0. */
+  function noiseFactor(clData, comp, band, ell, w) {
+    if (!(w > 0) || !clData) return 1;
+    const D = getSpectrum(clData, comp, band), d = D ? dlAt(gridOf(clData), D, ell) : 0;
+    return d > 0 ? 1 + noiseDl(w, ell) / d : Infinity;
+  }
+  /**
+   * r of one component between two bands, exact by construction (cross_data.json two_band_note): the two maps are one map
+   * times a band factor. +1 for a band-independent component (the CMB, the kSZ: the same map in every band);
+   * sign(g(nu1) g(nu2)) for the tSZ (one y map times g(nu), tszG: -1 across the 217 GHz null, e.g. 143 x 353 GHz); 1 for
+   * one band; null for any other component (the CIB in two bands is not one map: no exact r).
+   */
+  function twoBandR(clData, comp, bandA, bandB) {
+    if (String(bandA) === String(bandB) || isFreqIndep(clData, comp)) return 1;
+    if (comp === 'dT_tsz') return tszG(bandA) * tszG(bandB) < 0 ? -1 : 1;
+    return null;
+  }
   /**
    * What the duet plays at l (DuetPlayer.values): r (crossR; 1 for a component with itself, 0 without cross_data),
    * n (crossNModes, null without cross_data), sigma_r with the noise w [muK-arcmin] (duetSigmaR, duetNoiseFactors),
    * the gate weight s (1 for a component with itself, 0 without cross_data), alpha, beta and D^N_l. A component with
    * itself is one map, noise included, so r = 1 exactly and sigma_r = 0 whatever the noise (alpha = beta = 1 there).
+   * Instrument noise sits only on observed maps (author decision 2026-12-27): a field observed in no band (kappa, the
+   * unlensed CMB; isUnobserved) is noise-free, so its factor is 1 whatever w.
+   * o (optional) for a voice B in another band than voice A's (band): o.bandB, and o.wB its noise (default w). The
+   * same component in two bands is two maps, each with its band's noise: r = twoBandR, exact by construction (exact),
+   * and sigma_r from alpha (band) and beta (bandB). Without o (or o.bandB = band) the call is the one-band duet as before.
+   * Also returned: wA, wB (the noise each voice's map carries), w = the larger, exact and twoBand.
    */
-  function duetStats(clData, crossData, A, B, band, ell, w) {
-    const same = SHORT[A] === SHORT[B];
-    const r = same ? 1 : (crossData ? crossR(crossData, A, B, band, ell) : 0);
-    const n = crossData ? crossNModes(crossData, ell) : null;
-    const nf = same ? { alpha: 1, beta: 1, DN: 0 } : duetNoiseFactors(clData, A, B, band, ell, w);
-    const sig = n ? duetSigmaR(r, n, nf.alpha, nf.beta) : Infinity;
+  function duetStats(clData, crossData, A, B, band, ell, w, o) {
+    const bandB = o && o.bandB != null ? o.bandB : band;
+    const twoBand = A === B && String(bandB) !== String(band);
+    const same = !twoBand && SHORT[A] === SHORT[B];
+    const w0 = w > 0 ? w : 0, wA = isUnobserved(A) ? 0 : w0;
+    const wB = isUnobserved(B) ? 0 : (o && o.wB != null ? (o.wB > 0 ? o.wB : 0) : w0);
+    const rx = twoBand ? twoBandR(clData, A, band, bandB) : null;
+    const r = same ? 1 : twoBand ? (rx == null ? 0 : rx) : (crossData ? crossR(crossData, A, B, band, ell) : 0);
+    const n = crossData && !(twoBand && rx == null) ? crossNModes(crossData, ell) : null;
+    let alpha = 1, beta = 1, DN = 0;
+    if (!same) {
+      alpha = noiseFactor(clData, A, band, ell, wA); beta = noiseFactor(clData, B, bandB, ell, wB);
+      DN = Math.max(wA, wB) > 0 ? noiseDl(Math.max(wA, wB), ell) : 0;
+    }
+    const sig = n ? duetSigmaR(r, n, alpha, beta) : Infinity;
     const s = same ? 1 : (n ? duetGate(r, sig) : 0);
-    return { r: r, n: n, sig: sig, s: s, alpha: nf.alpha, beta: nf.beta, DN: nf.DN, w: w > 0 ? w : 0 };
+    return { r: r, n: n, sig: sig, s: s, alpha: alpha, beta: beta, DN: DN, w: same ? w0 : Math.max(wA, wB),
+      wA: same ? w0 : wA, wB: same ? w0 : wB, exact: same || (twoBand && rx != null), twoBand: twoBand };
   }
+  /** False when a voice has no level in muK (kappa): the duet's Data levels do not apply, it plays at the common level. */
+  function duetDataLevels(clData, A, B) { return !isDimensionless(clData, A) && !isDimensionless(clData, B); }
+
+  // ==========================================================================
+  // 2.6b Duet pairs (author decision 2026-12-27)
+  // ==========================================================================
+  // The Duet's Pair menu, in this order: kappa x CIB (the default since 2026-12-27), the lensed x unlensed CMB, two bands
+  // of one component (two maps, each with its band's noise; r exact by construction, twoBandR), then any two of the four
+  // observed components in the band of the band buttons ('one-band': voices A and B, the only pairs before 2026-12-27).
+  // A pair is (duetA, duetB) with optional voice bands (duetBandA, duetBandB; 0 = the band buttons' band). kappa x tSZ,
+  // the halo slices and component x Total are not offered (paper/analysis/duet_examples keeps them).
+  const DUET_PAIRS = Object.freeze([
+    Object.freeze({ id: 'kappa-cib', A: 'kappa', B: 'dT_cib', label: 'κ × CIB' }),
+    Object.freeze({ id: 'cmblens-cmbunl', A: 'dT_cmblens', B: 'dT_cmbunl', label: 'Lensed × unlensed CMB' }),
+    Object.freeze({ id: 'cmb-143-353', A: 'dT_cmblens', B: 'dT_cmblens', bandA: 143, bandB: 353, label: 'CMB, 143 × 353 GHz' }),
+    Object.freeze({ id: 'tsz-143-353', A: 'dT_tsz', B: 'dT_tsz', bandA: 143, bandB: 353, label: 'tSZ, 143 × 353 GHz' }),
+    Object.freeze({ id: 'one-band', label: 'Two components in one band' }),
+  ]);
+  const DUET_PAIR_IDS = Object.freeze(DUET_PAIRS.map(function (p) { return p.id; }));
+  // The duet's pair before 2026-12-27, which a Share link without duetA or duetB in Duet mode still means (the page reads
+  // a missing key as this; its own links in Duet mode always write both).
+  const DUET_LEGACY_PAIR = Object.freeze({ A: 'dT_cmblens', B: 'dT_tsz' });
+  /** The pair of the menu by id, or null. */
+  function duetPairById(id) { for (const p of DUET_PAIRS) if (p.id === id) return p; return null; }
+  /**
+   * The menu id of the pair (A, B) with voice bands bandA, bandB (0 or null: the band buttons' band), or null if the menu
+   * has no such pair (e.g. kappa x tSZ, a voice band on a one-band pair, or kappa as voice B).
+   */
+  function duetPairId(A, B, bandA, bandB) {
+    const a = Number(bandA) || 0, b = Number(bandB) || 0;
+    for (const p of DUET_PAIRS) {
+      if (p.id === 'one-band' || p.A !== A || p.B !== B) continue;
+      if ((p.bandA || 0) === a && (p.bandB || 0) === b) return p.id;
+    }
+    return !a && !b && VOICED.indexOf(A) >= 0 && VOICED.indexOf(B) >= 0 ? 'one-band' : null;
+  }
+  /** Whether the data hold what the pair needs: the unobserved field's D_l and its cross_data pair, or both voice bands. */
+  function duetPairAvailable(clData, crossData, id) {
+    const p = duetPairById(id);
+    if (!p || !clData) return false;
+    if (id === 'one-band') return true;
+    const bands = bandsOf(clData);
+    for (const c of [p.A, p.B]) if (isUnobserved(c) && !Array.isArray(clData.Dl && clData.Dl[c])) return false;
+    if (p.bandA != null && (bands.indexOf(p.bandA) < 0 || bands.indexOf(p.bandB) < 0)) return false;
+    if (p.A !== p.B && !(crossData && crossData.pairs && (crossData.pairs[SHORT[p.A] + '-' + SHORT[p.B]] || crossData.pairs[SHORT[p.B] + '-' + SHORT[p.A]]))) return false;
+    return true;
+  }
+  /** The display name of a duet voice: COMP_LABELS, or UNOBSERVED_LABELS for kappa and the unlensed CMB. */
+  function duetVoiceLabel(comp) { return UNOBSERVED_LABELS[comp] || COMP_LABELS[comp] || comp; }
   /** Significance weight s in [0, 1]: 0 for |r| < 2 sigma (gate closed), rising to 1 at 3 sigma. */
   function duetGate(r, sigma) { return clamp(Math.abs(r) / Math.max(sigma, 1e-12) - 2, 0, 1); }
   /**
@@ -1546,7 +1654,10 @@
     ARCMIN: ARCMIN, noiseSoBand: noiseSoBand, noiseLevel: noiseLevel, noiseDl: noiseDl, noisePixelSigma: noisePixelSigma,
     noiseBandMapText: noiseBandMapText, TSZ_X_GHZ: TSZ_X_GHZ, TSZ_NULL_G: TSZ_NULL_G, tszG: tszG, isTszNull: isTszNull,
     duetInterval: duetInterval, duetSigmaR: duetSigmaR, duetNoiseFactors: duetNoiseFactors, duetStats: duetStats,
-    duetGate: duetGate, duetSpread: duetSpread,
+    duetGate: duetGate, duetSpread: duetSpread, twoBandR: twoBandR, duetDataLevels: duetDataLevels,
+    UNOBSERVED: UNOBSERVED, UNOBSERVED_LABELS: UNOBSERVED_LABELS, isUnobserved: isUnobserved, isDimensionless: isDimensionless,
+    DUET_PAIRS: DUET_PAIRS, DUET_PAIR_IDS: DUET_PAIR_IDS, DUET_LEGACY_PAIR: DUET_LEGACY_PAIR, duetPairById: duetPairById,
+    duetPairId: duetPairId, duetPairAvailable: duetPairAvailable, duetVoiceLabel: duetVoiceLabel,
     duetFreq: duetFreq, duetToneAmps: duetToneAmps, duetGateMix: duetGateMix, duetCompMaxDb: duetCompMaxDb,
     setharesPair: setharesPair, dyadDissonance: dyadDissonance, registerDissonance: registerDissonance,
     xfadeGains: xfadeGains, correlation: correlation, periodicWindow: periodicWindow,

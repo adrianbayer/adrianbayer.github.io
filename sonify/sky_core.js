@@ -539,7 +539,7 @@
   // How a value dT [muK] becomes pitch and loudness. Every mode: pitch = linear in the signed
   // deviation dT - centre (hot = high; +-HALF_RANGE_ST at +-pitchScale), loudness amplitude =
   // min(1, |dT - empty| / (K_SIGMA sigmaRef)), empty = the map median (the empty-sky level).
-  //  'map' (DEFAULT, labelled 'equalized per map'): centre = that map's median; pitchScale = that
+  //  'map' (DEFAULT, labelled 'scaled per map'; the stored value stays 'map'): centre = that map's median; pitchScale = that
   //     map's max |v - median| over its stored range [vmin, vmax]; sigmaRef = that map's sigma_uK.
   //     Every component in every band uses its full register and its own sigma, so without noise a weak
   //     band (CIB at 93-145 GHz, tSZ near its 217 GHz null) is still audible (with the default nominal
@@ -566,7 +566,7 @@
   const DEFAULT_NOISE = SonifyCore.DEFAULT_NOISE, NOISE_MODES = SonifyCore.NOISE_MODES;
   const SCALE_MODES = ['map', 'component', 'common'];
   const DEFAULT_SCALE_MODE = 'map';
-  const SCALE_LABELS = { map: 'equalized per map', component: 'physical per component', common: 'common µK (physical)' };
+  const SCALE_LABELS = { map: 'scaled per map', component: 'physical per component', common: 'common µK (physical)' };
   const SIGMA_FROM = { map: 'this map', component: 'the component’s loudest band', common: 'the loudest map' };
 
   /** Per-component scales of the two cross-band modes ('component', 'common'); centre 0 muK.
@@ -984,7 +984,7 @@
     if (s.scaleMode && opt.scale !== false) {
       const noisy = mode === 'map' && !!s.meta && pixelNoise(s.meta, s.band, s.mapNoise) > 0;
       parts.push(mode === 'map'
-        ? 'scale: <b>equalized per map</b> (each component and band uses its full register and its own σ' +
+        ? 'scale: <b>scaled per map</b> (each component and band uses its full register and its own σ' +
           (noisy ? ', with the map noise' : '') + ': levels are not comparable across bands; use a physical scale for that)'
         : mode === 'component'
           ? 'scale: <b>physical per component</b> (one µK scale per component, set by its loudest band: weak bands are quiet and nearly flat)'
@@ -1008,14 +1008,18 @@
     }
     return parts.join(' &middot; ');
   }
-  const SCALE_SHORT = { map: 'equalized per map', component: 'physical per component', common: 'common µK' };
+  const SCALE_SHORT = { map: 'scaled per map', component: 'physical per component', common: 'common µK' };
   /** The short audio note above the toolbar (a line or two, so that the map does not move when the band changes):
-   *  the mapping in plain words, the scale by its name in Sound settings and, with the tSZ (or a Total holding it) on,
-   *  the tSZ sign at this band. The full statement (noteHTML) opens the Sound key. s = {meta, band, comps, scaleMode}. */
+   *  the mapping in plain words, the scale by its name in Sound settings (the default 'scaled per map' with the plain
+   *  statement that its levels do not compare between maps: rescaled levels are labelled on screen, not only in the
+   *  Sound key) and, with the tSZ (or a Total holding it) on, the tSZ sign at this band. The full statement (noteHTML)
+   *  opens the Sound key. s = {meta, band, comps, scaleMode}. */
+  const MAP_SCALE_CAVEAT = 'levels not comparable between maps';
   function noteShortHTML(s) {
     const mode = SCALE_MODES.indexOf(s.scaleMode) >= 0 ? s.scaleMode : DEFAULT_SCALE_MODE;
     const parts = ['<b>Audio:</b> hotter = higher pitch' + (mode === 'map' ? '' : ' (0 µK at the centre)') +
-      ', farther from the empty sky = louder', 'scale: <b>' + SCALE_SHORT[mode] + '</b>'];
+      ', farther from the empty sky = louder', 'scale: <b>' + SCALE_SHORT[mode] + '</b>' +
+      (mode === 'map' ? ' (' + MAP_SCALE_CAVEAT + ')' : '')];
     const tsz = s.comps.indexOf('dT_tsz') >= 0, tot = s.comps.indexOf('T_tot') >= 0 && totalParts(s.meta).indexOf('dT_tsz') >= 0;
     if (tsz || tot) {
       const pol = tszPolarity(s.meta, s.band);

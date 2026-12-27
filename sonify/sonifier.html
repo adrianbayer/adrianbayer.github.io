@@ -138,7 +138,7 @@ input[type="range"] { height: 24px; }
 #duetReadout { display: flex; flex-wrap: wrap; align-items: baseline; gap: 2px 18px; font-size: var(--fs-14); line-height: var(--lh-ui); }
 .df { white-space: nowrap; }
 .df__k { margin-right: 2px; font-size: var(--fs-12); font-weight: 600; text-transform: uppercase; letter-spacing: .06em; color: var(--muted); }
-.df__sub { font-size: var(--fs-12); color: var(--muted); }
+.df__sub, .df__band { font-size: var(--fs-12); color: var(--muted); }   /* (a two-band pair's voice bands stay on phones) */
 .df--ell { min-width: 8.5em; } .df--r { min-width: 16.5em; } .df--iv { min-width: 10em; }
 .df--pair b { font-weight: 600; }
 .df-note { flex-basis: 100%; font-size: var(--fs-13); color: var(--muted); line-height: var(--lh-ui); }
@@ -146,6 +146,7 @@ input[type="range"] { height: 24px; }
 .sw { display: inline-block; width: 10px; height: 10px; margin: 0 5px 0 1px; border-radius: 2px; background: var(--sw-c, var(--muted)); }
 .sw[data-comp="dT_cmblens"] { --sw-c: var(--cmb); } .sw[data-comp="dT_tsz"] { --sw-c: var(--tsz); }
 .sw[data-comp="dT_cib"] { --sw-c: var(--cib); } .sw[data-comp="dT_ksz"] { --sw-c: var(--ksz); }
+.sw[data-comp="kappa"] { --sw-c: var(--kappa); } .sw[data-comp="dT_cmbunl"] { --sw-c: var(--cmbunl); }
 /* the gate: outlined pills (sounding: a light double outline; fading in: the control outline; gated: dashed) */
 .gate { display: inline-block; padding: 0 8px; border: 1px solid var(--border-strong); border-radius: var(--r-pill); font-size: var(--fs-12); font-weight: 600; line-height: 18px; color: var(--text-2); }
 .gate--open { border-color: var(--text); color: var(--text); box-shadow: inset 0 0 0 1px var(--text); }
@@ -369,6 +370,11 @@ details.help:not(.popover) > summary { min-height: 24px; padding: 2px 0; }
 .duet-pair { display: flex; flex-wrap: wrap; gap: 8px 16px; }
 .duet-voice { display: flex; align-items: center; gap: 6px; font-size: var(--fs-13); font-weight: 600; color: var(--text); }
 .duet-voice select { width: 150px; }
+.duet-voice select#duetPair { width: auto; max-width: 100%; }
+/* voices A and B: only for 'Two components in one band' (the other pairs fix both voices) */
+.duet-ab { display: flex; flex-wrap: wrap; gap: 8px 16px; }
+.duet-ab[hidden] { display: none; }
+#duetPairNote:empty { display: none; }
 .check { display: flex; align-items: center; gap: 8px; font-size: var(--fs-13); color: var(--text-2); cursor: pointer; }
 .check input { width: 16px; height: 16px; flex: none; }
 #isoCanvas { width: 100%; height: 130px; display: block; margin-top: 6px; border-radius: var(--r-sm); }
@@ -710,22 +716,37 @@ details.drawer[open] > summary { border-bottom: 1px solid var(--border); border-
         <div class="control-group" id="duetControls" style="display:none;">
           <div class="sub-group" role="group" aria-labelledby="g-duet">
             <span class="group-label" id="g-duet">Duet &mdash; cross-correlation of two probes</span>
+            <!-- the pair (Core.DUET_PAIRS, in this order; author decision 2026-12-27): kappa x CIB (default), the lensed x
+                 unlensed CMB, two bands of one component, or two components in one band (voices A and B, shown only
+                 then). The options are disabled when the data lack what a pair needs (Core.duetPairAvailable). -->
             <div class="duet-pair">
+              <label class="duet-voice">Pair
+                <select id="duetPair" class="inst-select" aria-label="duet pair">
+                  <option value="kappa-cib" selected>&kappa; &times; CIB</option>
+                  <option value="cmblens-cmbunl">Lensed &times; unlensed CMB</option>
+                  <option value="cmb-143-353">CMB, 143 &times; 353 GHz</option>
+                  <option value="tsz-143-353">tSZ, 143 &times; 353 GHz</option>
+                  <option value="one-band">Two components in one band</option>
+                </select></label>
+              <span class="duet-ab" id="duetAB" hidden>
               <label class="duet-voice">A
                 <select id="duetA" class="inst-select" aria-label="duet voice A">
-                  <option value="dT_cmblens">CMB lensing</option>
-                  <option value="dT_tsz">tSZ</option>
+                  <option value="dT_cmblens">CMB (lensed)</option>
+                  <option value="dT_tsz" selected>tSZ</option>
                   <option value="dT_cib">CIB</option>
                   <option value="dT_ksz">kSZ</option>
                 </select></label>
               <label class="duet-voice">B
                 <select id="duetB" class="inst-select" aria-label="duet voice B">
-                  <option value="dT_cmblens">CMB lensing</option>
-                  <option value="dT_tsz" selected>tSZ</option>
-                  <option value="dT_cib">CIB</option>
+                  <option value="dT_cmblens">CMB (lensed)</option>
+                  <option value="dT_tsz">tSZ</option>
+                  <option value="dT_cib" selected>CIB</option>
                   <option value="dT_ksz">kSZ</option>
                 </select></label>
+              </span>
             </div>
+            <!-- what the pair is, in plain words: which voice has no map noise, exactness, fixed bands (duetPairNote()) -->
+            <p class="note" id="duetPairNote"></p>
           </div>
           <div class="sub-group" role="group" aria-labelledby="g-dtimbre">
             <span class="group-label" id="g-dtimbre">Duet timbre</span>
@@ -767,9 +788,13 @@ details.drawer[open] > summary { border-bottom: 1px solid var(--border); border-
               (<a class="inline" href="about.html#map-noise">details</a>).
               Then voice B is replaced by a band-pass noise cue at voice A&rsquo;s pitch,
               with B&rsquo;s level and no stereo spread, so you hear one tone and noise. Between 2&sigma; and 3&sigma; the
-              interval fades in as the noise fades out (equal power at 2.5&sigma;). Switch bands across 217&nbsp;GHz to hear the tSZ flip sign.
+              interval fades in as the noise fades out (equal power at 2.5&sigma;). By chance alone the gate can open in a few bins of any pair.
+              Switch bands across 217&nbsp;GHz to hear the tSZ flip sign.
+              Only observed maps carry noise: &kappa; and the unlensed CMB are observed in no band, so they are noise-free;
+              two bands of one component are two maps, each with its band&rsquo;s noise.
               <b>Common level</b> (default): both voices and the cue play at one constant level, so loudness carries no data and
-              both voices stay audible; <b>Data levels</b> make each voice follow its own band power instead.
+              both voices stay audible; <b>Data levels</b> make each voice follow its own band power instead (not with &kappa;, which
+              has no level in &mu;K: its pair plays at the common level).
             </div>
             <div class="note" id="duetNote"></div>
           </details>
@@ -952,7 +977,10 @@ const LOOKAHEAD = 0.15;              // scheduling horizon on the audio clock (s
 const LOOKAHEAD_HIDDEN = 10;         // longer when the tab is hidden (timers are throttled to ~1 Hz)
 const COMP_ORDER = ['dT_cmblens', 'dT_tsz', 'dT_cib', 'dT_ksz', 'T_tot'];
 // the component colours (web/site.css --cmb, --tsz, --cib, --ksz, --tot); the Total is dashed in the plot
-const COLORS = { dT_cmblens: '#4a9eff', dT_tsz: '#ff9f43', dT_cib: '#2ed573', dT_ksz: '#ff6fb7', T_tot: '#c9ced9' };
+const COLORS = { dT_cmblens: '#4a9eff', dT_tsz: '#ff9f43', dT_cib: '#2ed573', dT_ksz: '#ff6fb7', T_tot: '#c9ced9',
+  // the Duet's fields observed in no band (site.css --kappa, --cmbunl): kappa only as a swatch (dimensionless, not on the
+  // muK^2 plot), the unlensed CMB dashed in the plot
+  kappa: '#b48cff', dT_cmbunl: '#f2e35b' };
 // plot chrome: neutral, so that every hue on the plot names a component (axis text >= 4.5:1 on #0d1220)
 const PLOT_INK = { tick: '#8a93b4', cursor: 'rgba(255,255,255,0.85)', window: 'rgba(255,255,255,0.12)', range: 'rgba(255,255,255,0.04)', label: '#eef1f8' };
 const COMP_LABELS = { dT_cmblens: 'CMB', dT_tsz: 'tSZ', dT_cib: 'CIB', dT_ksz: 'kSZ', T_tot: 'Total' };
@@ -978,7 +1006,9 @@ const DEFAULTS = {
   level: 'absolute', logVolume: false, loudComp: false, beam: 'observed', windowOct: 0.5,
   sweepSpeed: 10, linearSweep: false, pingPong: false, fixedPitch: false,
   instruments: { dT_cmblens: 'piano', dT_tsz: 'violin', dT_cib: 'guitar', dT_ksz: 'synth' },
-  voicePreset: 'analysis', snap: true, duetA: 'dT_cmblens', duetB: 'dT_tsz', spatial: false,
+  // the duet pair (voices A and B): kappa x CIB since 2026-12-27 (author decision; Core section 2.6b). It was CMB x tSZ
+  // (Core.DUET_LEGACY_PAIR): a Share link in Duet mode without duetA or duetB still means that pair (linkSettings).
+  voicePreset: 'analysis', snap: true, duetA: 'kappa', duetB: 'dT_cib', spatial: false,
   additiveSpacing: 'semitone', seed: 42, monitorDb: 0, bitDepth: 16,
   // Duet timbre: 'tone' (default; the Analysis duet, one harmonic tone for both voices) or 'instruments'
   // (the Musical duet: the components' palette instruments, decorative, not calibrated for dissonance).
@@ -992,6 +1022,10 @@ const DEFAULTS = {
   // without it (rendered before it existed) load as 'none' (applySidecar). Named mapNoise, not noise: 'noise' is a
   // value of method (Shaped noise) and the duet has a noise cue.
   mapNoise: 'so_baseline',
+  // The duet voices' own bands (2026-12-27): 0 = the band of the band buttons (every pair but two); the two-band pairs
+  // of one component (Core.DUET_PAIRS: CMB, tSZ at 143 x 353 GHz) set both. After mapNoise, so older links are unchanged;
+  // sidecars without them (rendered before they existed) load as 0 (applySidecar).
+  duetBandA: 0, duetBandB: 0,
 };
 function clone(o) { return JSON.parse(JSON.stringify(o)); }
 const S = clone(DEFAULTS);
@@ -1004,6 +1038,7 @@ const RT = {
   models: new Map(), bufCache: new Map(), plotCache: new Map(), cal: {}, restartTimer: null, seqTimers: [],
   displayComps: null, displayBand: null, yMax: {}, lastReadout: 0, recorder: null, frameErr: false,
   live: { text: '', last: 0, timer: null },
+  oneBand: { A: 'dT_tsz', B: 'dT_cib' },     // the last 'Two components in one band' pair (syncDuetPair; at first the paper's)
 };
 function $(id) { return document.getElementById(id); }
 function dbToGain(db) { return Math.pow(10, db / 20); }
@@ -1029,6 +1064,7 @@ async function loadData() {
     if (RT.bands.indexOf(S.band) < 0) S.band = RT.bands.indexOf(143) >= 0 ? 143 : RT.bands[0];
     showTotalParts();
     try { const x = await fetchJSON('cross_data.json'); RT.cross = x.json; RT.hashes.cross_data = x.hash; } catch (e) { RT.cross = null; }
+    fixDuetPair({});                   // a pair the data do not hold (e.g. kappa x CIB with older files): the old default
     buildBandButtons();
     setStatus('Ready');
     syncUI();
@@ -1690,8 +1726,18 @@ function calAt(instrument, sr, f) {
  * Instruments panel) does not apply to the duet: the timbre choice sets the duet's preset.
  */
 function duetVoices() {
-  if (S.duetTimbre === 'instruments') return { timbre: 'instruments', preset: 'musical', A: S.instruments[S.duetA], B: S.instruments[S.duetB] };
+  if (S.duetTimbre === 'instruments') {
+    const a = duetInstrument(S.duetA, null), b = duetInstrument(S.duetB, a);
+    return { timbre: 'instruments', preset: 'musical', A: a, B: b };
+  }
   return { timbre: 'tone', preset: 'analysis', A: DUET_TONE_ID, B: DUET_TONE_ID };
+}
+/** A duet voice's instrument (Instrument voices): the component's; kappa and the unlensed CMB, which have none, take the
+ *  CMB's, or the first other instrument if voice A already plays it (they would fuse). */
+function duetInstrument(c, other) {
+  if (S.instruments[c]) return S.instruments[c];
+  const own = S.instruments.dT_cmblens;
+  return own !== other ? own : INSTRUMENT_IDS.filter(function (i) { return i !== other; })[0];
 }
 function voiceInstruments(kind) {
   if (kind === 'duet') { const d = duetVoices(); return d.A === d.B ? [d.A] : [d.A, d.B]; }
@@ -1763,6 +1809,8 @@ function DuetPlayer(ctx, bus, o) {
   this.ctx = ctx; this.o = o; this.kind = 'duet'; this.clock = o.clock;
   this.duration = sweepPeriod();
   this.A = S.duetA; this.B = S.duetB;
+  // the voices' own bands (the two-band pairs of one component); null: the band buttons' band, read live (S.band)
+  this.bandA = S.duetBandA || null; this.bandB = S.duetBandB || null;
   this.voices = duetVoices();
   this.voiceComp = S.spatial ? 1 : MONO_PAN_COMP;
   this.out = ctx.createGain();
@@ -1790,21 +1838,27 @@ const DUET_CUE_Q = 4;
 DuetPlayer.prototype.ellAt = function (t) { return posToEll(clockPos(this.clock, t)); };
 DuetPlayer.prototype.values = function (ell) {
   const A = this.A, B = this.B, M = model(), sr = this.ctx.sampleRate, V = this.voices;
-  // r, n_modes, sigma_r with the Map noise of the band (S.mapNoise; never added to the sound) and the gate weight s
-  const w = Core.noiseLevel(S.mapNoise, S.band), st = Core.duetStats(RT.cl, RT.cross, A, B, S.band, ell, w);
+  const bA = this.bandA || S.band, bB = this.bandB || S.band;
+  // r, n_modes, sigma_r with the Map noise of each voice's band (S.mapNoise; never added to the sound; none on kappa
+  // and the unlensed CMB, observed in no band: Core.duetStats) and the gate weight s. A two-band pair passes voice B's
+  // band and noise (o); every other pair calls duetStats as before.
+  const w0 = Core.noiseLevel(S.mapNoise, bA), wB0 = Core.noiseLevel(S.mapNoise, bB);
+  const o = bB !== bA ? { bandB: bB, wB: wB0 } : undefined;
+  const st = Core.duetStats(RT.cl, RT.cross, A, B, bA, ell, w0, o), w = st.w;
   const r = st.r, n = st.n, sig = st.sig, s = st.s;
-  const s0 = w > 0 ? Core.duetStats(RT.cl, RT.cross, A, B, S.band, ell, 0).s : s;   // noise-free, for the readout
+  const s0 = w > 0 ? Core.duetStats(RT.cl, RT.cross, A, B, bA, ell, 0, o ? { bandB: bB, wB: 0 } : undefined).s : s;   // noise-free, for the readout
   const iv = Core.duetInterval(r), mix = Core.duetGateMix(s);
   const fA = Core.duetFreq(ell, S.snap);                 // the duet map: 110-880 Hz for every band
   const fB = fA * Math.pow(2, iv.semis / 12);            // always the interval (<= 1760 Hz), never a unison
-  const L = M.duetLevels(A, B, S.band, ell, iv.semis, S.level, S.duetLevel);
+  const L = M.duetLevels(A, B, bA, ell, iv.semis, S.level, S.duetLevel, bB);
   const lA = L.A, lB = L.B, lCue = L.cue;               // B's tone at f_B; the cue (B's stand-in) at the root
   const spread = 0.95 * Core.duetSpread(r, s);
   // cue: white noise (RMS 1/sqrt 3) through the RBJ band-pass, whose white-noise power gain is
   // alpha/(1 + alpha) (Core.rbjBandpassNoiseGain; = pi/2 f0/Q / (sr/2) for f0 << sr), not f0/Q
   const fCue = Math.min(fA, 0.45 * sr), cueRms = lCue.rms * mix.cue;
   const cueGain = MONO_PAN_COMP * cueRms / (Math.sqrt(1 / 3) * Math.sqrt(Core.rbjBandpassNoiseGain(fCue, DUET_CUE_Q, sr)));
-  return { ell: ell, r: r, n: n, sig: sig, s: s, s0: s0, w: w, alpha: st.alpha, beta: st.beta, iv: iv, fA: fA, fB: fB, fCue: fCue, lA: lA, lB: lB, lCue: lCue, mix: mix,
+  return { ell: ell, r: r, n: n, sig: sig, s: s, s0: s0, w: w, wA: st.wA, wB: st.wB, exact: st.exact, twoBand: st.twoBand, bandA: bA, bandB: bB,
+    alpha: st.alpha, beta: st.beta, iv: iv, fA: fA, fB: fB, fCue: fCue, lA: lA, lB: lB, lCue: lCue, mix: mix,
     gA: this.voiceComp * lA.rms / calAt(V.A, sr, fA),
     gB: this.voiceComp * lB.rms * mix.tone / calAt(V.B, sr, fB),
     spread: spread, cueGain: cueGain };
@@ -2058,6 +2112,19 @@ function renderDuration(kind) {
   if (kind === 'freqsweep') return S.sweepSpeed;
   return 12.5;
 }
+/**
+ * The render's file name (without extension). The duet names its pair and bands, e.g. multiprobe_duet_kappa-cib_143GHz_seed42
+ * or, for a two-band pair, multiprobe_duet_tsz_143x353GHz_seed42; every other render multiprobe_<kind>_<method>_<band>GHz_seed<seed>.
+ */
+function renderName(kind) {
+  if (kind === 'duet') {
+    const two = S.duetA === S.duetB && S.duetBandA && S.duetBandB && S.duetBandA !== S.duetBandB;
+    const tag = two ? Core.SHORT[S.duetA] + '_' + S.duetBandA + 'x' + S.duetBandB + 'GHz'
+      : Core.SHORT[S.duetA] + '-' + Core.SHORT[S.duetB] + '_' + (S.duetBandB || S.band) + 'GHz';
+    return 'multiprobe_duet_' + tag + '_seed' + S.seed;
+  }
+  return 'multiprobe_' + kind + '_' + S.method + '_' + S.band + 'GHz_seed' + S.seed;
+}
 async function renderWav() {
   if (!RT.cl) return;
   const btn = $('renderBtn'), kind = renderKind(), sr = 44100, dur = renderDuration(kind);
@@ -2072,7 +2139,7 @@ async function renderWav() {
     p.start(0, 0);
     const buf = await octx.startRendering();
     const wav = Core.encodeWAV([buf.getChannelData(0), buf.getChannelData(1)], sr, S.bitDepth);
-    const name = 'multiprobe_' + kind + '_' + S.method + '_' + S.band + 'GHz_seed' + S.seed;
+    const name = renderName(kind);
     const M = model();
     const sidecar = {
       generator: 'sonifier.html ' + PAGE_VERSION, core_version: Core.VERSION, rendered_at: new Date().toISOString(),
@@ -2123,13 +2190,35 @@ function duetConventions() {
     timbre: V.timbre, preset: V.preset, voices: { A: V.A, B: V.B },
     tone: V.timbre === 'tone' ? { harmonics: D.N_HARM, rolloff_per_harmonic: D.ROLLOFF, body_filters: 'none', calibrated: 'RMS = the voice\'s level (see levels)' } : null,
     calibrated_for_dissonance: V.timbre === 'tone',
+    pair: duetPairConventions(),
     levels: duetLevelConventions(),
     gate: { sigma_r: S.mapNoise === 'none' || !Core.NOISE[S.mapNoise] ? '(1 - r^2)/sqrt(N_modes)'
       : 'sqrt([alpha beta + r^2 (1 + alpha^2/2 + beta^2/2 - 2 alpha - 2 beta + r^2)]/N_modes), alpha = 1 + D^N_l/D^A_l, beta = 1 + D^N_l/D^B_l (stored beam-convolved D_l), D^N_l = l(l+1)(w arcmin)^2/2pi',
+      noise_on: 'observed maps only, each at its own band: kappa and the unlensed CMB (observed in no band) are noise-free (factor 1)',
       map_noise: 'the sidecar\'s map_noise record (Map noise ' + S.mapNoise + ')', closed_below_sigma: 2, equal_power_at_sigma: 2.5, open_at_sigma: 3,
       voice_b_tone_amplitude: 'sqrt(s) x voice B level at f_B', cue_amplitude: 'sqrt(1 - s) x voice B level at f_A',
       cue: 'band-pass noise, Q ' + DUET_CUE_Q + ', centred on f_A', spread: '0.95 (1 - r)/2 s' },
   };
+}
+/** The duet pair as played (sidecar conventions.duet.pair): the menu id, each voice's component, band, whether it is an
+ *  observed map and the white noise its map carries in the gate, and where r comes from. */
+function duetPairConventions() {
+  const id = Core.duetPairId(S.duetA, S.duetB, S.duetBandA, S.duetBandB), P = Core.duetPairById(id);
+  // (a field observed in no band, kappa or the unlensed CMB, has no band: band_ghz null)
+  const voice = function (c, own) {
+    const band = own || S.band, obs = !Core.isUnobserved(c);
+    return { component: c, label: Core.duetVoiceLabel(c), band_ghz: obs ? band : null,
+      band_from: !obs ? 'observed in no band' : own ? 'the pair' : 'the band buttons',
+      observed: obs, noise_uK_arcmin: obs ? Core.noiseLevel(S.mapNoise, band) : 0,
+      units: Core.isDimensionless(RT.cl, c) ? 'dimensionless' : 'muK' };
+  };
+  const A = voice(S.duetA, S.duetBandA), B = voice(S.duetB, S.duetBandB), two = S.duetA === S.duetB && A.band_ghz !== B.band_ghz;
+  return { id: id, label: P ? P.label : null, A: A, B: B,
+    r: two ? 'exact by construction: one map in two bands, r = ' + Core.twoBandR(RT.cl, S.duetA, A.band_ghz, B.band_ghz) +
+        ' (cross_data.json two_band_note); two maps, each with its band\'s noise'
+      : S.duetA === S.duetB ? 'one map: r = 1, sigma_r = 0'
+        : 'cross_data.json pairs[\'' + Core.SHORT[S.duetA] + '-' + Core.SHORT[S.duetB] + '\'] at ' + (S.duetBandB || S.band) + ' GHz, interpolated in ln l',
+    data_levels: Core.duetDataLevels(RT.cl, S.duetA, S.duetB) ? 'available' : 'not for this pair: kappa is dimensionless (common level)' };
 }
 /** The Map noise as used (sidecar map_noise and conventions.duet.gate.map_noise): the setting, w per band of the data,
  *  the SO band each band takes, the source; never added to the sound. */
@@ -2137,17 +2226,26 @@ function noiseConventions() {
   const N = Core.NOISE[S.mapNoise] || Core.NOISE.none, w = {}, so = {};
   for (const b of RT.bands) { w[b] = Core.noiseLevel(S.mapNoise, b); so[b] = Core.noiseSoBand(b); }
   return { setting: S.mapNoise, label: N.label, white_noise_uK_arcmin: w, so_band: N.w ? so : null, source: N.w ? Core.NOISE_SOURCE : null,
-    applies_to: 'the duet sigma_r and its gate only (the sky views: the equalized-per-map scale); never added to the sound',
+    applies_to: 'the duet sigma_r and its gate only, on observed maps (kappa and the unlensed CMB carry none; the sky views: the scaled-per-map scale); never added to the sound',
     model: N.w ? 'white only (SO\'s atmospheric 1/f term, l_knee = 1000, alpha_knee = -3.5, Ade et al. 2019 Sec. 2.2 Eq. 1, is ' +
       'omitted, so the gate is optimistic at l below ~1000), temperature, CMB thermodynamic units, not beam-convolved (set against ' +
       'the simulation\'s 2 arcmin beam, not SO\'s per-band beams), independent in each map; n_modes full sky (SO f_sky = 0.4 not ' +
       'applied); bands above 280 GHz take the 280 GHz level as a placeholder' : 'noise-free maps' };
 }
+/**
+ * Whether the duet plays at the common level: Common level chosen, or a pair without data levels (a kappa pair: kappa
+ * is dimensionless, so the duet plays at the common level whatever S.duetLevel, which is kept for the other pairs;
+ * Core LevelModel.duetLevels marks such levels forced). Used for every text and record of the level as played.
+ */
+function duetCommonLevel() {
+  return S.duetLevel !== 'data' || (!!RT.cl && !Core.duetDataLevels(RT.cl, S.duetA, S.duetB));
+}
 /** The duet's level convention as played (sidecar conventions.duet.levels). */
 function duetLevelConventions() {
-  const D = Core.DUET, common = S.duetLevel !== 'data';
+  const D = Core.DUET, common = duetCommonLevel(), forced = common && S.duetLevel === 'data';
   return {
     mode: common ? 'common' : 'data',
+    forced: forced ? 'dimensionless: kappa has no level in muK, so this pair plays at the common level (Data levels kept for the other pairs)' : null,
     common_db_re_L_REF: D.COMMON_DB, common_rms: Core.L_REF * Math.pow(10, D.COMMON_DB / 20),
     data_level_mode: common ? null : S.level,
     rule: common ? 'voice A, voice B and the noise cue all at ' + D.COMMON_DB + ' dB re L_REF (constant; loudness carries no data)'
@@ -2170,7 +2268,8 @@ function downloadBlob(blob, name) {
 const ENUMS = {
   method: ['noise', 'additive', 'layers', 'instruments', 'duet'], stereo: ['mono', 'comp', 'freq'],
   level: ['absolute', 'equalized'], beam: ['observed', 'deconvolved'], windowOct: [0.25, 0.5, 1],
-  voicePreset: ['analysis', 'musical'], duetA: Core.VOICED, duetB: Core.VOICED, duetTimbre: ['tone', 'instruments'],
+  // voice A may be kappa, voice B the unlensed CMB (Core.DUET_PAIRS); fixDuetPair keeps the pair one of the menu's
+  voicePreset: ['analysis', 'musical'], duetA: Core.VOICED.concat(['kappa']), duetB: Core.VOICED.concat(['dT_cmbunl']), duetTimbre: ['tone', 'instruments'],
   duetLevel: Core.DUET_LEVELS, mapNoise: Core.NOISE_MODES,
   additiveSpacing: ['semitone', 'grid'], bitDepth: [16, 24],
 };
@@ -2195,21 +2294,68 @@ function applySettings(obj) {
   S.sweepSpeed = Core.clamp(Math.round(S.sweepSpeed), 2, 30);
   S.monitorDb = Core.clamp(Math.round(S.monitorDb), -40, 12);
   if (RT.monitor) RT.monitor.gain.value = dbToGain(S.monitorDb);
+  fixDuetPair(src);
 }
 /**
- * Load a JSON sidecar (Load settings): its settings through applySettings. A sidecar holds every setting, so one without
- * mapNoise was rendered before the Map noise existed, i.e. with noise-free maps: it loads as 'none' and reproduces its
- * render (a Share link without the key opens at the default instead).
+ * Keep the duet pair one of the Pair menu's (Core.duetPairId) and one the data hold (Core.duetPairAvailable; not checked
+ * before the data load). A voice band on a pair without them is dropped first (e.g. voice A set to the CIB on the tSZ
+ * 143 x 353 GHz pair: CIB x tSZ in one band). Then a voice the settings src name keeps its value and its partner
+ * follows (voice A first): kappa takes the CIB, the unlensed CMB the lensed CMB, and an observed voice drops an
+ * unobserved partner for the old default's (Core.DUET_LEGACY_PAIR). Anything else falls back to the old default pair.
  */
+function fixDuetPair(src) {
+  src = src || {};
+  const ok = function () {
+    const id = Core.duetPairId(S.duetA, S.duetB, S.duetBandA, S.duetBandB);
+    return !!id && (!RT.cl || Core.duetPairAvailable(RT.cl, RT.cross, id));
+  };
+  S.duetBandA = Math.round(Number(S.duetBandA)) || 0; S.duetBandB = Math.round(Number(S.duetBandB)) || 0;
+  if (ok()) return;
+  S.duetBandA = 0; S.duetBandB = 0;
+  if (ok()) return;
+  const L = Core.DUET_LEGACY_PAIR, partner = { kappa: 'dT_cib', dT_cmbunl: 'dT_cmblens' };
+  if ('duetA' in src || !('duetB' in src)) S.duetB = partner[S.duetA] || L.B;
+  else S.duetA = partner[S.duetB] || L.A;
+  if (ok()) return;
+  S.duetA = L.A; S.duetB = L.B;
+}
+/**
+ * The settings a Share link stands for. In Duet mode a link without duetA or duetB was made before kappa x CIB became
+ * the default (2026-12-27): the missing voice is the old default's (Core.DUET_LEGACY_PAIR, CMB x tSZ), so an old link
+ * plays the pair it played (#s={"method":"duet"} is CMB x tSZ). shareParams always writes both in Duet mode, so every new
+ * duet link names its pair (the paper's tSZ x CIB fragments, which name both, are written as printed).
+ */
+function linkSettings(obj) {
+  if (!obj || typeof obj !== 'object' || obj.method !== 'duet') return obj;
+  const L = Core.DUET_LEGACY_PAIR, out = Object.assign({}, obj);
+  if (!('duetA' in out)) out.duetA = L.A;
+  if (!('duetB' in out)) out.duetB = L.B;
+  return out;
+}
+/** What a Share link leaves out for setting k: its default; nothing for the duet voices in Duet mode (linkSettings). */
+function linkBase(k) {
+  if (S.method === 'duet' && (k === 'duetA' || k === 'duetB')) return undefined;
+  return DEFAULTS[k];
+}
+/**
+ * Load a JSON sidecar (Load settings): its settings through applySettings. A sidecar holds every setting, so a key it
+ * lacks did not exist when it was rendered, and it loads as what that render used: mapNoise 'none' (rendered before the
+ * Map noise existed, i.e. with noise-free maps) and duetBandA/duetBandB 0 (rendered before the two-band pairs, i.e. both
+ * voices at the band buttons' band). So an old sidecar reproduces its render whatever pair is active (a Share link
+ * without the keys opens at the defaults instead).
+ */
+const SIDECAR_MISSING = { mapNoise: 'none', duetBandA: 0, duetBandB: 0 };
 function applySidecar(obj) {
-  if (obj && typeof obj === 'object' && obj.settings && typeof obj.settings === 'object' && !('mapNoise' in obj.settings)) {
-    obj = Object.assign({}, obj, { settings: Object.assign({ mapNoise: 'none' }, obj.settings) });
+  if (obj && typeof obj === 'object' && obj.settings && typeof obj.settings === 'object') {
+    const fill = {};
+    for (const k of Object.keys(SIDECAR_MISSING)) if (!(k in obj.settings)) fill[k] = SIDECAR_MISSING[k];
+    if (Object.keys(fill).length) obj = Object.assign({}, obj, { settings: Object.assign(fill, obj.settings) });
   }
   applySettings(obj);
 }
 function shareParams() {
   const diff = {};
-  for (const k of Object.keys(DEFAULTS)) if (JSON.stringify(S[k]) !== JSON.stringify(DEFAULTS[k])) diff[k] = S[k];
+  for (const k of Object.keys(DEFAULTS)) if (JSON.stringify(S[k]) !== JSON.stringify(linkBase(k))) diff[k] = S[k];
   return 's=' + encodeURIComponent(JSON.stringify(diff));
 }
 /** Show html on a button for ms, then its own label again (repeated clicks keep the original label). */
@@ -2234,14 +2380,15 @@ function applyShareParams() {
   // v2 links: s = JSON of the settings that differ from the defaults. v1 links: c, f, m, s (the stereo
   // mode: 'mono', 'comp' or 'freq'), lo, hi.
   const v1Stereo = sv != null && ENUMS.stereo.indexOf(sv) >= 0;
-  if (sv && !v1Stereo) { try { applySettings(JSON.parse(sv)); } catch (e) { console.warn('bad share link', e); } }
+  if (sv && !v1Stereo) { try { applySettings(linkSettings(JSON.parse(sv))); } catch (e) { console.warn('bad share link', e); } }
   if (p.get('c') != null) S.comps = p.get('c').split(',').filter(function (c) { return COMP_ORDER.indexOf(c) >= 0; });
   if (p.get('f')) S.band = parseInt(p.get('f'), 10);
   if (p.get('m')) S.method = p.get('m');
   if (v1Stereo) S.stereo = sv;
   if (p.get('lo')) S.ellMin = parseInt(p.get('lo'), 10);
   if (p.get('hi')) S.ellMax = parseInt(p.get('hi'), 10);
-  if (p.get('c') != null || p.get('f') || v1Stereo || p.get('m') || p.get('lo') || p.get('hi')) applySettings({});
+  // (a v1 link names no duet voices: in Duet mode they are the old default's, as in any link without them)
+  if (p.get('c') != null || p.get('f') || v1Stereo || p.get('m') || p.get('lo') || p.get('hi')) applySettings(p.get('m') === 'duet' ? linkSettings({ method: 'duet' }) : {});
 }
 /**
  * Reset to defaults: DEFAULTS through the same path as a loaded sidecar (applySettings, then settingsChanged, which
@@ -2279,7 +2426,7 @@ function settingsSig(obj) {
   for (const k of Object.keys(DEFAULTS)) if (k !== 'monitorDb' && k in obj && JSON.stringify(obj[k]) !== JSON.stringify(DEFAULTS[k])) d[k] = obj[k];
   return JSON.stringify(d);
 }
-function demoSig(d) { if (d.sig == null) d.sig = settingsSig(JSON.parse(d.frag.slice(3))); return d.sig; }
+function demoSig(d) { if (d.sig == null) d.sig = settingsSig(linkSettings(JSON.parse(d.frag.slice(3)))); return d.sig; }
 /** The demo is playing: its button's action runs, with its settings. */
 function demoPlaying(id) {
   const d = DEMOS[id];
@@ -2297,7 +2444,7 @@ function applyDemoSettings(d) {
     }
   } catch (e) { /* no history (e.g. a sandboxed frame): the same settings, without the address */ }
   if (viaLink) applyShareParams();
-  else applySettings(JSON.parse(d.frag.slice(3)));
+  else applySettings(linkSettings(JSON.parse(d.frag.slice(3))));
   applySettings({ monitorDb: keepDb });
 }
 /** Roving tabindex of the 'Start here' toolbar: the chip last focused or used is its one Tab stop. */
@@ -2504,6 +2651,10 @@ function drawSpectrum() {
   const comps = duetPlot ? (S.duetA === S.duetB ? [S.duetA] : [S.duetA, S.duetB]) : activeComps();
   const mixHeard = comps.length > 1 && !duetPlot && !voicesPlot;
   const band = activeBand(), ell = RT.cl.ell;
+  // the duet's voices as drawn bold (duetPlotVoices): a pair in the band of the band buttons draws its components in
+  // the loop below, as before; the other pairs draw their voices after it, each in its own band (kappa, dimensionless,
+  // is not on this muK^2 axis; the unlensed CMB and a two-band pair's voice B are dashed)
+  const dv = duetPlot ? duetPlotVoices(band) : null, ownVoices = !!dv && dv.own;
   function line(D, color, width, alpha, dash) {
     ctx.globalAlpha = alpha; ctx.strokeStyle = color; ctx.lineWidth = width; ctx.setLineDash(dash || []);
     ctx.beginPath();
@@ -2518,9 +2669,10 @@ function drawSpectrum() {
   for (const c of COMP_ORDER) {
     const D = plotSpectrum([c], band);
     if (!D) continue;
-    const on = comps.indexOf(c) >= 0;
+    const on = comps.indexOf(c) >= 0 && !ownVoices;
     line(D, COLORS[c], on ? 2 : 0.8, on ? 1 : 0.15, c === 'T_tot' ? [6, 4] : null);
   }
+  if (ownVoices) for (const v of dv.voices) { const D = plotSpectrum([v.comp], v.band); if (D) line(D, COLORS[v.comp], 2, 1, v.dash); }
   // the mix as heard; the duet does not mix its probes and Instruments voice them apart, so they have none
   if (mixHeard) { const Dm = plotSpectrum(comps, band); if (Dm) line(Dm, '#ffffff', 1.4, 0.85, [3, 3]); }
   // sweep cursor and the applied window (the duet reads r_l at the cursor: no window)
@@ -2542,8 +2694,9 @@ function drawSpectrum() {
     }
     ctx.strokeStyle = PLOT_INK.cursor; ctx.lineWidth = 1.5;
     ctx.beginPath(); ctx.moveTo(xs, pad.top); ctx.lineTo(xs, pad.top + pH); ctx.stroke();
-    for (const c of comps) {
-      const D = plotSpectrum([c], band);
+    const dots = ownVoices && p.kind === 'duet' ? dv.voices : comps.map(function (c) { return { comp: c, band: band }; });
+    for (const v of dots) {
+      const c = v.comp, D = plotSpectrum([c], v.band);
       if (!D) continue;
       const d = Core.dlAt(Core.gridOf(RT.cl), D, se);
       if (d > 0) { ctx.fillStyle = COLORS[c]; ctx.beginPath(); ctx.arc(xs, yOf(d), 5, 0, 2 * Math.PI); ctx.fill(); ctx.strokeStyle = '#fff'; ctx.lineWidth = 1.5; ctx.stroke(); }
@@ -2555,6 +2708,28 @@ function drawSpectrum() {
   ctx.globalAlpha = 1;
   // the legend is the component chips above the plot (it used to be drawn here, over the CMB curve on phones)
   syncLegend(comps, mixHeard, duetPlot);
+}
+/**
+ * The duet's voices on the plot: { own, voices: [{ comp, band, dash }] }. own is false for two observed components in the
+ * band of the band buttons (the plot loop draws them, as before); otherwise each voice in its own band, without kappa
+ * (dimensionless: not on the muK^2 axis), the unlensed CMB dashed, and a two-band pair's voice B dashed.
+ */
+function duetPlotVoices(band) {
+  const id = Core.duetPairId(S.duetA, S.duetB, S.duetBandA, S.duetBandB);
+  if (id === 'one-band' || !id) return { own: false, voices: [] };
+  const out = [];
+  const add = function (c, b, dash) { if (!Core.isDimensionless(RT.cl, c)) out.push({ comp: c, band: b || band, dash: dash ? [5, 3] : null }); };
+  add(S.duetA, S.duetBandA, false);
+  add(S.duetB, S.duetBandB, S.duetB === 'dT_cmbunl' || S.duetA === S.duetB);
+  return { own: true, voices: out };
+}
+/** The note under the plot in Duet mode (#legendNote): what the fill and checks mean, and how this pair is drawn. */
+function legendNoteHTML() {
+  let t = 'Legend: voices A and B are filled (drawn bold); a &#10003; marks the components Build-Up and &nu;-Sweep play in this mode.';
+  if (S.duetA === 'kappa') t += ' &kappa; is dimensionless, so it is not on this &mu;K&sup2; plot.';
+  if (S.duetB === 'dT_cmbunl') t += ' The unlensed CMB has no chip; it is drawn dashed.';
+  if (S.duetBandB && S.duetA === S.duetB) t += ' Voice B (' + S.duetBandB + '&nbsp;GHz) is drawn dashed over voice A (' + S.duetBandA + '&nbsp;GHz).';
+  return t;
 }
 /**
  * The component chips are the plot's legend. data-plot = 'on' marks the curves drawn bold: the selection, or in the
@@ -2576,6 +2751,7 @@ function syncLegend(comps, mix, duetPlot) {
   if (mk.hidden !== !mix) mk.hidden = !mix;
   if (mn && mn.hidden !== !mix) mn.hidden = !mix;
   if (note.hidden !== !duetPlot) note.hidden = !duetPlot;
+  if (duetPlot) { const t = legendNoteHTML(); if (RT.legendNoteShown !== t) { RT.legendNoteShown = t; note.innerHTML = t; } }   // (a browser serializes the entities back)
 }
 function drawIsoHelp() {
   const canvas = $('isoCanvas'), ctx = canvas.getContext('2d');
@@ -2632,7 +2808,13 @@ function syncUI() {
   document.querySelectorAll('.beam-btn').forEach(function (b) { setPressed(b, b.dataset.beam === S.beam); });
   document.querySelectorAll('.voice-preset-btn').forEach(function (b) { setPressed(b, b.dataset.vpreset === S.voicePreset); });
   document.querySelectorAll('.duet-timbre-btn').forEach(function (b) { setPressed(b, b.dataset.dtimbre === S.duetTimbre); });
-  document.querySelectorAll('.duet-level-btn').forEach(function (b) { setPressed(b, b.dataset.dlevel === S.duetLevel); });
+  // kappa has no level in muK: with a kappa pair the duet plays at the common level whatever S.duetLevel (kept for the
+  // other pairs), so Common level shows pressed and Data levels is disabled (Core.duetDataLevels; duetLead says why)
+  const dataOk = !RT.cl || Core.duetDataLevels(RT.cl, S.duetA, S.duetB), dLevel = dataOk ? S.duetLevel : 'common';
+  document.querySelectorAll('.duet-level-btn').forEach(function (b) {
+    setPressed(b, b.dataset.dlevel === dLevel);
+    if (b.dataset.dlevel === 'data') { b.disabled = !dataOk; if (dataOk) b.removeAttribute('aria-disabled'); else b.setAttribute('aria-disabled', 'true'); }
+  });
   document.querySelectorAll('.map-noise-btn').forEach(function (b) { setPressed(b, b.dataset.mapNoise === S.mapNoise); });
   document.querySelectorAll('.preset-btn').forEach(function (b) {
     const pal = PALETTES[b.dataset.preset];
@@ -2651,7 +2833,7 @@ function syncUI() {
   $('additiveSpacing').value = S.additiveSpacing;
   for (const id of ['instCmb', 'instTsz', 'instCib', 'instKsz']) { const el = $(id); el.value = S.instruments[el.dataset.comp]; }
   $('snapScale').checked = S.snap; $('duetSnap').checked = S.snap;    // one setting, shown in both panels
-  $('duetA').value = S.duetA; $('duetB').value = S.duetB;
+  syncDuetPair();
   $('ellMinSlider').value = S.ellMin; $('ellMinVal').textContent = S.ellMin;
   $('ellMaxSlider').value = S.ellMax; $('ellMaxVal').textContent = S.ellMax;
   $('volumeSlider').value = S.monitorDb; $('volumeVal').textContent = (S.monitorDb > 0 ? '+' : '') + S.monitorDb + ' dB';
@@ -2678,6 +2860,44 @@ function syncUI() {
   drawSpectrum();
 }
 function setHTML(id, html) { const el = $(id); if (el && el.innerHTML !== html) el.innerHTML = html; }
+/**
+ * The Pair menu and voices A and B (the two selects show only for 'Two components in one band'), from S. RT.oneBand
+ * keeps the last such pair, which that option brings back (at first the paper's tSZ x CIB). The menu's options are
+ * disabled when the data lack what a pair needs.
+ */
+function syncDuetPair() {
+  const id = Core.duetPairId(S.duetA, S.duetB, S.duetBandA, S.duetBandB) || 'one-band';
+  if (id === 'one-band' && Core.VOICED.indexOf(S.duetA) >= 0 && Core.VOICED.indexOf(S.duetB) >= 0) RT.oneBand = { A: S.duetA, B: S.duetB };
+  const sel = $('duetPair');
+  sel.value = id;
+  if (sel.options) Array.prototype.forEach.call(sel.options, function (o) { o.disabled = !!RT.cl && !Core.duetPairAvailable(RT.cl, RT.cross, o.value); });
+  $('duetAB').hidden = id !== 'one-band';
+  $('duetA').value = RT.oneBand.A; $('duetB').value = RT.oneBand.B;
+  setHTML('duetPairNote', duetPairNote());
+}
+/** The Pair menu's choice: the pair's voices and bands; 'one-band' brings back the last two components in one band. */
+function setDuetPair(id) {
+  const p = Core.duetPairById(id);
+  if (!p) return;
+  if (id === 'one-band') { S.duetA = RT.oneBand.A; S.duetB = RT.oneBand.B; S.duetBandA = 0; S.duetBandB = 0; }
+  else { S.duetA = p.A; S.duetB = p.B; S.duetBandA = p.bandA || 0; S.duetBandB = p.bandB || 0; }
+}
+/**
+ * One plain line under the Pair menu: which voice has no map noise, an exact pair, fixed bands (empty for one band).
+ * With Map noise Off no map has noise, and the line says so.
+ */
+function duetPairNote() {
+  const id = Core.duetPairId(S.duetA, S.duetB, S.duetBandA, S.duetBandB), on = !!(Core.NOISE[S.mapNoise] && Core.NOISE[S.mapNoise].w);
+  const other = function (name) { return on ? 'the ' + name + ' has its band&rsquo;s.' : 'with Map noise Off, the ' + name + ' has none either.'; };
+  const bands = on ? 'Each band has its own map noise.' : 'With Map noise Off, neither band has map noise.';
+  switch (id) {
+    case 'kappa-cib': return '&kappa; is the CMB lensing convergence. It is observed in no band, so it has no map noise; ' + other('CIB');
+    case 'cmblens-cmbunl': return 'The unlensed CMB is observed in no band, so it has no map noise; ' + other('lensed CMB');
+    case 'cmb-143-353': return 'One map in two bands, so r = +1 exactly, by construction. ' + bands + ' The band buttons do not change this pair.';
+    case 'tsz-143-353': return 'One map in two bands on either side of the tSZ null, so r = &minus;1 exactly, by construction. ' + bands + ' The band buttons do not change this pair.';
+    default: return '';
+  }
+}
 
 // ---------------------------------------------------------------------------
 // Closed panels: each <summary> lists, as chips, every setting inside the panel that differs from DEFAULTS, so a
@@ -2748,7 +2968,7 @@ function levelLead() {
   let s = S.level === 'absolute'
     ? '<b>Absolute</b>: one reference for every component, band and selection, so levels compare.'
     : '<b>Equalized</b>: each selection at its own maximum over the bands; levels do not compare between selections.';
-  if (S.method === 'duet' && S.duetLevel !== 'data') s += ' In the Duet these apply only with <b>Data levels</b>.';
+  if (S.method === 'duet' && duetCommonLevel()) s += ' In the Duet these apply only with <b>Data levels</b>.';
   if (!RT.cross) s += ' <b class="warn">cross_data.json missing: mixes have no cross terms, the Duet has no r.</b>';
   return s;
 }
@@ -2765,14 +2985,18 @@ function duetLead() {
   const ladder = Core.DUET_LADDER.map(function (r) { return r.name; }).join(' &rarr; ');
   return 'Voice B plays an interval above voice A: ' + ladder + ' as r goes from +1 to &minus;1. Where r is not significant you hear one tone and a noise cue.' +
     (duetVoices().timbre === 'tone' ? '' : ' <b class="warn">Instrument voices: decorative, not calibrated for dissonance.</b>') +
-    (S.duetLevel === 'data' ? ' <b class="warn">Data levels: voice B or its cue may be inaudible where one component is much weaker.</b>' : '');
+    (S.duetLevel !== 'data' ? '' : !RT.cl || Core.duetDataLevels(RT.cl, S.duetA, S.duetB)
+      ? ' <b class="warn">Data levels: voice B or its cue may be inaudible where one component is much weaker.</b>'
+      : ' &kappa; has no level in &mu;K (it is dimensionless), so this pair plays at the common level.');
 }
 /** The tSZ null line (#tszNullNote): shown while the tSZ is selected (or a Duet voice) at a band at the tSZ null (217 GHz). */
 function tszNullNote() {
   const el = $('tszNullNote');
   if (!el) return;
   const duet = S.method === 'duet';
-  const on = (duet ? (S.duetA === 'dT_tsz' || S.duetB === 'dT_tsz') : S.comps.indexOf('dT_tsz') >= 0) && Core.isTszNull(S.band);
+  // (in the Duet: a tSZ voice in a band at the null; the two-band pairs fix their voices' bands, 143 and 353 GHz)
+  const on = duet ? (S.duetA === 'dT_tsz' && Core.isTszNull(S.duetBandA || S.band)) || (S.duetB === 'dT_tsz' && Core.isTszNull(S.duetBandB || S.band))
+    : S.comps.indexOf('dT_tsz') >= 0 && Core.isTszNull(S.band);
   const html = on ? '<b>' + S.band + '&nbsp;GHz: the tSZ null</b>, where it almost vanishes.' : '';
   if (RT.tszNullShown !== html) { RT.tszNullShown = html; el.innerHTML = html; }   // (a browser serializes &nbsp; back)
   el.hidden = !html;
@@ -2807,11 +3031,15 @@ function duetMapText() {
     (S.snap ? '; snapped to the A-minor pentatonic scale' : '') + '); voice B at most an octave above (&le; ' + Math.round(top) + ' Hz). ' +
     (V.timbre === 'tone'
       ? 'Timbre: both voices play one harmonic tone (' + D.N_HARM + ' harmonics, amplitude &times;' + D.ROLLOFF + ' per harmonic, no body filters), sustained; each voice&rsquo;s RMS is calibrated. '
-      : '<b style="color:var(--warn)">Timbre: instrument voices (' + COMP_LABELS[S.duetA] + ' ' + V.A + ', ' + COMP_LABELS[S.duetB] + ' ' + V.B +
+      : '<b style="color:var(--warn)">Timbre: instrument voices (' + duetVoiceName('A') + ' ' + V.A + ', ' + duetVoiceName('B') + ' ' + V.B +
         '; set in the Instruments panel), Musical preset: decorative, not calibrated for dissonance.</b> ') + duetLevelText();
 }
 /** The duet's level mode, as played. */
 function duetLevelText() {
+  if (S.duetLevel === 'data' && RT.cl && !Core.duetDataLevels(RT.cl, S.duetA, S.duetB)) {
+    return 'Levels: <b>common level</b>, both voices and the noise cue at ' + fmtDb(Core.DUET.COMMON_DB) + ' dB re REF<sub>voice</sub>: ' +
+      '&kappa; is dimensionless, so Data levels do not apply to this pair.';
+  }
   if (S.duetLevel !== 'data') {
     return 'Levels: <b>common level</b>, both voices and the noise cue at ' + fmtDb(Core.DUET.COMMON_DB) + ' dB re REF<sub>voice</sub> (constant; loudness carries no data)' +
       (S.loudComp ? ', each weighted by the loudness compensation at its own pitch (at most 0 dB)' : '') + '.';
@@ -2854,7 +3082,7 @@ function levelNote() {
   if (S.logVolume) s += ' Log volume: dB-linear, floor &minus;60 dB re REF.';
   if (S.loudComp) s += ' Loudness compensation on (ISO 226:2003, 60 phon, boost &le; +30 dB); REF is recomputed on the compensated spectra.';
   s += S.beam === 'deconvolved' ? ' Beam-deconvolved spectra (D/B&sup2;).' : ' Observed spectra (2&prime; beam).';
-  if (S.method === 'duet' && S.duetLevel !== 'data') s += ' <b>Duet: common level</b> (' + fmtDb(Core.DUET.COMMON_DB) +
+  if (S.method === 'duet' && duetCommonLevel()) s += ' <b>Duet: common level</b> (' + fmtDb(Core.DUET.COMMON_DB) +
     ' dB re REF<sub>voice</sub> for both voices); Absolute/Equalized and log volume apply to the Duet only with <b>Data levels</b>.';
   if (!RT.cross) s += ' <b>cross_data.json missing: mixes have no cross terms, the Duet has no r.</b>';
   return s;
@@ -2945,8 +3173,9 @@ function updateReadouts() {
     const ell = p.ellAt(now), v = p.values(ell);
     duetReadout(v, p);
     const common = v.lA.mode === 'common';
-    txt = COMP_LABELS[p.A] + ' ' + fmtDb(v.lA.db) + ' dB, ' + COMP_LABELS[p.B] + ' ' +
-      fmtDb(v.lB.db) + ' dB re REF<sub>voice</sub>' + (common ? ' (common level: loudness carries no data)'
+    txt = duetVoiceName('A', p) + ' ' + fmtDb(v.lA.db) + ' dB, ' + duetVoiceName('B', p) + ' ' +
+      fmtDb(v.lB.db) + ' dB re REF<sub>voice</sub>' + (common ? ' (common level: loudness carries no data' +
+        (v.lA.forced ? '; &kappa; is dimensionless, so Data levels do not apply' : '') + ')'
         : S.level === 'equalized' ? ' (data levels, equalized per voice)' : ' (data levels)') + '.' +
       (!common && Math.abs(v.lA.db - v.lB.db) > 20 ? ' The voices differ by ' + Math.abs(v.lA.db - v.lB.db).toFixed(0) +
         ' dB, so the fainter one is probably masked: choose <b>Common level</b> to hear the interval.' : '');
@@ -2961,10 +3190,45 @@ function updateReadouts() {
 // Duet readout under the plot (#duetReadout) and the r bar: what DuetPlayer.values() computes for the cursor's l
 // (r and sigma_r, the gate weight s, the ladder's interval), shown as it is; nothing is recomputed here.
 // ---------------------------------------------------------------------------
-/** The pair as played: each voice with its data-colour swatch, and the band. */
-function duetPairHTML(A, B) {
-  const v = function (c) { return '<span class="sw" data-comp="' + c + '" aria-hidden="true"></span><b>' + COMP_LABELS[c] + '</b>'; };
-  return '<span class="df df--pair">' + v(A) + ' &times; ' + v(B) + ' <span class="df__sub">at ' + S.band + '&nbsp;GHz</span></span>';
+/**
+ * A duet voice's name ('A' or 'B') as the readouts write it: the component (COMP_LABELS; kappa 'κ', 'unlensed CMB'),
+ * 'lensed CMB' beside the unlensed one, and its band when the two voices have their own (a two-band pair). p: the
+ * duet player (its pair and bands), or the settings when omitted.
+ */
+function duetVoiceName(which, p, noBand) {
+  const A = p ? p.A : S.duetA, B = p ? p.B : S.duetB, c = which === 'A' ? A : B, own = duetVoiceBand(which, p);
+  const name = c === 'dT_cmblens' && (A === 'dT_cmbunl' || B === 'dT_cmbunl') ? 'lensed CMB' : Core.duetVoiceLabel(c);
+  return name + (own && !noBand ? ' at ' + own + '&nbsp;GHz' : '');
+}
+/** A duet voice's own band (a two-band pair), or 0: the band buttons' band. p: the duet player, or the settings. */
+function duetVoiceBand(which, p) {
+  return (p ? (which === 'A' ? p.bandA : p.bandB) : (which === 'A' ? S.duetBandA : S.duetBandB)) || 0;
+}
+/** The pair as played: each voice with its data-colour swatch, and the band (each voice's own, for a two-band pair). */
+function duetPairHTML(A, B, p) {
+  const own = !!duetVoiceBand('B', p);
+  const v = function (c, which) {
+    return '<span class="sw" data-comp="' + c + '" aria-hidden="true"></span><b>' + duetVoiceName(which, p, true) + '</b>' +
+      (own ? ' <span class="df__band">at ' + duetVoiceBand(which, p) + '&nbsp;GHz</span>' : '');
+  };
+  return '<span class="df df--pair">' + v(A, 'A') + ' &times; ' + v(B, 'B') + (own ? '' : ' <span class="df__sub">at ' + S.band + '&nbsp;GHz</span>') + '</span>';
+}
+/**
+ * The new pairs' words in the readout (one-band pairs of observed components keep theirs): sub, after r in the
+ * correlation field (exact by construction, N_modes), and note, a plain sentence appended to the line under the fields
+ * (where the map noise is: none on kappa and the unlensed CMB; each band its own for a two-band pair).
+ */
+function duetNoiseText(v, p) {
+  const parts = [], lab = Core.NOISE[S.mapNoise] ? Core.NOISE[S.mapNoise].label : '';
+  if (v.exact && v.twoBand) parts.push('exact by construction');
+  if (v.n && isFinite(v.sig) && v.sig) parts.push('N<sub>modes</sub> &asymp; ' + Math.round(v.n));
+  const free = Core.isUnobserved(p.A) ? p.A : Core.isUnobserved(p.B) ? p.B : null;
+  let note = '';
+  if (free) {
+    const name = free === 'kappa' ? '&kappa;' : 'The ' + duetVoiceName(free === p.A ? 'A' : 'B', p), other = duetVoiceName(free === p.A ? 'B' : 'A', p);
+    note = name + ' has no map noise' + (v.w > 0 ? '; the ' + other + ' has ' + lab + ' noise.' : '.');
+  } else if (v.twoBand && v.w > 0) note = 'Two maps, each with its band&rsquo;s ' + lab + ' noise.';
+  return { sub: parts.length ? ' <span class="df__sub">(' + parts.join(', ') + ')</span>' : '', note: note };
 }
 /** The r bar's rungs, left (r = -1) to right (r = +1), from Core.DUET_LADDER (idx 0 = the top rung, r > 0.5). */
 function buildRbar() {
@@ -3002,11 +3266,15 @@ function duetReadout(v, p) {
   const note = v.s <= 0 ? 'r is <b>not significant</b> (' + (sig ? '|r| &lt; 2&sigma;' : v.n ? 'no signal in one map' : 'no data') +
       (byNoise ? ' with the ' + Core.NOISE[S.mapNoise].label + ' noise; it would be without noise' : '') + '): one tone + noise cue (voice B replaced)'
     : v.s < 1 ? 'Voice B&rsquo;s ' + v.iv.name + ' fades in over the noise cue (' + (2 + v.s).toFixed(1) + '&sigma;; full at 3&sigma;).'
-      : 'Significant (|r| &ge; 3&sigma;): voice B plays the ' + v.iv.name + ' above voice A.';
-  const html = duetFields(duetPairHTML(p.A, p.B), '&asymp; <b>' + Math.round(v.ell) + '</b>',
-    'r = <b>' + fmtR + '</b>' + (sig ? ' &plusmn; ' + sig.toFixed(3) + ' <span class="df__sub">(N<sub>modes</sub> &asymp; ' + Math.round(v.n) +
-      (v.w > 0 ? ', ' + Core.NOISE[S.mapNoise].label + ' noise' : '') + ')</span>' : ''),
-    v.s > 0 ? '<b>' + v.iv.name + '</b>' : 'none', gate, note);
+      : v.exact && v.twoBand && !sig ? 'Exact by construction: voice B plays the ' + v.iv.name + ' above voice A.'
+        : 'Significant (|r| &ge; 3&sigma;): voice B plays the ' + v.iv.name + ' above voice A.';
+  // one-band pairs of observed components: the field as before; the other pairs say where the noise is (duetNoiseText)
+  const plainPair = !v.twoBand && !Core.isUnobserved(p.A) && !Core.isUnobserved(p.B), nt = plainPair ? null : duetNoiseText(v, p);
+  const rTxt = plainPair ? (sig ? ' &plusmn; ' + sig.toFixed(3) + ' <span class="df__sub">(N<sub>modes</sub> &asymp; ' + Math.round(v.n) +
+      (v.w > 0 ? ', ' + Core.NOISE[S.mapNoise].label + ' noise' : '') + ')</span>' : '')
+    : (sig ? ' &plusmn; ' + sig.toFixed(3) : '') + nt.sub;
+  const html = duetFields(duetPairHTML(p.A, p.B, p), '&asymp; <b>' + Math.round(v.ell) + '</b>',
+    'r = <b>' + fmtR + '</b>' + rTxt, v.s > 0 ? '<b>' + v.iv.name + '</b>' : 'none', gate, note + (nt && nt.note ? ' ' + nt.note : ''));
   if ($('duetReadout').innerHTML !== html) $('duetReadout').innerHTML = html;
   setRbar(v.r, sig, v.s, v.iv.idx);
 }
@@ -3053,7 +3321,7 @@ function updateMeter() {
 function statusLine() {
   const k = RT.kind, comps = activeComps().map(function (c) { return COMP_LABELS[c]; }).join(' + ') || 'nothing selected';
   const mode = { play: 'Playing', sweep: 'l sweep', instruments: 'Instruments', duet: 'Duet', buildup: 'Build-Up', freqsweep: 'nu sweep', bigbang: 'Big Bang' }[k] || 'Stopped';
-  if (k === 'duet') return mode + ': ' + COMP_LABELS[S.duetA] + ' and ' + COMP_LABELS[S.duetB] + ' at ' + S.band + ' GHz';
+  if (k === 'duet') return (mode + ': ' + duetVoiceName('A') + ' and ' + duetVoiceName('B') + (S.duetBandB ? '' : ' at ' + S.band + ' GHz')).replace(/&nbsp;/g, ' ');
   if (k === 'bigbang') return mode + ', artistic';
   return mode + ': ' + comps + ' at ' + activeBand() + ' GHz, ' + S.method + ', ' + S.level + ' levels';
 }
@@ -3128,14 +3396,16 @@ function setup() {
   });
   document.querySelectorAll('.duet-level-btn').forEach(function (b) {
     // read live by DuetPlayer.values at every control step: no restart
-    b.addEventListener('click', function () { S.duetLevel = b.dataset.dlevel; settingsChanged('duetLevel'); });
+    b.addEventListener('click', function () { if (b.disabled) return; S.duetLevel = b.dataset.dlevel; settingsChanged('duetLevel'); });
   });
   document.querySelectorAll('.map-noise-btn').forEach(function (b) {
     // read live by DuetPlayer.values (sigma_r, the gate) at every control step: no restart
     b.addEventListener('click', function () { S.mapNoise = b.dataset.mapNoise; settingsChanged('mapNoise'); });
   });
-  $('duetA').addEventListener('change', function (e) { S.duetA = e.target.value; settingsChanged('voices'); });
-  $('duetB').addEventListener('change', function (e) { S.duetB = e.target.value; settingsChanged('voices'); });
+  $('duetPair').addEventListener('change', function (e) { setDuetPair(e.target.value); settingsChanged('voices'); });
+  // voices A and B (only shown for 'Two components in one band'): a one-band pair, whatever was playing
+  $('duetA').addEventListener('change', function (e) { S.duetA = e.target.value; S.duetB = RT.oneBand.B; S.duetBandA = 0; S.duetBandB = 0; settingsChanged('voices'); });
+  $('duetB').addEventListener('change', function (e) { S.duetB = e.target.value; S.duetA = RT.oneBand.A; S.duetBandA = 0; S.duetBandB = 0; settingsChanged('voices'); });
   document.querySelectorAll('.level-btn').forEach(function (b) { b.addEventListener('click', function () { S.level = b.dataset.level; settingsChanged('spectrum'); }); });
   document.querySelectorAll('.beam-btn').forEach(function (b) { b.addEventListener('click', function () { S.beam = b.dataset.beam; settingsChanged('spectrum'); }); });
   $('logVolBtn').addEventListener('click', function () { S.logVolume = !S.logVolume; settingsChanged('spectrum'); });
@@ -3470,7 +3740,8 @@ function tourSteps() {
   // band of the 'Duet at 353 GHz' row; one sweep pass each. Without cross_data.json the duet has no r: no duet steps.
   if (RT.cross) {
     const duet = function (band) {
-      return Object.assign({ method: 'duet', duetA: 'dT_tsz', duetB: 'dT_cib', comps: ['dT_tsz', 'dT_cib'], band: band, duetTimbre: 'tone', duetLevel: 'common',
+      // (the pair as Table 2 gives it, in the band of the step: no voice bands, whatever the listener's pair)
+      return Object.assign({ method: 'duet', duetA: 'dT_tsz', duetB: 'dT_cib', duetBandA: 0, duetBandB: 0, comps: ['dT_tsz', 'dT_cib'], band: band, duetTimbre: 'tone', duetLevel: 'common',
         mapNoise: DEFAULTS.mapNoise, snap: true, ellMin: 2, ellMax: 6000 }, timing);
     };
     // one sweep pass at the step's own timing (10.6 s)

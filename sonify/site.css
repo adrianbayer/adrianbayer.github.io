@@ -3,7 +3,8 @@
    Every page links it right after the soft password gate, before its own <style>, which holds the page's
    layout and anything page-specific. Base element rules use :where() (zero specificity), so a page rule
    always wins over them.
-   Colour means data: hue is reserved for the components (--cmb, --tsz, --cib, --ksz, --tot). Selection,
+   Colour means data: hue is reserved for the components (--cmb, --tsz, --cib, --ksz, --tot; and the Duet's
+   --kappa, --cmbunl). Selection,
    links, slider fills and meters are neutral; the focus ring is gold. */
 
 /* ------------------------------------------------------------------ tokens */
@@ -36,6 +37,11 @@
   --cib: #2ed573;
   --ksz: #ff6fb7;
   --tot: #c9ced9;                /* dashed in plots */
+  /* the two fields observed in no band, heard only in the Sonifier's Duet: the CMB lensing convergence (a swatch only:
+     it is dimensionless, so it is not on the muK^2 plot) and the unlensed CMB (dashed in the plot). Checked with the
+     dataviz validator against the plot surface #0d1220: each is >= 23 Delta-E (CVD) from the hue it plays beside */
+  --kappa: #b48cff;
+  --cmbunl: #f2e35b;
   /* type */
   --font-sans: ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
   --font-mono: ui-monospace, SFMono-Regular, Menlo, Consolas, "Liberation Mono", monospace;

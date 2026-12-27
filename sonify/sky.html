@@ -27,6 +27,9 @@
 #map.scan { cursor: cell; }
 #overlay { pointer-events: none; }
 #wrap { --mapctl-w: 104px; --mapctl-h: 120px; }
+/* narrow desktops: the audio note with the default scale's caveat ('levels not comparable between maps') can take three
+   lines, so its row keeps three there (two elsewhere: sky.css) and a band or component change still never moves the map */
+@media (min-width: 721px) and (max-width: 860px) and (min-height: 501px) { .pagehead { min-height: 71px; } }
 /* the paper's cluster demo (sky.html#demo=cluster): its note, top left on the map, until dismissed; on a narrow map the
    status hint moves above the map controls, clear of it */
 .demo-banner {
@@ -105,18 +108,18 @@
         <div class="more__row" id="voiceMS" role="group" aria-labelledby="voiceLabel" title="M = mute, S = solo (audio only), for the components that are on"><span class="note" id="voiceNone" hidden>no component on</span></div>
         <label class="clabel" for="scaleSel">Scale</label>
         <select id="scaleSel" title="How dT maps to pitch and loudness (see the Sound key)">
-          <option value="map" selected>equalized per map</option>
+          <option value="map" selected>scaled per map</option>
           <option value="component">physical per component</option>
           <option value="common">common &micro;K (physical)</option>
         </select>
         <label class="clabel" for="noiseSel">Map noise</label>
-        <select id="noiseSel" title="Nominal map noise for the 'equalized per map' scale, never added to the sound">
+        <select id="noiseSel" title="Nominal map noise for the 'scaled per map' scale, never added to the sound">
           <option value="so_baseline" selected>SO-like</option>
           <option value="none">Off</option>
         </select>
         <span class="clabel" id="toneLabel">Tones</span>
         <div class="more__row" role="group" aria-labelledby="toneLabel">
-          <button class="btn" id="refBtn" aria-pressed="false" title="Play each voice's centre pitch (the empty-sky level when equalized per map, 0 µK in the physical scales) as a reference">Ref tone</button>
+          <button class="btn" id="refBtn" aria-pressed="false" title="Play each voice's centre pitch (the empty-sky level when scaled per map, 0 µK in the physical scales) as a reference">Ref tone</button>
           <button class="btn active" id="eqBtn" aria-pressed="true" title="ISO 226 (60 phon) equal-loudness weighting of each voice's fundamental">Equal loudness</button>
         </div>
         <label class="clabel" for="haloSel">Halo sound</label>
