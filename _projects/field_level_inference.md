@@ -13,7 +13,7 @@ lead_caption: "The same universe, simulated with seven widely used codes. Top: o
 header:
   teaser: /assets/img/projects/field_level_inference.jpg
 year: "2022–2026"
-with: "Carmen Embil Villagra, Liam Parker, Francisco Villaescusa-Navarro, Chirag Modi, Arnab Lahiry, Malika Golshan, Justine Zeghal, Adriaan J. Duivenvoorden, William R. Coulton, Alina Sabyr, Blake D. Sherwin, Anthony Challinor, J. Colin Hill, Nicholas Battaglia, Uroš Seljak, Richard Feder, David Valcin, Kristen Surrao, Alexandre E. Adler, Nadia Dachlythra, Susanna Azzoni, Sammy Sharief, Romain Teyssier, Lehman H. Garrison, Laurence Perreault-Levasseur, Greg L. Bryan, Marco Gatti, Eli Visbal, Denise Lanzieri, François Lanusse, Alexandre Boucaud, Gilles Louppe, Eric Aubourg, Simone Ferraro and the LSST Dark Energy Science Collaboration"
+with: "Carmen Embil Villagra, Liam Parker, Francisco Villaescusa-Navarro, Chirag Modi, Arnab Lahiry, Malika Golshan, Justine Zeghal, Adriaan J. Duivenvoorden, William R. Coulton, Alina Sabyr, Blake D. Sherwin, Anthony Challinor, J. Colin Hill, Nicholas Battaglia, Uroš Seljak, Richard Feder, David Valcin, Kristen Surrao, Alexandre E. Adler, Nadia Dachlythra, Susanna Azzoni, Ben Horowitz, Sammy Sharief, Romain Teyssier, Lehman H. Garrison, Laurence Perreault-Levasseur, Greg L. Bryan, Marco Gatti, Eli Visbal, Denise Lanzieri, François Lanusse, Alexandre Boucaud, Gilles Louppe, Eric Aubourg, Simone Ferraro and the LSST Dark Energy Science Collaboration"
 papers:
   - title: "Field-level inference under pressure: the information content of the thermal Sunyaev-Zel'dovich field"
     authors: "Carmen Embil Villagra, Adrian E. Bayer, William R. Coulton, Alina Sabyr, Francisco Villaescusa-Navarro, Blake D. Sherwin, Anthony Challinor, J. Colin Hill, Nicholas Battaglia"
@@ -27,6 +27,10 @@ papers:
     authors: "Adriaan J. Duivenvoorden, Kristen Surrao, Adrian E. Bayer, Alexandre E. Adler, Nadia Dachlythra, Susanna Azzoni, J. Colin Hill"
     year: "2025"
     url: https://arxiv.org/abs/2512.16869
+  - title: "jFoF: GPU Cluster Finding with Gradient Propagation"
+    authors: "Benjamin Horowitz, Adrian E. Bayer"
+    year: "2025"
+    url: https://arxiv.org/abs/2510.26851
   - title: "Field-Level Comparison and Robustness Analysis of Cosmological N-body Simulations"
     authors: "Adrian E. Bayer, Francisco Villaescusa-Navarro, Sammy Sharief, Romain Teyssier, Lehman H. Garrison, Laurence Perreault-Levasseur, Greg L. Bryan, Marco Gatti, Eli Visbal"
     year: "2025"
@@ -70,6 +74,8 @@ One payoff is [a sharper cosmic ruler](/projects/field_level_bao/) for measuring
 Simulate-and-adjust has an unknown for every point in the map, and a modern survey needs a hundred million or more. To explore the possible answers faster, I led [a test of Microcanonical Langevin Monte Carlo](https://arxiv.org/abs/2307.09504), a recent method for this kind of search. On simulated dark matter maps with about 260,000 unknowns, it was over ten times more efficient than the standard method, and its lead grew with map size.
 
 Galaxy motions can help too. In simulations that used clumps of dark matter as stand-ins for galaxies, I showed that [using their velocities as well as their positions](https://arxiv.org/abs/2210.15649) gives a much better picture of the early Universe when there are few objects to go on.
+
+Together with Ben Horowitz, I developed [jFoF](https://arxiv.org/abs/2510.26851), a code that finds these clumps, called halos, on graphics processors. In tests, it used up to about ten times fewer computing hours than a standard code on ordinary processors, and it found nearly the same halos. It can also estimate how the halos would respond to a small change in the simulation, which helps when searching for the simulated universe that best matches the real one. The [code is public](https://github.com/bhorowitz/jFOF).
 
 ## Answers you can trust
 

@@ -10,7 +10,7 @@ lead_caption: "The same patch of sky in five HalfDome maps, all made from one si
 header:
   teaser: /assets/img/projects/halfdome.jpg
 year: "2024–2025"
-with: "Yici Zhong, Jia Liu, Zack Li, Joseph DeRose, Yu Feng, Akira Tokiwa, Ben Horowitz, Joaquin Armijo, Ryo Terasawa, Leander Thiele, Marcelo Alvarez, Linda Blot and Masahiro Takada"
+with: "Yici Zhong, Jia Liu, Zack Li, Joseph DeRose, Yu Feng, Akira Tokiwa, Joaquin Armijo, Ryo Terasawa, Leander Thiele, Marcelo Alvarez, Linda Blot and Masahiro Takada"
 papers:
   - title: "The HalfDome Multi-Survey Cosmological Simulations: N-body Simulations"
     authors: "Adrian E. Bayer, Yici Zhong, Zack Li, Joseph DeRose, Yu Feng, Jia Liu"
@@ -20,10 +20,6 @@ papers:
     authors: "Akira Tokiwa, Adrian E. Bayer, Joaquin Armijo, Jia Liu, Ryo Terasawa, Leander Thiele, Marcelo Alvarez, Linda Blot, Masahiro Takada"
     year: "2025"
     url: https://arxiv.org/abs/2511.20423
-  - title: "jFoF: GPU Cluster Finding with Gradient Propagation"
-    authors: "Benjamin Horowitz, Adrian E. Bayer"
-    year: "2025"
-    url: https://arxiv.org/abs/2510.26851
 ---
 
 HalfDome is a set of very large simulated skies where the right answer is known, so astronomers can test their methods before using them on the real sky. Yici Zhong and I led [the first HalfDome simulations](https://arxiv.org/abs/2407.17462), and the data are public.
@@ -45,7 +41,3 @@ The simulations follow gravity, and galaxies and gas are then painted on top. On
 ## Why the box has to be big
 
 It is cheaper to build a sky by repeating copies of a small box. Akira Tokiwa led [a study of what that does to simulated lensing maps](https://arxiv.org/abs/2511.20423), comparing HalfDome with boxes six times smaller on each side. The copies leave a kaleidoscope pattern on the sky. Away from the repeats, the average signal is still right to about 1%, but its variance, a measure of its natural scatter, is off by 10 to 30%, because a small box leaves out the largest structures. We need that scatter to know how far to trust a measurement.
-
-## Finding halos faster
-
-Ben Horowitz led [jFoF, our code for finding halos on graphics processors](https://arxiv.org/abs/2510.26851). In tests, it used up to about ten times fewer computing hours than a standard code on ordinary processors, and it found nearly the same halos. It can also estimate how the halos would respond to a small change in the simulation, which helps when searching for the simulated universe that best matches the real one. The [code is public](https://github.com/bhorowitz/jFOF).
