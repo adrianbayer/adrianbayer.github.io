@@ -637,7 +637,7 @@
   const COMP_LABELS = SonifyCore.COMP_LABELS;   // one table, shared with the sonifier
   /** The sky views' voice names: COMP_LABELS and the Lensing panel's voices. */
   const VOICE_LABELS = Object.freeze(Object.assign({}, COMP_LABELS,
-    { dT_cmbunl: 'Unlensed CMB', lens_d: 'Lensing d', lens_r: 'Residual r(α)', kappa: 'κ' }));
+    { dT_cmbunl: 'Unlensed CMB', lens_d: 'Lensing d', lens_r: 'Residual R(λ)', kappa: 'κ' }));
 
   function registerCentre(comp) {
     const k = REGISTER_SLOT[comp];
@@ -832,7 +832,7 @@
       out.map((c) => '; ' + COMP_LABELS[c] + ' not included').join('') + ')';
   }
 
-  // ---------------------------------- the twin sky (Sky: Real | Twin) ----------------------------------
+  // ---------------------------------- the surrogate sky (Sky: Original | Surrogate) ----------------------------------
   // field_level.json (export_field_level.py) holds a twin of the sky: every a_lm (l <= 3000) times one seeded random
   // phase per (l, m) shared by every field, so every auto- and cross-spectrum is the real sky's while the phases (the
   // clusters, the sparsity, every coincidence of two maps at a pixel) are new. The Sonifier, which hears spectra only,
@@ -840,15 +840,21 @@
   // bands come from the +y codes (codes_from) and its T_tot is the sum of the twin parts (sum_of, added here).
   const SKY_WORLDS = ['real', 'twin'];
   const DEFAULT_SKY_WORLD = 'real';
+  // The pages name the two skies 'original' (the simulation, id 'real') and 'surrogate' (the random-phase sky, id 'twin':
+  // the surrogate-data method of Theiler et al. 1992, its phases shared across the maps as in Prichard & Theiler 1994).
+  // The ids stay those of the data files (field_level.json twin, the *_twin files); the pages show only the names.
+  const SKY_WORLD_NAMES = Object.freeze({ real: 'original', twin: 'surrogate' });
+  /** A sky's name as the pages show it: 'original' or 'surrogate' ('noise' and anything else unchanged). */
+  function skyWorldName(world) { return SKY_WORLD_NAMES[world] || world; }
   /** The twin's index for createMapStore, findMap, legendRows and keyHTML: field_level.json twin.meta with a T_tot
    *  entry per band (the real index has T_tot): file null, sum_of its parts (T_tot_parts, at that band), vmin and vmax
    *  the sums of the parts' (the range of the sum), the statistics of the summed decoded parts (twin.T_tot_scales) and
    *  no display images (there is no twin T_tot image). fl: field_level.json; real: sky_img.json. Throws on an index
    *  this code cannot read. */
   function twinMeta(fl, real) {
-    if (!fl || fl.version !== 1 || !fl.twin || !fl.twin.meta) throw new Error('field_level.json has no twin index (version ' + (fl && fl.version) + ')');
+    if (!fl || fl.version !== 1 || !fl.twin || !fl.twin.meta) throw new Error('field_level.json has no surrogate index (version ' + (fl && fl.version) + ')');
     const t = fl.twin.meta;
-    if (t.version !== 3) throw new Error('twin index version ' + t.version + ' (need 3: HEALPix value maps)');
+    if (t.version !== 3) throw new Error('surrogate index version ' + t.version + ' (need 3: HEALPix value maps)');
     checkValueLayout(t.value_maps);
     const maps = t.maps.slice(), comps = (t.components || []).slice();
     const parts = t.T_tot_parts || totalParts(real), per = (fl.twin.T_tot_scales || {}).per_band || {};
@@ -872,7 +878,7 @@
    *  the twin's own. real: sky_img.json; twin: twinMeta. */
   function twinVoiceScales(real, twin, comp, band, mode, noise) {
     const sc = voiceScales(real, comp, band, mode, noise), e = findMap(twin, comp, band);
-    if (!e) throw new Error('no twin map for ' + comp + ' at ' + band + ' GHz');
+    if (!e) throw new Error('no surrogate map for ' + comp + ' at ' + band + ' GHz');
     if (sc.mode === 'map') sc.centre = e.median_uK;
     sc.world = 'twin';
     return sc;
@@ -885,20 +891,22 @@
     }
     return out;
   }
-  /** The sky a page's address asks for: 'twin' for a fragment with sky=twin (e.g. '#sky=twin', '#demo=cluster&sky=twin'),
-   *  else 'real' (no fragment, older links, any other value). */
+  /** The address's value for the surrogate sky (sky=surrogate); SKY_HASH_ALIASES are read as it too (sky=twin). */
+  const SKY_HASH_SURROGATE = 'surrogate', SKY_HASH_ALIASES = Object.freeze(['surrogate', 'twin']);
+  /** The sky a page's address asks for: 'twin' (the surrogate) for a fragment with sky=surrogate or sky=twin (e.g.
+   *  '#sky=surrogate', '#demo=cluster&sky=surrogate'), else 'real' (no fragment, any other value). */
   function skyWorldFromHash(hash) {
     let v = null;
     try { v = new URLSearchParams(String(hash || '').replace(/^#/, '')).get('sky'); } catch (e) { v = null; }
-    return v === 'twin' ? 'twin' : DEFAULT_SKY_WORLD;
+    return SKY_HASH_ALIASES.indexOf(v) >= 0 ? 'twin' : DEFAULT_SKY_WORLD;
   }
-  /** The fragment for a sky, the other parameters kept in their order: sky=twin added (last) for the twin, removed for
-   *  the real sky, so a link at the default reads as before. '' when nothing is left, else '#...'. */
+  /** The fragment for a sky, the other parameters kept in their order: sky=surrogate added (last) for the surrogate,
+   *  removed for the original sky, so a link at the default has no sky parameter. '' when nothing is left, else '#...'. */
   function hashWithSkyWorld(hash, world) {
     let q;
     try { q = new URLSearchParams(String(hash || '').replace(/^#/, '')); } catch (e) { q = new URLSearchParams(''); }
     q.delete('sky');
-    if (world === 'twin') q.append('sky', 'twin');
+    if (world === 'twin') q.append('sky', SKY_HASH_SURROGATE);
     const s = q.toString();
     return s ? '#' + s : '';
   }
@@ -1099,7 +1107,7 @@
     const r = arcminText(s.radius), comps = VOICE_ORDER.filter((c) => (s.comps || []).indexOf(c) >= 0);
     if (!comps.length) return { text: 'Rain: turn on a component to hear its peaks.', thinned: [] };
     // the residual r(alpha) has catalogues at the computed steps only: its rain is that of the nearest one (s.alpha)
-    const step = comps.indexOf('lens_r') >= 0 ? '. r(α) peaks: the nearest computed step, α = ' + lensStepText(nearestLensNode(s.alpha || 0).alpha) : '';
+    const step = comps.indexOf('lens_r') >= 0 ? '. R(λ) peaks: the nearest computed step, λ = ' + lensStepText(nearestLensNode(s.alpha || 0).alpha) : '';
     if (s.state !== 'moving') {
       return { text: 'Rain: each extremum beyond ' + RAIN.threshold + 'σ within ' + r + ' of the ear’s path plays a grain. Drag with Scan on, or press Sweep' + step + '.', thinned: [] };
     }
@@ -1122,7 +1130,9 @@
   // unlensed CMB is scored on the lensed CMB's pitch range and sigma, and d and r(alpha) on d's (alpha = 0), so the drop
   // in level as alpha rises IS the delensing efficiency (lensResidualDb; real -14.3 dB at alpha = 1, twin +2.8 dB: the
   // twin's kappa does not fit its CMB). On the twin, its own d, r(0.5), r1, kappa and T_unl = twin T_len - twin d, scored
-  // on the real maps' scales (field_level.json twin.scoring).
+  // on the real maps' scales (field_level.json twin.scoring). The pages show the knob as λ and the residual as R(λ) (as
+  // the paper: alpha there is the pitch-scale exponent and r the duet's correlation); the code and the data keep alpha
+  // and r (lens_r, lens_r05, lens_r1, the index's 'r(0.5) / d').
   /** The panel's CMB voices (the CMB register) and the voices field_level.json carries (the Lensing panel). */
   const LENS_VOICES = ['dT_cmblens', 'dT_cmbunl', 'lens_d', 'lens_r'];
   const LENS_COMPS = ['dT_cmbunl', 'lens_d', 'lens_r', 'kappa'];
@@ -1180,7 +1190,7 @@
     const half = nodes.reduce((s, e, k) => s + Math.abs(w[k]) * (e.vmax - e.vmin) / 2, 0), mid = dot((e) => (e.vmin + e.vmax) / 2);
     const nd = nodes[LENS_NODES.indexOf(near)].display;
     const r = { component: 'lens_r', index_component: null, band: null, file: null, world, units: 'muK',
-      label: 'delensing residual r(' + lensStepText(a) + '), interpolated between the computed steps' + (world === 'twin' ? ' (twin)' : ''),
+      label: 'delensing residual R(' + lensStepText(a) + '), interpolated between the computed steps' + (world === 'twin' ? ' (surrogate)' : ''),
       knob_of: LENS_NODES.map((n) => ({ alpha: n.alpha, component: lensIndexComp(n.comp, world) })), alpha: a, weights: w,
       vmin: mid - half, vmax: mid + half, median_uK: dot((e) => e.median_uK), mean_uK: dot((e) => e.mean_uK), sigma_uK: null,
       ell_max: nodes[0].ell_max, provisional: false,
@@ -1208,14 +1218,14 @@
   function lensVoiceScales(real, fl, world, comp, band, mode, noise, alpha) {
     const L = checkLensing(fl).meta, own = lensEntries(fl, world, alpha).find((e) => e.component === comp);
     if (!own) throw new Error('no lensing voice ' + comp);
-    const m = SCALE_MODES.indexOf(mode) >= 0 ? mode : DEFAULT_SCALE_MODE, rw = world === 'twin' ? 'the real ' : 'the ';
+    const m = SCALE_MODES.indexOf(mode) >= 0 ? mode : DEFAULT_SCALE_MODE, rw = world === 'twin' ? 'the original ' : 'the ';
     const physical = (c) => { const s = componentScales(L, 'component')[c]; return { centre: 0, pitchScale: s.pitchScale, sigmaRef: s.sigmaRef, mode: m }; };
     let sc, from;
     if (comp === 'dT_cmbunl') { sc = voiceScales(real, 'dT_cmblens', band, m, noise); from = rw + 'lensed CMB'; }
-    else if (comp === 'kappa') { sc = m === 'map' ? voiceScales(L, 'kappa', band, 'map', 'none') : physical('kappa'); from = world === 'twin' ? 'the real map' : 'this map'; }
+    else if (comp === 'kappa') { sc = m === 'map' ? voiceScales(L, 'kappa', band, 'map', 'none') : physical('kappa'); from = world === 'twin' ? 'the original map' : 'this map'; }
     else {
       sc = m === 'map' ? voiceScales(L, 'lens_d', band, 'map', 'none') : m === 'component' ? physical('lens_d') : voiceScales(real, 'dT_cmblens', band, 'common');
-      from = comp === 'lens_r' ? (world === 'twin' ? 'the real d' : 'd') + ', α = 0' : world === 'twin' ? 'the real d' : 'this map';
+      from = comp === 'lens_r' ? (world === 'twin' ? 'the original d' : 'd') + ', λ = 0' : world === 'twin' ? 'the original d' : 'this map';
     }
     if (sc.mode === 'map') sc.centre = own.median_uK;
     sc.world = world; sc.sigmaFrom = from;
@@ -1307,16 +1317,16 @@
   /** A dB value as the Lensing panel prints it: '−14.3 dB', '+2.8 dB', '0.0 dB'. */
   function dbText(db) { return (Math.abs(db) < 0.05 ? '0.0' : signed(db, 1)) + ' dB'; }
   /** The Lensing panel's knob readout. s = {alpha, db (lensResidualDb, or null while the three maps load or before r(alpha)
-   *  is on), world, on (r(alpha) is on), loading}. Returns {value: 'α = 0.35' (the knob's own output), text (the line under
+   *  is on), world, on (r(alpha) is on), loading}. Returns {value: 'λ = 0.35' (the knob's own output), text (the line under
    *  it), valuetext (the slider's spoken value)}. */
   function lensKnobText(s) {
     const a = s.alpha || 0, at = isLensNode(a) ? 'at a computed step' : 'interpolated between computed steps';
-    const value = 'α = ' + a.toFixed(2), sky = s.world === 'twin' ? 'twin' : 'real';
+    const value = 'λ = ' + a.toFixed(2), sky = skyWorldName(s.world === 'twin' ? 'twin' : 'real');
     let text;
-    if (s.db !== null && s.db !== undefined && isFinite(s.db)) text = 'r(α) rms re d: ' + dbText(s.db) + ' (' + sky + '), ' + at;
-    else if (s.loading) text = 'r(α): loading its three computed steps…';
-    else text = 'Turn on Residual r(α) to hear it; its rms re d shows here.';
-    const vt = 'alpha ' + a.toFixed(2) + (s.db !== null && s.db !== undefined && isFinite(s.db) ? ', residual ' + dbText(s.db).replace('−', 'minus ') + ' re the lensing signal' : '');
+    if (s.db !== null && s.db !== undefined && isFinite(s.db)) text = 'R(λ) rms re d: ' + dbText(s.db) + ' (' + sky + '), ' + at;
+    else if (s.loading) text = 'R(λ): loading its three computed steps…';
+    else text = 'Turn on Residual R(λ) to hear it; its rms re d shows here.';
+    const vt = 'lambda ' + a.toFixed(2) + (s.db !== null && s.db !== undefined && isFinite(s.db) ? ', residual ' + dbText(s.db).replace('−', 'minus ') + ' re the lensing signal' : '');
     return { value, text, valuetext: vt };
   }
   /** The Lensing summary's marks: a dot in its colour for each voice of the panel that is on (not the lensed CMB, the
@@ -1324,7 +1334,7 @@
    *  knob). s = {comps, alpha}. Returns {html, title, n}. */
   function lensSummary(s) {
     const on = LENS_COMPS.filter((c) => (s.comps || []).indexOf(c) >= 0);
-    const names = on.map((c) => VOICE_LABELS[c] + (c === 'lens_r' ? ' at α = ' + lensStepText(s.alpha || 0) : ''));
+    const names = on.map((c) => VOICE_LABELS[c] + (c === 'lens_r' ? ' at λ = ' + lensStepText(s.alpha || 0) : ''));
     const html = on.map((c) => '<span class="lens-dot" style="--dot-c:var(--' + CSS_VAR[c] + ')" aria-hidden="true"></span>').join('') +
       (on.length ? '<span class="sr-only">: ' + names.join(', ') + ' on</span>' : '');
     return { html, n: on.length, title: on.length ? 'On: ' + names.join(', ') : '' };
@@ -1606,7 +1616,7 @@
   function histFieldName(comp, band, alpha) {
     if (comp === 'lens_r') {
       const n = nearestLensNode(alpha || 0);
-      return 'Residual r(' + lensStepText(n.alpha) + ')' + (isLensNode(alpha || 0) ? '' : ', the nearest computed step');
+      return 'Residual R(' + lensStepText(n.alpha) + ')' + (isLensNode(alpha || 0) ? '' : ', the nearest computed step');
     }
     return VOICE_LABELS[comp] + (HIST_BANDED.indexOf(comp) >= 0 ? ' ' + band + ' GHz' : '');
   }
@@ -1618,8 +1628,8 @@
    *  field's twin is (a Gaussian, or for r(0.5) and r(1) not: TWIN_NOT_GAUSSIAN). The markup holds the CMB's. */
   function histOpenText(comp, alpha) {
     return "5 s from the field's lowest value to its highest: pitch follows the value, loudness the fraction of sky there. " +
-      (TWIN_NOT_GAUSSIAN.indexOf(histKey(comp, '143', alpha)) >= 0 ? 'Then its twin, not a Gaussian: the twin CMB delensed with a κ that did not lens it.'
-        : 'Then its twin, a Gaussian.');
+      (TWIN_NOT_GAUSSIAN.indexOf(histKey(comp, '143', alpha)) >= 0 ? 'Then its surrogate, not a Gaussian: the surrogate CMB delensed with a κ that did not lens it.'
+        : 'Then its surrogate, a Gaussian.');
   }
   /** The histogram sweep's note in the Field tools: the field, the moments of the real and the twin sky (for the CIB, that
    *  the real sky's low end is the band limit's ringing: CIB_RING), the sigma the sweep is in (and the SO-like pixel noise
@@ -1634,12 +1644,12 @@
     const noisy = LENS_ONLY.indexOf(s.comp) < 0 && s.noise > 0;
     // the CIB: its real low tail is the band limit's ringing (CIB_RING), said where the sweep plays it
     const ring = s.comp === 'dT_cib' && r.h_min < -3 ? '; its low end, to ' + statText(r.h_min) + 'σ, is ' + CIB_RING : '';
-    let x = (s.playing ? 'Now: ' + (s.playing === 'noise' ? 'white noise' : 'the ' + s.playing + ' sky') + '. ' : '') +
-      histFieldName(s.comp, s.band, s.alpha) + '. Real: ' + mom(r) + ring + '. Twin: ' + mom(t) + '. ' +
+    let x = (s.playing ? 'Now: ' + (s.playing === 'noise' ? 'white noise' : 'the ' + skyWorldName(s.playing) + ' sky') + '. ' : '') +
+      histFieldName(s.comp, s.band, s.alpha) + '. Original: ' + mom(r) + ring + '. Surrogate: ' + mom(t) + '. ' +
       'σ = ' + sg(r.sigma) + ', the rms about the median of the noise-free map' +
       (noisy ? ' (SO-like pixel noise ' + unsignedMicroK(s.noise) + ' = ' + statText(s.noise / r.sigma) + 'σ, not in the sweep). '
         : LENS_ONLY.indexOf(s.comp) >= 0 ? ' (observed in no band: no map noise). ' : '. ') +
-      'Pitch: ±' + HALF_RANGE_ST + ' semitones = ±' + H(r) + 'σ real, ±' + H(t) + 'σ twin. 0 dB = a Gaussian’s peak; floor −' + Math.abs(HIST_SWEEP.floor) + ' dB.';
+      'Pitch: ±' + HALF_RANGE_ST + ' semitones = ±' + H(r) + 'σ original, ±' + H(t) + 'σ surrogate. 0 dB = a Gaussian’s peak; floor −' + Math.abs(HIST_SWEEP.floor) + ' dB.';
     if (s.noiseField) x += ' White noise: σ = ' + unsignedMicroK(s.noiseField.sigma_uK) + ' (SO-like, ' + s.band + ' GHz), ' + mom(s.noiseField) + ', ±' + H(s.noiseField) + 'σ.';
     return x.replace(/ (µK|GHz)/g, '\u00a0$1');
   }
@@ -1650,15 +1660,15 @@
     const pr = p.stat === 'mean' ? 'gauss_mean_h' : 'gauss_std_h', sgn = p.stat === 'mean';
     const ab = (t, k) => statText(t[k][a], sgn) + 'σ to ' + statText(t[k][b], sgn) + 'σ';
     const u = unsignedMicroK(pc.real.target_stats.sigma), who = p.target === 'lens_d' ? 'd’s' : 'the ' + VOICE_LABELS[p.target] + '’s';
-    return ((playing ? 'Now: the ' + playing + ' sky. ' : '') + p.label + ', ' + p.walk + ': the real ' + (sgn ? 'mean' : 'spread') +
-      ' goes from ' + ab(pc.real, st) + ', the twin’s from ' + ab(pc.twin, st) + ' (Gaussian prediction for the real sky: ' + ab(pc.real, pr) +
+    return ((playing ? 'Now: the ' + skyWorldName(playing) + ' sky. ' : '') + p.label + ', ' + p.walk + ': the original ' + (sgn ? 'mean' : 'spread') +
+      ' goes from ' + ab(pc.real, st) + ', the surrogate’s from ' + ab(pc.twin, st) + ' (Gaussian prediction for the original sky: ' + ab(pc.real, pr) +
       (sgn ? ', r = ' + statText(pc.real.r, true) : '') + '). In units of ' + who + ' σ, ' + u + ', the noise-free map’s.').replace(/ (µK|GHz)/g, '\u00a0$1');
   }
   /** The live region's line once a sweep has played to its end (sched: histSweepSchedule or condSweepSchedule; comp, band
    *  and alpha as it started): one announcement, after the sound. */
   function fieldSweepSay(sched, comp, band, alpha) {
-    if (sched.kind === 'cond') return 'Conditional sweep played: ' + sched.pair.label + ', real, then twin.';
-    return 'Histogram sweep played: ' + histFieldName(comp, band, alpha) + ', ' + (sched.parts[0].world === 'noise' ? 'white noise' : 'real, then twin') + '.';
+    if (sched.kind === 'cond') return 'Conditional sweep played: ' + sched.pair.label + ', original, then surrogate.';
+    return 'Histogram sweep played: ' + histFieldName(comp, band, alpha) + ', ' + (sched.parts[0].world === 'noise' ? 'white noise' : 'original, then surrogate') + '.';
   }
 
   // ---------------------------------- the Field tools: the scale-split chord (Strike) ----------------------------------
@@ -1910,8 +1920,8 @@
   function envelopeCorrelations(L) {
     return [[0, 1], [0, 2], [1, 2]].map(([i, j]) => pearson(L[i], L[j]));
   }
-  /** Which sky a strike is of, in words: 'real sky', 'twin sky' or 'white noise'. */
-  function strikeSource(world) { return world === 'noise' ? 'white noise' : (world === 'twin' ? 'twin' : 'real') + ' sky'; }
+  /** Which sky a strike is of, in words: 'original sky', 'surrogate sky' or 'white noise'. */
+  function strikeSource(world) { return world === 'noise' ? 'white noise' : skyWorldName(world === 'twin' ? 'twin' : 'real') + ' sky'; }
   /** The strikes as the live region says them, after a click: 'Strike, real sky: CMB low +1.2σ, mid −0.4σ, high +0.3σ; tSZ
    *  low ...' (z, decorrelated, in sigma_band). */
   function strikeSay(chords, world) {
@@ -2130,12 +2140,12 @@
       dT_ksz: 'The kSZ, unsigned: a receding halo is cold and an approaching one hot, so the haloes cancel down to their mean line-of-sight velocity; this sky’s net outward flow (mean v_los ' +
         signedFix(v.mean_kms || 0, 1) + ' km/s) leaves a small decrement.',
       dT_ksz_signed: 'The kSZ of each halo times −sign(v_los): uses each halo’s true line-of-sight velocity (simulation only). Cold receding and hot approaching haloes then add; random position i takes halo i’s sign.' +
-        (f ? ' sign(kSZ) = −sign(v_los) at ' + (100 * f['real:haloes'].frac_centre).toFixed(1) + ' per cent of the haloes (twin ' + (100 * f['twin:haloes'].frac_centre).toFixed(1) + ').' : ''),
+        (f ? ' sign(kSZ) = −sign(v_los) at ' + (100 * f['real:haloes'].frac_centre).toFixed(1) + ' per cent of the haloes (surrogate ' + (100 * f['twin:haloes'].frac_centre).toFixed(1) + ').' : ''),
       T_tot: 'The Total of the band, the sum of its parts: the CMB and the kSZ add scatter, the tSZ and the CIB signal (at 217 GHz, the tSZ’s null, the CIB remains).',
-      dT_cmblens: 'The lensed CMB, the control: the haloes do not sit on hot or cold CMB spots, and the background subtraction removes its large-scale gradients.',
+      dT_cmblens: 'The lensed CMB, a null test: the haloes do not sit on hot or cold CMB spots, and the background subtraction removes its large-scale gradients.',
       kappa: 'The CMB lensing convergence κ (dimensionless): the projected mass of the halo and its surroundings (simulation only; observed in no band).',
       lens_d: 'The lensing signal d = T_len − T_unl, ring mean (simulation only): a halo’s lensing is a dipole along the CMB gradient, which cancels in a ring mean.',
-      lens_d_dipole: 'The lensing dipole, 2⟨d cos(ψ − ψ_g)⟩ on each ring along the unlensed CMB’s gradient at the centre (simulation only). Lensing smooths the CMB everywhere, so the random positions (and the twin) carry a dipole too; haloes − random positions (paired) leaves the halo’s own lensing.',
+      lens_d_dipole: 'The lensing dipole, 2⟨d cos(ψ − ψ_g)⟩ on each ring along the unlensed CMB’s gradient at the centre (simulation only). Lensing smooths the CMB everywhere, so the random positions (and the surrogate) carry a dipole too; haloes − random positions (paired) leaves the halo’s own lensing.',
     };
     return t[field] || '';
   }
@@ -2148,7 +2158,7 @@
     if (recs.some((r) => !r[1])) return 'No stack of ' + stackFieldName(s.field, s.band) + ' here.';
     const P = stackScale(d, s.field, s.band, s.units), g = d.geometry[s.units], sig = stackNoiseSigma(d, s);
     const pl = s.playing, now = pl ? 'Now: ' + (pl.pos === 'noise' ? 'white noise' : STACK_POS_LABELS[pl.pos]) + '. ' : '';
-    let t = now + stackFieldName(s.field, s.band) + ', ' + s.world + ' sky, ' + stackMassText(d, s.mbin) + ', radius in ' +
+    let t = now + stackFieldName(s.field, s.band) + ', ' + skyWorldName(s.world) + ' sky, ' + stackMassText(d, s.mbin) + ', radius in ' +
       (s.units === 'arcmin' ? 'arcmin' : 'each halo’s θ200c') + '. Inner bin (' + stackBinText(d, s.units, 0) + '): ' +
       recs.map(([p, r]) => STACK_POS_LABELS[p] + ' ' + pmText(r.inner[0], r.inner[1], unit) + ' (S/N ' + snrText(r.inner[2]) + ')').join(', ') +
       '. χ² against zero over the ' + g.r_centres.length + ' bins: PTE ' + recs.map(([p, r]) => pteText(r.chi2_zero[2]) + ' (' + STACK_POS_LABELS[p] + ')').join(', ') + '. ' +
@@ -2165,7 +2175,7 @@
     const name = stackFieldName(sched.field, sched.band);
     if (sched.which === 'noise') return 'Cluster stack played: white noise, ' + name + ' scales.';
     const p = sched.parts.map((x) => STACK_POS_LABELS[x.pos]);
-    return 'Cluster stack played: ' + name + ', ' + (p.length > 2 ? p.slice(0, -1).join(', ') + ', then ' + p[p.length - 1] : p.join(', then ')) + ', ' + sched.world + ' sky.';
+    return 'Cluster stack played: ' + name + ', ' + (p.length > 2 ? p.slice(0, -1).join(', ') + ', then ' + p[p.length - 1] : p.join(', then ')) + ', ' + skyWorldName(sched.world) + ' sky.';
   }
   /** Round ticks over [lo, hi]: about n of them, steps of 1, 2, 2.5 or 5 times a power of ten. Returns {step, dp, ticks}. */
   function niceTicks(lo, hi, n) {
@@ -2249,7 +2259,7 @@
       g += '<line class="ft-plot__cursor" x1="' + x + '" x2="' + x + '" y1="' + L.mt + '" y2="' + (L.h - L.mb) + '"/>';
       for (const sr of series) g += '<circle class="ft-plot__dot" cx="' + x + '" cy="' + f1(lay.y(sr.rec.mean[s.cursor])) + '" r="4" fill="' + sr.color + '"/>';
     }
-    const label = 'Stacked profile of ' + stackFieldName(s.field, s.band) + ', ' + s.world + ' sky, from the centre to ' + fmtTick(lay.xmax, 0) + stackUnitText(s.units) + ': ' +
+    const label = 'Stacked profile of ' + stackFieldName(s.field, s.band) + ', ' + skyWorldName(s.world) + ' sky, from the centre to ' + fmtTick(lay.xmax, 0) + stackUnitText(s.units) + ': ' +
       series.map((sr) => sr.label + ' ' + pmText(sr.rec.mean[0], sr.rec.err[0], unit) + ' in the inner bin to ' + pmText(sr.rec.mean[sr.rec.mean.length - 1], sr.rec.err[sr.rec.err.length - 1], unit) + ' in the outer').join('; ') + '.';
     const key = series.map((sr) => '<span class="ft-key"><svg width="18" height="8" aria-hidden="true"><line x1="1" x2="17" y1="4" y2="4" stroke="' + sr.color +
       '" stroke-width="2" stroke-linecap="round"' + (sr.dash ? ' stroke-dasharray="' + sr.dash + '"' : '') + '/></svg>' + esc(sr.label) + '</span>').join('');
@@ -2264,7 +2274,7 @@
   /** The table view of the plot: one row per bin (its edges), a column per series, mean +- error. */
   function stackTableHTML(s) {
     const series = stackSeries(s), d = s.d, unit = stackUnit(d, s.field), nb = d.geometry[s.units].r_centres.length;
-    let h = '<table class="ft-table"><caption>' + esc(stackFieldName(s.field, s.band)) + ', ' + s.world + ' sky' + (unit ? ', µK' : '') + '</caption><tr><th scope="col">radius' +
+    let h = '<table class="ft-table"><caption>' + esc(stackFieldName(s.field, s.band)) + ', ' + skyWorldName(s.world) + ' sky' + (unit ? ', µK' : '') + '</caption><tr><th scope="col">radius' +
       (s.units === 'arcmin' ? ' (′)' : ' (θ200c)') + '</th>' + series.map((sr) => '<th scope="col">' + esc(sr.label) + '</th>').join('') + '</tr>';
     for (let k = 0; k < nb; k++) {
       h += '<tr><th scope="row">' + stackBinText(d, s.units, k).replace(/ θ200c|′/, '') + '</th>' + series.map((sr) => '<td>' + pmText(sr.rec.mean[k], sr.rec.err[k], '') + '</td>').join('') + '</tr>';
@@ -2331,25 +2341,25 @@
    *  'tours', 'hist', 'stacks', 'fl'), cap(D) (D = {meta, fl, hist, stacks, tours}: the caption)}]}. */
   const TOURS = Object.freeze([
     { id: 'tsz', name: 'tSZ', title: 'tSZ tour', steps: [
-      { title: 'Clusters, then the twin', set: { comps: ['dT_tsz'], band: '143' }, needs: ['tours'],
+      { title: 'Clusters, then the surrogate', set: { comps: ['dT_tsz'], band: '143' }, needs: ['tours'],
         play: { kind: 'scan', parts: [{ path: 'hops_top_haloes', n: 8, world: 'real' }, { path: 'hops_top_haloes', n: 8, world: 'twin' }] },
         cap: (D) => {
           const p = tourPathById(D.tours, 'hops_top_haloes').points.slice(0, 8), e = findMap(D.meta, 'dT_tsz', '143');
           return 'The 8 most massive clusters (log M ' + p[0].log_mass.toFixed(2) + ' to ' + p[7].log_mass.toFixed(2) + ', by descending mass), ' +
-            TOUR.hop + ' s each, then the same 8 places on the twin. At 143 GHz each is a deep tSZ decrement: all 8 sit at the value map’s lower clip, ' +
-            signedFix(e.vmin, 2) + ' µK, so each plays the lowest note at full loudness, and the halo sound rings. The twin has the same spectra but no clusters at these places: ' +
-            'there its notes are the twin’s own fluctuations, and the halo sound is off.';
+            TOUR.hop + ' s each, then the same 8 places on the surrogate. At 143 GHz each is a deep tSZ decrement: all 8 sit at the value map’s lower clip, ' +
+            signedFix(e.vmin, 2) + ' µK, so each plays the lowest note at full loudness, and the halo sound rings. The surrogate has the same spectra but no clusters at these places: ' +
+            'there its notes are the surrogate’s own fluctuations, and the halo sound is off.';
         } },
-      { title: 'The histogram, real then twin', set: { comps: ['dT_tsz'], band: '143' }, needs: ['hist'],
+      { title: 'The histogram, original then surrogate', set: { comps: ['dT_tsz'], band: '143' }, needs: ['hist'],
         play: { kind: 'hist', field: 'dT_tsz' },
         cap: (D) => {
           const r = tourHist(D, 'real', 'dT_tsz', '143'), t = tourHist(D, 'twin', 'dT_tsz', '143'), nb = r.counts.length;
           const k = Math.max(0, Math.min(nb - 1, Math.floor((0 - r.h_min) / r.dh))), pl = histSweepPlan(r, 'dT_tsz');
           const j = pl.db.findIndex((x) => x > -40), t40 = (HIST_SWEEP.dur * j / (pl.db.length - 1)).toFixed(1);
           return 'How much of the sky has each tSZ value at 143 GHz: ' + HIST_SWEEP.dur + ' s from the lowest value to the highest, loudness the sky’s share, ' +
-            'then the twin’s. Real: ' + tourMoments(r) + ', ' + (r.frac_above_plus3 > 0 ? tourPct(r.frac_above_plus3) : 'nothing') + ' above +3σ. The glide starts at the ' +
+            'then the surrogate’s. Original: ' + tourMoments(r) + ', ' + (r.frac_above_plus3 > 0 ? tourPct(r.frac_above_plus3) : 'nothing') + ' above +3σ. The glide starts at the ' +
             'deepest decrement, ' + statText(r.h_min) + 'σ, and stays below −40 dB for ' + t40 + ' s; the bin of the empty sky, ' + tourPct(r.counts[k] / r.n) + ' of it, is its last ' +
-            Math.round(1000 * HIST_SWEEP.dur * (nb - k) / nb) + ' ms. Twin: ' + tourMoments(t) + ', a symmetric swell.';
+            Math.round(1000 * HIST_SWEEP.dur * (nb - k) / nb) + ' ms. Surrogate: ' + tourMoments(t) + ', a symmetric swell.';
         } },
       { title: 'At 217 GHz: the tSZ null', set: { comps: ['dT_tsz'], band: '217' }, needs: ['tours'],
         play: { kind: 'scan', parts: [{ path: 'hops_top_haloes', n: 8, world: 'real' }] },
@@ -2374,33 +2384,33 @@
           const h = tourStack(D, 'dT_tsz', '143', 'real', 'haloes'), r = tourStack(D, 'dT_tsz', '143', 'real', 'randoms');
           return 'The tSZ at 143 GHz averaged in rings around all 3000 haloes, ' + STACK.dur + ' s from the centre to 5 θ200c, then around 3000 random positions: ' +
             'pitch is the profile, loudness its S/N. Inner bin: ' + tourInner(D, 'dT_tsz', h) + ' at the haloes, ' + tourInner(D, 'dT_tsz', r) +
-            ' at the random positions, the control (' + tourPte(r) + ').';
+            ' at the random positions, the reference (' + tourPte(r) + ').';
         } },
-      { title: 'The same stack on the twin', null: true, set: { comps: ['dT_tsz'], band: '143', world: 'twin' }, needs: ['stacks'],
+      { title: 'The same stack on the surrogate', null: true, set: { comps: ['dT_tsz'], band: '143', world: 'twin' }, needs: ['stacks'],
         play: { kind: 'stack', field: 'dT_tsz' },
         cap: (D) => {
           const h = tourStack(D, 'dT_tsz', '143', 'twin', 'haloes'), r = tourStack(D, 'dT_tsz', '143', 'twin', 'randoms');
-          return 'No contrast here: the same stack on the twin, whose tSZ has the same spectrum but no clusters at the haloes: ' + pmText(h.inner[0], h.inner[1], ' µK') +
+          return 'No contrast here: the same stack on the surrogate, whose tSZ has the same spectrum but no clusters at the haloes: ' + pmText(h.inner[0], h.inner[1], ' µK') +
             ' at the haloes (' + tourPte(h) + ') and ' + pmText(r.inner[0], r.inner[1], ' µK') + ' at the random positions (' + tourPte(r) + '), both consistent with zero.';
         } },
     ] },
     { id: 'ksz', name: 'kSZ', title: 'kSZ tour', steps: [
-      { title: 'Two fast clusters, then the twin', set: { comps: ['dT_ksz'] }, needs: ['tours'],
+      { title: 'Two fast clusters, then the surrogate', set: { comps: ['dT_ksz'] }, needs: ['tours'],
         play: { kind: 'scan', parts: [{ path: 'hops_ksz_pair', hop: 1.5, world: 'real' }, { path: 'hops_ksz_pair', hop: 1.5, world: 'twin' }] },
         cap: (D) => {
           const [a, b] = tourPathById(D.tours, 'hops_ksz_pair').points, e = findMap(D.meta, 'dT_ksz', null);
           return 'Of the 300 most massive clusters, the fastest approaching (v_los ' + signedFix(a.v_los_kms, 1) + ' km/s) and the fastest receding (' +
-            signedFix(b.v_los_kms, 1) + ' km/s; the catalogue’s velocities, simulation only), 1.5 s each, then the same places on the twin. Approaching is hot, receding cold: ' +
+            signedFix(b.v_los_kms, 1) + ' km/s; the catalogue’s velocities, simulation only), 1.5 s each, then the same places on the surrogate. Approaching is hot, receding cold: ' +
             'both sit at the value map’s clips, ' + signedFix(e.vmax, 2) + ' µK and ' + signedFix(e.vmin, 2) + ' µK, its highest and lowest notes (within 0.25 θ200c of their ' +
-            'centres ' + signedFix(a.ksz_inner_bgsub_uK, 1) + ' µK and ' + signedFix(b.ksz_inner_bgsub_uK, 1) + ' µK). The twin’s kSZ has no relation to them.';
+            'centres ' + signedFix(a.ksz_inner_bgsub_uK, 1) + ' µK and ' + signedFix(b.ksz_inner_bgsub_uK, 1) + ' µK). The surrogate’s kSZ has no relation to them.';
         } },
-      { title: 'The histogram, real then twin', set: { comps: ['dT_ksz'] }, needs: ['hist'],
+      { title: 'The histogram, original then surrogate', set: { comps: ['dT_ksz'] }, needs: ['hist'],
         play: { kind: 'hist', field: 'dT_ksz' },
         cap: (D) => {
           const r = tourHist(D, 'real', 'dT_ksz', null), t = tourHist(D, 'twin', 'dT_ksz', null);
-          return 'How much of the sky has each kSZ value, ' + HIST_SWEEP.dur + ' s from the lowest to the highest, then the twin’s. Real: ' + tourMoments(r) +
+          return 'How much of the sky has each kSZ value, ' + HIST_SWEEP.dur + ' s from the lowest to the highest, then the surrogate’s. Original: ' + tourMoments(r) +
             ', with tails out to ' + statText(r.h_min) + 'σ and ' + statText(r.h_max, true) + 'σ, the hot and cold clusters: a narrow swell, the glide quiet for most of its range. ' +
-            'Twin: ' + tourMoments(t) + ', a Gaussian swell, its ends at ' + statText(t.h_min) + 'σ and ' + statText(t.h_max, true) + 'σ.';
+            'Surrogate: ' + tourMoments(t) + ', a Gaussian swell, its ends at ' + statText(t.h_min) + 'σ and ' + statText(t.h_max, true) + 'σ.';
         } },
       { title: 'The kSZ spread given the tSZ', set: { comps: ['dT_ksz'] }, needs: ['hist'],
         play: { kind: 'cond', pair: 'ksz_tsz143' },
@@ -2408,8 +2418,8 @@
           const pc = findCond(D.hist, 'ksz_tsz143'), o = condOrder(pc.real), a = o[0], b = o[o.length - 1];
           const ab = (t, k) => statText(t[k][a]) + 'σ to ' + statText(t[k][b]) + 'σ';
           return 'One voice walks the tSZ at 143 GHz from its shallowest sixteenth of the sky to its deepest, where the clusters are; a band of noise plays the kSZ’s ' +
-            'spread there, its width and loudness the spread. Real: from ' + ab(pc.real, 'std_h') + '. Twin: from ' + ab(pc.twin, 'std_h') + ', flat, as for any Gaussian pair ' +
-            '(prediction for the real sky ' + ab(pc.real, 'gauss_std_h') + ').';
+            'spread there, its width and loudness the spread. Original: from ' + ab(pc.real, 'std_h') + '. Surrogate: from ' + ab(pc.twin, 'std_h') + ', flat, as for any Gaussian pair ' +
+            '(prediction for the original sky ' + ab(pc.real, 'gauss_std_h') + ').';
         } },
       { title: 'The velocity-signed stack', set: { comps: ['dT_ksz'] }, needs: ['stacks'],
         play: { kind: 'stack', field: 'dT_ksz_signed' },
@@ -2420,12 +2430,12 @@
             'positions. Cold receding and hot approaching haloes now add: ' + tourInner(D, 'dT_ksz_signed', h) + ' at the haloes, ' + tourInner(D, 'dT_ksz_signed', r) +
             ' at the random positions. The kSZ has the sign of −v_los at ' + tourPct(f['real:haloes'].frac_centre) + ' of the halo centres.';
         } },
-      { title: 'The same stack on the twin', null: true, set: { comps: ['dT_ksz'], world: 'twin' }, needs: ['stacks'],
+      { title: 'The same stack on the surrogate', null: true, set: { comps: ['dT_ksz'], world: 'twin' }, needs: ['stacks'],
         play: { kind: 'stack', field: 'dT_ksz_signed' },
         cap: (D) => {
           const h = tourStack(D, 'dT_ksz_signed', null, 'twin', 'haloes'), r = tourStack(D, 'dT_ksz_signed', null, 'twin', 'randoms');
           const f = D.stacks.vlos.sign_check.fractions;
-          return 'No contrast here: the same velocity-signed stack on the twin, whose kSZ has the same spectrum but no relation to the haloes or their velocities: ' +
+          return 'No contrast here: the same velocity-signed stack on the surrogate, whose kSZ has the same spectrum but no relation to the haloes or their velocities: ' +
             pmText(h.inner[0], h.inner[1], ' µK') + ' at the haloes (' + tourPte(h) + ') and ' + pmText(r.inner[0], r.inner[1], ' µK') + ' at the random positions (' + tourPte(r) +
             '), both consistent with zero. The signs agree at ' + tourPct(f['twin:haloes'].frac_centre) + ' of the centres, as a coin would.';
         } },
@@ -2439,30 +2449,30 @@
             ' semitones at ±' + tourMicroK(sc.pitchScale) + ', loudness full at ' + tourMicroK(K_SIGMA * sc.sigmaRef) + ' from the empty sky). The CIB’s σ is ' +
             tourMicroK(tourSigma(D.meta, 'dT_cib', '143')) + ' at 143 GHz and ' + tourMicroK(tourSigma(D.meta, 'dT_cib', '353')) + ' at 353 GHz, so the second pass plays wider and louder.';
         } },
-      { title: 'Rain at 353 GHz, then the twin', set: { comps: ['dT_cib'], band: '353', rain: true, halos: false, radius: 60 }, needs: ['fl'],
+      { title: 'Rain at 353 GHz, then the surrogate', set: { comps: ['dT_cib'], band: '353', rain: true, halos: false, radius: 60 }, needs: ['fl'],
         play: { kind: 'scan', parts: [{ path: 'gc_seed2', from: 0, to: 27, speed: 6, world: 'real' }, { path: 'gc_seed2', from: 0, to: 27, speed: 6, world: 'twin' }] },
         cap: (D) => {
           const r = findPeakCatalogue(D.fl, 'real', 'dT_cib', '353'), t = findPeakCatalogue(D.fl, 'twin', 'dT_cib', '353');
           return 'The same arc with Rain on (radius 60′, the clusters hidden): each extremum beyond 3σ that the ear passes plays a short grain, high for a maximum, low for a ' +
-            'minimum, then the same on the twin. Of the CIB’s ' + r.count + ' such extrema at 353 GHz on the real sky, ' + r.n_max + ' are maxima, the bright dusty galaxies; ' +
-            'the other ' + (r.count - r.n_max) + ', the low grains, are ' + CIB_RING + '. The twin has ' + t.n_max + ' maxima and ' + t.n_min + ' minima.';
+            'minimum, then the same on the surrogate. Of the CIB’s ' + r.count + ' such extrema at 353 GHz on the original sky, ' + r.n_max + ' are maxima, the bright dusty galaxies; ' +
+            'the other ' + (r.count - r.n_max) + ', the low grains, are ' + CIB_RING + '. The surrogate has ' + t.n_max + ' maxima and ' + t.n_min + ' minima.';
         } },
       { title: 'The histogram at 353 GHz', set: { comps: ['dT_cib'], band: '353' }, needs: ['hist'],
         play: { kind: 'hist', field: 'dT_cib' },
         cap: (D) => {
           const r = tourHist(D, 'real', 'dT_cib', '353'), t = tourHist(D, 'twin', 'dT_cib', '353'), pl = histSweepPlan(r, 'dT_cib');
           let j = 0; for (let i = 1; i < pl.db.length; i++) if (pl.db[i] > pl.db[j]) j = i;
-          return 'How much of the sky has each CIB value at 353 GHz, then the twin’s. Real: ' + tourMoments(r) + ', from ' + statText(r.h_min) + 'σ to ' + statText(r.h_max, true) +
+          return 'How much of the sky has each CIB value at 353 GHz, then the surrogate’s. Original: ' + tourMoments(r) + ', from ' + statText(r.h_min) + 'σ to ' + statText(r.h_max, true) +
             'σ: the swell of the bulk peaks ' + (HIST_SWEEP.dur * j / (pl.db.length - 1)).toFixed(1) + ' s in, then the glide goes on, high and quiet, through the tail of bright sources. ' +
-            'Its quiet start, the values below −3σ, is ' + CIB_RING + '. Twin: ' + tourMoments(t) + ', a symmetric swell.';
+            'Its quiet start, the values below −3σ, is ' + CIB_RING + '. Surrogate: ' + tourMoments(t) + ', a symmetric swell.';
         } },
       { title: 'The CIB mean given the tSZ', set: { comps: ['dT_cib'], band: '353' }, needs: ['hist'],
         play: { kind: 'cond', pair: 'cib_tsz353' },
         cap: (D) => {
           const pc = findCond(D.hist, 'cib_tsz353'), o = condOrder(pc.real), a = o[0], b = o[o.length - 1];
           const ab = (t, k) => statText(t[k][a], true) + 'σ to ' + statText(t[k][b], true) + 'σ';
-          return 'One voice walks the tSZ at 353 GHz towards its highest increments in sixteenths of the sky; a tone plays the CIB’s mean there. Real: from ' + ab(pc.real, 'mean_h') +
-            ', where the Gaussian prediction from the pixel correlation r = ' + statText(pc.real.r, true) + ' gives ' + ab(pc.real, 'gauss_mean_h') + '. Twin: from ' + ab(pc.twin, 'mean_h') +
+          return 'One voice walks the tSZ at 353 GHz towards its highest increments in sixteenths of the sky; a tone plays the CIB’s mean there. Original: from ' + ab(pc.real, 'mean_h') +
+            ', where the Gaussian prediction from the pixel correlation r = ' + statText(pc.real.r, true) + ' gives ' + ab(pc.real, 'gauss_mean_h') + '. Surrogate: from ' + ab(pc.twin, 'mean_h') +
             ', on its own Gaussian prediction (' + ab(pc.twin, 'gauss_mean_h') + '), the straight line all the spectra fix.';
         } },
       { title: 'At 217 GHz the CIB fills the null', set: { comps: ['T_tot'], band: '217' }, needs: ['stacks'],
@@ -2474,13 +2484,13 @@
             pmText(z.inner[0], z.inner[1], ' µK') + ' and the CIB ' + pmText(c.inner[0], c.inner[1], ' µK') + ': the haloes’ dusty galaxies fill the null, in this simulation’s CIB model. ' +
             'At random positions ' + pmText(r.inner[0], r.inner[1], ' µK') + ' (' + tourPte(r) + ').';
         } },
-      { title: 'The CIB stack on the twin', null: true, set: { comps: ['dT_cib'], band: '353', world: 'twin' }, needs: ['stacks'],
+      { title: 'The CIB stack on the surrogate', null: true, set: { comps: ['dT_cib'], band: '353', world: 'twin' }, needs: ['stacks'],
         play: { kind: 'stack', field: 'dT_cib' },
         cap: (D) => {
           const h = tourStack(D, 'dT_cib', '353', 'twin', 'haloes'), r = tourStack(D, 'dT_cib', '353', 'twin', 'randoms'), k = tourStack(D, 'dT_cib', '353', 'real', 'haloes');
-          return 'No contrast here: the CIB at 353 GHz on the twin, stacked around the haloes, then random positions: ' + pmText(h.inner[0], h.inner[1], ' µK') + ' (' + tourPte(h) +
-            ') and ' + pmText(r.inner[0], r.inner[1], ' µK') + ' (' + tourPte(r) + '), both consistent with zero. On the real sky the haloes give ' + pmText(k.inner[0], k.inner[1], ' µK') +
-            ': a correlation with the catalogue, which the twin’s random phases break.';
+          return 'No contrast here: the CIB at 353 GHz on the surrogate, stacked around the haloes, then random positions: ' + pmText(h.inner[0], h.inner[1], ' µK') + ' (' + tourPte(h) +
+            ') and ' + pmText(r.inner[0], r.inner[1], ' µK') + ' (' + tourPte(r) + '), both consistent with zero. On the original sky the haloes give ' + pmText(k.inner[0], k.inner[1], ' µK') +
+            ': a correlation with the catalogue, which the surrogate’s random phases break.';
         } },
     ] },
     { id: 'lens', name: 'Lensing', title: 'Lensing tour', steps: [
@@ -2498,29 +2508,29 @@
           const r = tourPathById(D.tours, 'hops_lens_steps_real'), t = tourPathById(D.tours, 'hops_lens_steps_twin');
           const a = (p) => p.lens_d_rms_by_bin_uK[0] + ' to ' + p.lens_d_rms_by_bin_uK[p.lens_d_rms_by_bin_uK.length - 1] + ' µK (' + dbText(p.lens_d_rms_last_over_first_dB) + ')';
           return 'The lensing signal d at one seeded pixel of each sixteenth of the sky by the unlensed CMB’s gradient, from the flattest to the steepest, 0.3 s each, then the same ' +
-            'rule on the twin. Lensing moves the CMB along its gradient, so over each sixteenth the rms of d rises from ' + a(r) + ' on the real sky; on the twin, whose d does not ' +
+            'rule on the surrogate. Lensing moves the CMB along its gradient, so over each sixteenth the rms of d rises from ' + a(r) + ' on the original sky; on the surrogate, whose d does not ' +
             'follow its CMB, from ' + a(t) + '. Each note is one pixel of that spread.';
         } },
       { title: 'The delensing knob', set: { comps: ['lens_r'], halos: false }, needs: ['fl'],
         play: { kind: 'scan', parts: [0, 0.5, 1].map((alpha) => ({ path: 'gc_seed1', from: 0, to: 18, speed: 6, alpha })) },
         cap: (D) => {
           const q = D.fl.lensing.rms.ratios_dB_512;
-          return 'The residual r(α) along the first 18° of the same circle at α = 0 (d itself), 0.5 and 1 (delensed with the true κ, simulation only), on d’s level reference, ' +
-            '3 s each. Its loudness falls by its rms re d: ' + dbText(q['r(0.5) / d']) + ' at α = 0.5 and ' + dbText(q['r1 / d']) + ' at α = 1 on the real sky.';
+          return 'The residual R(λ) along the first 18° of the same circle at λ = 0 (d itself), 0.5 and 1 (delensed with the true κ, simulation only), on d’s level reference, ' +
+            '3 s each. Its loudness falls by its rms re d: ' + dbText(q['r(0.5) / d']) + ' at λ = 0.5 and ' + dbText(q['r1 / d']) + ' at λ = 1 on the original sky.';
         } },
-      { title: 'The knob on the twin', set: { comps: ['lens_r'], world: 'twin', halos: false }, needs: ['fl'],
+      { title: 'The knob on the surrogate', set: { comps: ['lens_r'], world: 'twin', halos: false }, needs: ['fl'],
         play: { kind: 'scan', parts: [0, 0.5, 1].map((alpha) => ({ path: 'gc_seed1', from: 0, to: 18, speed: 6, alpha })) },
         cap: (D) => {
           const q = D.fl.lensing.rms.ratios_dB_512;
-          return 'The same on the twin, at α = 0, 0.5 and 1. The twin’s κ shares its random phases, so it no longer fits the twin’s CMB, and delensing adds to the residual: ' +
-            dbText(q['r(0.5)_twin / d_twin']) + ' at α = 0.5 and ' + dbText(q['r1_twin / d_twin']) + ' at α = 1, so the passes get louder.';
+          return 'The same on the surrogate, at λ = 0, 0.5 and 1. The surrogate’s κ shares its random phases, so it no longer fits the surrogate’s CMB, and delensing adds to the residual: ' +
+            dbText(q['r(0.5)_twin / d_twin']) + ' at λ = 0.5 and ' + dbText(q['r1_twin / d_twin']) + ' at λ = 1, so the passes get louder.';
         } },
       { title: 'The lensed CMB’s histogram', null: true, set: { comps: ['dT_cmblens'] }, needs: ['hist'],
         play: { kind: 'hist', field: 'dT_cmblens' },
         cap: (D) => {
           const r = tourHist(D, 'real', 'dT_cmblens', null), t = tourHist(D, 'twin', 'dT_cmblens', null), u = tourHist(D, 'real', 'dT_cmbunl', null);
-          return 'No contrast here: the lensed CMB’s histogram, then its twin’s. Lensing moves the CMB around but keeps its one-point distribution: real ' + tourMoments(r) +
-            ' (unlensed ' + tourMoments(u) + '), twin ' + tourMoments(t) + ': the same swell twice.';
+          return 'No contrast here: the lensed CMB’s histogram, then its surrogate’s. Lensing moves the CMB around but keeps its one-point distribution: original ' + tourMoments(r) +
+            ' (unlensed ' + tourMoments(u) + '), surrogate ' + tourMoments(t) + ': the same swell twice.';
         } },
       { title: 'κ at the haloes', set: { comps: ['kappa'] }, needs: ['stacks'],
         play: { kind: 'stack', field: 'kappa' },
@@ -2530,19 +2540,19 @@
             ' in the inner bin at the haloes, ' + tourInner(D, 'kappa', r) + ' at the random positions (' + tourPte(r) + ').';
         } },
     ] },
-    { id: 'control', name: 'CMB and noise', title: 'Control tour', steps: [
-      { title: 'The CMB, then its twin', null: true, set: { comps: ['dT_cmblens'], halos: false }, needs: ['tours', 'hist'],
+    { id: 'control', name: 'CMB and noise', title: 'CMB and noise tour', steps: [
+      { title: 'The CMB, then its surrogate', null: true, set: { comps: ['dT_cmblens'], halos: false }, needs: ['tours', 'hist'],
         play: { kind: 'scan', parts: [{ path: 'gc_seed3', from: 0, to: 27, speed: 6, world: 'real' }, { path: 'gc_seed3', from: 0, to: 27, speed: 6, world: 'twin' }] },
         cap: (D) => {
           const r = tourHist(D, 'real', 'dT_cmblens', null), t = tourHist(D, 'twin', 'dT_cmblens', null);
-          return 'No contrast here: a random great circle (seed 3), its first 27° at 6°/s, on the real sky, then on the twin, the clusters hidden (so silent). The twin has the same power spectra and random phases, ' +
-            'and the CMB is close to Gaussian (real ' + tourMoments(r) + ', twin ' + tourMoments(t) + '), so each pass is a sample of the same kind of field.';
+          return 'No contrast here: a random great circle (seed 3), its first 27° at 6°/s, on the original sky, then on the surrogate, the clusters hidden (so silent). The surrogate has the same power spectra and random phases, ' +
+            'and the CMB is close to Gaussian (original ' + tourMoments(r) + ', surrogate ' + tourMoments(t) + '), so each pass is a sample of the same kind of field.';
         } },
       { title: 'White noise: the Gaussian reference', set: { comps: ['dT_cmblens'], band: '143' }, needs: [],
         play: { kind: 'noise', field: 'dT_cmblens' },
         cap: (D) => 'White noise made in this browser, one seeded draw per pixel (' + D.meta.value_maps.npix.toLocaleString('en-GB') + ' pixels) with the SO-like noise of one pixel at 143 GHz, σ ' +
           tourMicroK(pixelNoise(D.meta, '143', 'so_baseline')) + ', swept as a histogram in the CMB’s voice: ' + HIST_SWEEP.dur + ' s from its lowest value to its highest, ' +
-          'a symmetric swell: the Gaussian reference for the twins’ glides, each in its own σ.' },
+          'a symmetric swell: the Gaussian reference for the surrogates’ glides, each in its own σ.' },
       { title: 'The CMB at the haloes', null: true, set: { comps: ['dT_cmblens'] }, needs: ['stacks'],
         play: { kind: 'stack', field: 'dT_cmblens' },
         cap: (D) => {
@@ -2659,7 +2669,7 @@
     return { id: t.id, step: Math.max(1, Math.min(t.steps.length, isFinite(n) ? n : 1)) };
   }
   /** The fragment for a tour step (id null: none), first, the other parameters kept in their order after it: '#tour=ksz&step=2',
-   *  '#tour=ksz&step=2&sky=twin'; '' when nothing is left. */
+   *  '#tour=ksz&step=2&sky=surrogate'; '' when nothing is left. */
   function hashWithTour(hash, id, step) {
     let q;
     try { q = new URLSearchParams(String(hash || '').replace(/^#/, '')); } catch (e) { q = new URLSearchParams(''); }
@@ -2996,8 +3006,8 @@
       const sg = withTsz && e.band != null ? tszSign(meta, e.band) : null;
       const sign = sg ? Object.assign({}, sg, { text: (c === 'T_tot' ? 'tSZ ' : '') + sg.text }) : null;
       // the residual r(alpha): its image is the nearest computed step's (lensEntries), said under its bar
-      const caption = d.step === undefined ? null : d.exact ? 'image: the computed step α = ' + lensStepText(d.step)
-        : 'image: the nearest computed step, α = ' + lensStepText(d.step) + '; the sound is interpolated';
+      const caption = d.step === undefined ? null : d.exact ? 'image: the computed step λ = ' + lensStepText(d.step)
+        : 'image: the nearest computed step, λ = ' + lensStepText(d.step) + '; the sound is interpolated';
       const row = { comp: c, name, band: e.band != null ? String(e.band) : null, quantity, cmap, tint, stops,
         gradient: stops ? stopsGradient(stops) : null, lo, hi, ends, sign, unit, caption,
         text: name + (quantity ? ' ' + quantity : '') + ': ' + lo + unit + ' (' + ends[0] + ') to ' + hi + unit + ' (' + ends[1] + ')' +
@@ -3156,20 +3166,20 @@
     const on = (c) => comps.indexOf(c) >= 0, l = lens || {}, a = l.alpha || 0, p = [];
     if (!LENS_COMPS.some(on)) return '';
     if (on('dT_cmbunl')) {
-      p.push('The unlensed CMB is the ' + (twin ? 'twin’s ' : '') + 'lensed CMB minus d at the pixel, scored on the ' + (twin ? 'real ' : '') +
+      p.push('The unlensed CMB is the ' + (twin ? 'surrogate’s ' : '') + 'lensed CMB minus d at the pixel, scored on the ' + (twin ? 'original ' : '') +
         'lensed CMB’s pitch range and σ, so lensed and unlensed compare per µK.');
     }
     if (on('lens_d') || on('lens_r')) {
-      p.push('d and r(α) are scored on ' + (twin ? 'the real ' : '') + 'd’s pitch range and σ (α = 0) whatever the knob, so the residual’s level ' +
+      p.push('d and R(λ) are scored on ' + (twin ? 'the original ' : '') + 'd’s pitch range and σ (λ = 0) whatever the knob, so the residual’s level ' +
         'falls by its rms re d: the delensing efficiency.');
     }
     if (on('lens_r')) {
-      p.push('r(α) is interpolated between the computed steps α = 0, 0.5 and 1 (the quadratic through them, pixel by pixel); now α = ' +
+      p.push('R(λ) is interpolated between the computed steps λ = 0, 0.5 and 1 (the quadratic through them, pixel by pixel); now λ = ' +
         lensStepText(a) + (isLensNode(a) ? ', a computed step' : '') + (l.db !== null && l.db !== undefined && isFinite(l.db) ? ', rms ' + dbText(l.db) + ' re d' : '') +
-        '. Its image and its rain are those of the nearest computed step, α = ' + lensStepText(nearestLensNode(a).alpha) + '.');
+        '. Its image and its rain are those of the nearest computed step, λ = ' + lensStepText(nearestLensNode(a).alpha) + '.');
     }
     if (on('kappa')) p.push('κ is dimensionless, on its own map’s scale in every scale mode. It shares the tSZ register (the same angular scale), so the two are not on together.');
-    if (on('lens_d') || on('lens_r') || on('kappa')) p.push((on('kappa') ? 'd, r(α) and κ' : 'd and r(α)') + ' are observed in no band: no map noise.');
+    if (on('lens_d') || on('lens_r') || on('kappa')) p.push((on('kappa') ? 'd, R(λ) and κ' : 'd and R(λ)') + ' are observed in no band: no map noise.');
     return '<h3>Lensing</h3><p>' + p.join(' ') + '</p>';
   }
   /** The 'Sound key' panel. s = {meta, band, comps, scales (scaleTable), scaleMode, mapNoise, ref, eq,
@@ -3184,7 +3194,7 @@
   function keyHTML(s) {
     const mode = SCALE_MODES.indexOf(s.scaleMode) >= 0 ? s.scaleMode : DEFAULT_SCALE_MODE;
     const comps = VOICE_ORDER.filter((c) => s.comps.indexOf(c) >= 0), twin = s.world === 'twin';
-    const sigmaFrom = twin && mode === 'map' ? 'the real map' : SIGMA_FROM[mode];
+    const sigmaFrom = twin && mode === 'map' ? 'the original map' : SIGMA_FROM[mode];
     const rows = comps.map((c) => {
       const e = findMap(s.meta, c, s.band), sc = s.scales[c], r = registerRange(c), dl = isDimensionless(e);
       const fu = (v) => (dl ? formatPlain(Math.abs(v)).slice(1) : unsignedMicroK(v));   // kappa: a number, not muK
@@ -3207,11 +3217,11 @@
         : mode === 'component' ? 'Within a component, bands share one µK scale (the band dependence is physical); each ' +
           'component is normalized to its loudest band.'
           : 'One µK scale for every map: physical, so weak components are quiet and nearly flat.') + (nz ? ' ' + nz : '') + '</p>' +
-      (twin ? '<p>Sky: <b>Twin</b>, the same power spectra and cross-spectra as the real sky with random phases. ' +
-        (mode === 'map' ? 'Each voice keeps the real map’s pitch range and σ' + (noisy ? ' (and the same noise)' : '') +
-          ', centred on the twin’s own empty sky' : 'The µK scales are the real sky’s') +
+      (twin ? '<p>Sky: <b>Surrogate</b>, the same power spectra and cross-spectra as the original sky with random phases. ' +
+        (mode === 'map' ? 'Each voice keeps the original map’s pitch range and σ' + (noisy ? ' (and the same noise)' : '') +
+          ', centred on the surrogate’s own empty sky' : 'The µK scales are the original sky’s') +
         ', so pitch and loudness per µK are the same on both skies.' +
-        (comps.indexOf('T_tot') >= 0 ? ' The Total is the sum of the twin parts at the point.' : '') + '</p>' : '') +
+        (comps.indexOf('T_tot') >= 0 ? ' The Total is the sum of the surrogate parts at the point.' : '') + '</p>' : '') +
       '<table><tr><th>voice</th><th>register &middot; timbre</th><th>pitch</th><th>loudness</th></tr>' + rows + '</table>' +
       '<p>Pitch is linear in ΔT, ±' + HALF_RANGE_ST + ' semitones at ± ' + pitchRef + '; loudness is linear in |ΔT − empty|, ' +
       'full at ' + K_SIGMA + 'σ; “empty” is the map median. Registers do not overlap (CMB lowest, CIB highest). Click notes ' +
@@ -3226,8 +3236,8 @@
     const pickText = screenPick
       ? 'A click picks the visible marker nearest to the click on screen (within ' + s.pickPx + ' CSS pixels)'
       : 'A click picks the nearest cluster within ' + s.pickPx + ' screen pixels';
-    h += '<h3>Clusters</h3><p>' + (twin ? (s.twinHalos ? 'On the twin you hear the real sky’s clusters (<b>Hear clusters</b> is on). '
-      : 'On the twin they are silent unless <b>Hear clusters</b> is on: the catalogue belongs to the real sky. ') : '') +
+    h += '<h3>Clusters</h3><p>' + (twin ? (s.twinHalos ? 'On the surrogate you hear the original sky’s clusters (<b>Hear clusters</b> is on). '
+      : 'On the surrogate they are silent unless <b>Hear clusters</b> is on: the catalogue belongs to the original sky. ') : '') +
       (s.artistic ? '<b>Artistic</b> sound (decorative; pitch still follows mass). ' : '') +
       'Heavier = lower: −3 semitones per 0.1 dex (' + fmtHz(hi) + ' at 10<sup>14.7</sup> to ' + fmtHz(lo) + ' at 10<sup>' +
       HALO_PITCH.topLogM + '</sup> M⊙/h, M₂₀₀c). Farther = quieter (∝ 1/χ beyond ' + DIST_CUE.chiRef +
@@ -3252,7 +3262,7 @@
     }
     if (s.rain) {
       h += '<h3>Rain</h3><p>Each local extremum of a voice’s map beyond ' + RAIN.threshold + 'σ (h = (ΔT − median) / σ of the ' +
-        'unclipped, noise-free map' + (twin ? ', here the twin’s' : '') + ') that the ear’s path passes within ' + arcminText(s.rain.radius) +
+        'unclipped, noise-free map' + (twin ? ', here the surrogate’s' : '') + ') that the ear’s path passes within ' + arcminText(s.rain.radius) +
         ' (' + s.rain.px + ' screen px at this zoom' + (s.view === 'globe' ? ', at the globe’s centre' : '') + ') plays one grain, once per ' +
         'pass: in the voice’s timbre, ' + GRAIN.st + ' semitones above its register centre for a hot extremum, ' + GRAIN.st + ' below for ' +
         'a cold one. Its level follows |h| on the voice’s σ: 6 dB below a full-scale voice at 3σ, +3 dB per doubling, full scale ' +
@@ -3264,7 +3274,7 @@
     h += '<h3>Coordinates and data</h3><p>Simulation HEALPix (θ, φ), not Galactic: ' +
       (s.view === 'map' ? 'θ = 0 at the top, φ increases to the right (the mirror of the astronomical convention). '
         : s.view === 'globe' ? 'θ = 0 (north) is up (+y); seen from outside, φ increases to the right. '
-          : 'seen from inside, the sky is the mirror image of the globe view, as the real sky is. ') +
+          : 'seen from inside, the sky is the mirror image of the globe view, as the sky seen from Earth is. ') +
       'Values come from 16-bit equal-area HEALPix maps (NSIDE ' + s.meta.value_maps.nside + ', ' +
       (healpixResolution(s.meta.value_maps.nside) / DEG * 60).toFixed(1) + '′ pixels, ℓ ≤ ' + cmb.ell_max +
       ', no smoothing): a point takes its pixel’s mean ΔT (no interpolation), so equal skies sound alike at every latitude' +
@@ -3300,8 +3310,8 @@
     SCALE_MODES, DEFAULT_SCALE_MODE, SCALE_LABELS, componentScales, voiceScales, scaleTable, voiceSample, valueStep,
     NOISE_TAIL_Z, DEFAULT_NOISE, NOISE_MODES, pixelNoise, isDimensionless,
     isFreqIndep, findMap, bandList, bandGroup, tszPolarity, totalParts, toggleComponent, totalTitle,
-    // the twin sky (Sky: Real | Twin)
-    SKY_WORLDS, DEFAULT_SKY_WORLD, twinMeta, twinVoiceScales, twinScaleTable, skyWorldFromHash, hashWithSkyWorld,
+    // the surrogate sky (Sky: Original | Surrogate; the world ids 'real' and 'twin')
+    SKY_WORLDS, DEFAULT_SKY_WORLD, SKY_WORLD_NAMES, skyWorldName, SKY_HASH_SURROGATE, SKY_HASH_ALIASES, twinMeta, twinVoiceScales, twinScaleTable, skyWorldFromHash, hashWithSkyWorld,
     // the sky rain (Rain)
     RAIN, GRAIN, findPeakCatalogue, peakSigma, decodePeaks, peakIndex, peaksNearArc, createPeakStore, createRateCap,
     createRainTracker, grainParams, arcminText, rainStatus,

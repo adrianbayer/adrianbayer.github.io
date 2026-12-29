@@ -5,7 +5,7 @@
 
    Layout. Desktop (wider than 720 px and taller than 500 px): a grid of the top bar; the page title beside a short
    audio note (two lines at most, so the map never moves when the band changes); ONE toolbar row from 1280 px
-   (components, bands, the sky (Real | Twin), Scan, Sweep and Rain, then Sound key and the Sound settings popover, which holds Mute/Solo,
+   (components, bands, the sky (Original | Surrogate), Scan, Sweep and Rain, then Sound key and the Sound settings popover, which holds Mute/Solo,
    Scale, Ref tone, Equal loudness, the halo sound, the sweep speed and Vol); and the map, which takes the rest of the height. Phones and short
    (landscape) screens: the page flows in document order, so the map comes right after the title and the controls
    follow below it; the page scrolls and the map is never shorter than max(260px, 60svh); Sound settings opens as a
@@ -276,16 +276,17 @@ body { display: flex; flex-direction: column; min-height: 100vh; min-height: 100
   .controls input[type="range"] { min-height: 32px; }
 }
 
-/* ------------------------------------------------------------------ the sky: Real | Twin (Sky Explorer, Globe) */
+/* ------------------------------------------------------------------ the sky: Original | Surrogate (Sky Explorer, Globe) */
 /* the toolbar's two-state control after its visible label; while the other sky loads, the pressed button shows an
    ellipsis (aria-busy) and the status says so */
 .sky-label { font-size: var(--fs-13); color: var(--muted); white-space: nowrap; }
 .sky-btn[aria-busy="true"] { cursor: progress; }
 .sky-btn[aria-busy="true"]::after { content: '\2026'; }
-/* the twin's note, above the colour bar (bottom left): what the twin is and, with the clusters shown, that their
-   sounds are off on the twin, with the opt-in */
+/* the surrogate's note (.twin-note), above the colour bar (bottom left): what the surrogate is and, with the clusters
+   shown, that their sounds are off on the surrogate, with the opt-in; 760 px wide at most, so that on a desktop its first
+   sentence keeps one line */
 .twin-note {
-  max-width: min(100%, 720px); pointer-events: auto;
+  max-width: min(100%, 760px); pointer-events: auto;
   font-size: var(--fs-12); line-height: 1.35; color: var(--text);
   background: rgba(17, 22, 42, .95); border: 1px solid var(--border-strong); border-radius: var(--r-sm);
   padding: 5px var(--sp-2);
@@ -344,7 +345,7 @@ body { display: flex; flex-direction: column; min-height: 100vh; min-height: 100
 .lens-btn[data-lens="lens_d"], .lens-btn[data-lens="lens_r"] { --chip-c: var(--lens); }
 .lens-btn[data-lens="kappa"] { --chip-c: var(--kappa); }
 .lens-btn[aria-busy="true"] { cursor: progress; }
-.clabel .lc { text-transform: none; }                     /* 'Delensing α' (an upper-case alpha is another letter) */
+.clabel .lc { text-transform: none; }                     /* 'Delensing λ' (an upper-case lambda, Λ, is another symbol) */
 /* the summary's marks: a dot in the colour of each panel voice that is on (the names are in its title and for screen
    readers), so the toolbar keeps one row */
 .lens-dot { display: inline-block; width: 8px; height: 8px; border-radius: 50%; background: var(--dot-c); box-shadow: 0 0 0 1px rgba(4, 6, 12, .6); }
@@ -459,7 +460,7 @@ body { display: flex; flex-direction: column; min-height: 100vh; min-height: 100
 /* the top right when the step's path lies under the top left (tourDockPlace in sky.html), the status hint then at the top left */
 .viewport.is-tour-right .tour-dock { left: auto; right: 10px; }
 .viewport.is-tour-right .hint { right: auto; left: 10px; text-align: left; }
-.tour-dock__head { display: flex; flex-wrap: wrap; align-items: center; gap: 4px var(--sp-2); }   /* (a narrow dock: 'Twin sky' on a line of its own) */
+.tour-dock__head { display: flex; flex-wrap: wrap; align-items: center; gap: 4px var(--sp-2); }   /* (a narrow dock: 'Surrogate sky' on a line of its own) */
 .tour-dock__step { font-weight: 600; color: var(--text-2); white-space: nowrap; font-variant-numeric: tabular-nums; }
 .tour-dock__bar { display: flex; gap: 3px; flex: 1 1 32px; max-width: 200px; }   /* (32 px: on a 360 px phone the head keeps one line, the twin's mark too) */
 .tour-dock__bar > span { flex: 1 1 0; height: 4px; border-radius: 2px; background: var(--surface-3); }
@@ -521,8 +522,8 @@ body { display: flex; flex-direction: column; min-height: 100vh; min-height: 100
 .viewport.is-tour-left .tour-dock__cap { flex: 0 1 auto; min-height: 3em; max-height: none; }
 .viewport.is-tour-left .mapinfo { left: calc(var(--tour-col) + 30px); max-width: calc(100% - 50px - var(--tour-col) - var(--mapctl-w, 120px)); }
 .viewport.is-tour-left .empty { left: calc(50% + (var(--tour-col) + 20px) / 2); max-width: calc(100% - 60px - var(--tour-col)); }
-/* during a tour (any size) the twin's note gives way to the dock's 'Twin sky' (the step's caption says what the twin is, the
-   readout marks its values 'Twin' and the legend its clusters silent), so it never covers a step's path either */
+/* during a tour (any size) the twin's note gives way to the dock's 'Surrogate sky' (the step's caption says what the surrogate is, the
+   readout marks its values 'Surrogate' and the legend its clusters silent), so it never covers a step's path either */
 .viewport.is-tour .twin-note { display: none; }
 /* 1280-1899 px: with Field tools the toolbar keeps its one row (measured on the Sky Explorer and the Globe with two
    Lensing marks and a Sound settings badge): the band buttons are 32 px wide (their numbers need no more) and the
@@ -561,11 +562,38 @@ body { display: flex; flex-direction: column; min-height: 100vh; min-height: 100
 /* from 1800 px with Field tools the button shows its first badge in words: a long one (a Mute or Solo of many voices) is cut
    short with an ellipsis, so the toolbar keeps its one row with the Lensing marks and a '+N'; the words stay in the
    button's tooltip and, as text, for screen readers. The room is what the row leaves at its tightest (measured on the Sky
-   Explorer and the Globe: 180 px at 1800 px, 190 px at 1900 px, where the tighter spacing above ends), less 20 px */
+   Explorer and the Globe: 123 px at 1800 px, 140 px at 1900 px, where the tighter spacing above ends), less 20 px */
 @media (min-width: 1800px) {
-  .controls:has(#ftSet) #moreChips > .badge:first-child { overflow: hidden; text-overflow: ellipsis; max-width: calc(100vw - 1640px); }
+  .controls:has(#ftSet) #moreChips > .badge:first-child { overflow: hidden; text-overflow: ellipsis; max-width: calc(100vw - 1700px); }
 }
 @media (min-width: 1900px) {
-  .controls:has(#ftSet) #moreChips > .badge:first-child { max-width: calc(100vw - 1730px); }
+  .controls:has(#ftSet) #moreChips > .badge:first-child { max-width: calc(100vw - 1780px); }
+}
+/* the sky pair, 'Original | Surrogate', needs about 60 px more than a pair of short names: so that the toolbar keeps its
+   one row from 1280 px (measured in Chromium on the Sky Explorer and the Globe, with the Lensing button's two marks and
+   the settings count, the row's tightest state: 11 px or more to spare), the pair is 7 px a side up to 1699 px; the
+   visible label 'Sky' is left to screen readers (it still names the group) up to 1439 px and at 1600-1699 px; at
+   1400-1699 px the groups sit 10 px apart; at 1366-1399 px 9 px apart, with the component chips at 7 px a side; up to
+   1365 px 5 px apart, with the chips, the band buttons, Scan, Sweep, Rain, the pair and the buttons at the end a pixel
+   tighter than before */
+@media (min-width: 1280px) and (max-width: 1699px) {
+  .controls:has(#skyGroup) .sky-btn { padding-left: 7px; padding-right: 7px; }
+}
+@media (min-width: 1400px) and (max-width: 1439px), (min-width: 1600px) and (max-width: 1699px) {
+  .controls:has(#skyGroup) .sky-label { position: absolute; width: 1px; height: 1px; margin: -1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+}
+@media (min-width: 1400px) and (max-width: 1699px) {
+  .controls:has(#skyGroup) { column-gap: 10px; }
+}
+@media (min-width: 1366px) and (max-width: 1399px) {
+  .controls:has(#skyGroup) { column-gap: 9px; }
+  .controls:has(#skyGroup) #compGroup .chip { padding-left: 7px; padding-right: 7px; }
+}
+@media (min-width: 1280px) and (max-width: 1365px) {
+  .controls:has(#skyGroup) { column-gap: 5px; }
+  .controls:has(#skyGroup) #compGroup .chip { padding-left: 5px; padding-right: 5px; }
+  .controls:has(#skyGroup) .freq-group .freq-btn { padding-left: 4px; padding-right: 4px; }
+  .controls:has(#skyGroup) #scanBtn, .controls:has(#skyGroup) #sweepBtn, .controls:has(#skyGroup) #rainBtn, .controls:has(#skyGroup) .sky-btn { padding-left: 5px; padding-right: 5px; }
+  .controls:has(#skyGroup) .cgroup--end > .btn, .controls:has(#skyGroup) .cgroup--end .more > summary { padding-left: 6px; padding-right: 6px; }
 }
 

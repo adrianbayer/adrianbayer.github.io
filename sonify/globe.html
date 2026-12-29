@@ -54,10 +54,10 @@
     <div class="rain-note" id="rainNote" hidden></div>
     <!-- the scale chord (Field tools: Strike): on, clicks play the first two voices as three partials (SkyCore strikeMapText) -->
     <div class="rain-note" id="strikeMapNote" hidden></div>
-    <!-- the twin sky (Sky: Twin): what it is, and its clusters' opt-in (SkyCore twinMeta; showWorld in the script) -->
+    <!-- the surrogate sky (Sky: Surrogate, world id 'twin'): what it is, and its clusters' opt-in (SkyCore twinMeta; showWorld in the script) -->
     <div class="twin-note" id="twinNote" hidden>
-      <p>Twin: same power spectra and cross-spectra as the real sky, random phases. The Sonifier cannot tell them apart.</p>
-      <p class="twin-note__row" id="twinHalo"><span id="twinHaloText">Cluster sounds belong to the real sky, so they are off on the twin.</span><button class="btn" id="twinHaloBtn" aria-pressed="false" title="Play the real sky's cluster sounds on the twin too">Hear clusters</button></p>
+      <p>Surrogate: same power spectra and cross-spectra as the original sky, random phases. The Sonifier cannot tell them apart.</p>
+      <p class="twin-note__row" id="twinHalo"><span id="twinHaloText">Cluster sounds belong to the original sky, so they are off on the surrogate.</span><button class="btn" id="twinHaloBtn" aria-pressed="false" title="Play the original sky's cluster sounds on the surrogate too">Hear clusters</button></p>
     </div>
     <div class="legend" id="legend" hidden></div>
     <div class="readout" id="readout" aria-hidden="true"><span class="for-mouse">Click the globe to listen &middot; drag to rotate &middot; wheel or +/&minus; to zoom &middot; &theta; = 0 (north) is up</span><span class="for-touch">Tap the globe to listen &middot; drag to rotate &middot; pinch to zoom</span></div>
@@ -71,7 +71,7 @@
     <button class="btn" id="resetViewBtn" title="Back to the starting view: θ = 90°, φ = 90° facing you, north up">Reset view</button>
     <button class="btn active" id="haloBtn" aria-pressed="true" title="Show or hide the clusters; hidden clusters are silent"><span class="ring-ico" aria-hidden="true"></span>Clusters</button>
   </div>
-  <div class="empty" id="twinNoImg" hidden>No twin image of the Total. You hear the sum of the twin parts.</div>
+  <div class="empty" id="twinNoImg" hidden>No surrogate image of the Total. You hear the sum of the surrogate parts.</div>
   <div class="empty" id="empty" hidden>Turn on a component to see and hear it<div class="empty__row"><button class="chip" id="emptyCmb" style="--chip-c: var(--cmb)">Show CMB</button><button class="chip" id="emptyTsz" style="--chip-c: var(--tsz)">Show tSZ</button></div></div>
   <div class="hint" id="hint" role="status" aria-live="polite">loading&hellip;</div>
   <aside class="key" id="key" hidden aria-label="Sound key"></aside>
@@ -85,7 +85,7 @@
   <div class="cgroup" id="bandGroup" role="group" aria-label="Band (GHz)"><span class="band-label" aria-hidden="true">Band (GHz)</span><span class="band-unit" aria-hidden="true">GHz</span></div>
   <div class="cgroup" id="skyGroup" role="group" aria-labelledby="skyLabel">
     <span class="sky-label" id="skyLabel">Sky</span>
-    <span class="seg"><button class="btn sky-btn active" id="skyReal" data-sky="real" aria-pressed="true" title="The simulated sky">Real</button><button class="btn sky-btn" id="skyTwin" data-sky="twin" aria-pressed="false" title="The twin: same power spectra and cross-spectra as the real sky, random phases (T on the globe)">Twin</button></span>
+    <span class="seg"><button class="btn sky-btn active" id="skyReal" data-sky="real" aria-pressed="true" title="The original sky: the simulation">Original</button><button class="btn sky-btn" id="skyTwin" data-sky="twin" aria-pressed="false" title="The surrogate: same power spectra and cross-spectra as the original sky, random phases (S on the globe)">Surrogate</button></span>
   </div>
   <div class="cgroup" role="group" aria-label="Audio">
     <button class="btn" id="scanBtn" aria-pressed="false" title="Drag on the globe (or use the arrow keys) to move a continuous 'ear'">Scan</button>
@@ -138,7 +138,7 @@
     <!-- the Lensing panel (closed by default): the CMB voices that share the CMB register, the delensing knob and kappa
          (field_level.json lensing, fetched the first time one of its voices is turned on; SkyCore lensEntries) -->
     <details class="more lens" id="lensSet">
-      <summary class="btn" id="lensSum" title="The lensed and unlensed CMB, the lensing signal d, the delensing residual r(α) with its knob, and κ">Lensing <span class="more__chips" id="lensChips"></span></summary>
+      <summary class="btn" id="lensSum" title="The lensed and unlensed CMB, the lensing signal d, the delensing residual R(λ) with its knob, and κ">Lensing <span class="more__chips" id="lensChips"></span></summary>
       <div class="more__panel" role="group" aria-label="Lensing">
         <div class="more__head"><span>Lensing</span><button class="btn" id="lensDone">Done</button></div>
         <span class="clabel" id="lensVoiceLabel">CMB voice</span>
@@ -146,19 +146,19 @@
           <button class="chip lens-btn active" id="lensCmb" data-lens="dT_cmblens" aria-pressed="true" title="The lensed CMB: the CMB map, the same voice as CMB in the toolbar">Lensed</button>
           <button class="chip lens-btn" id="lensUnl" data-lens="dT_cmbunl" aria-pressed="false" title="The unlensed CMB: the lensed CMB minus d at each pixel, on the lensed CMB's scale">Unlensed</button>
           <button class="chip lens-btn" id="lensD" data-lens="lens_d" aria-pressed="false" title="The lensing signal d: the lensed minus the unlensed CMB">Lensing d</button>
-          <button class="chip lens-btn" id="lensR" data-lens="lens_r" aria-pressed="false" title="The delensing residual r(α): what is left of d after delensing by α (the knob below), on d's level reference">Residual r(α)</button>
+          <button class="chip lens-btn" id="lensR" data-lens="lens_r" aria-pressed="false" title="The delensing residual R(λ): what is left of d after delensing by λ (the knob below), on d's level reference">Residual R(λ)</button>
         </div>
         <span class="clabel" id="kappaLabel">Extra voice</span>
         <div class="more__row" role="group" aria-labelledby="kappaLabel">
           <button class="chip lens-btn" id="lensKappa" data-lens="kappa" aria-pressed="false" title="The CMB lensing convergence κ (dimensionless), in the tSZ register: turning it on turns the tSZ off">Convergence κ</button>
         </div>
-        <label class="clabel" for="alphaRange">Delensing <span class="lc">α</span></label>
+        <label class="clabel" for="alphaRange">Delensing <span class="lc">λ</span></label>
         <div class="lens__knob">
-          <input type="range" id="alphaRange" min="0" max="1" step="0.05" value="0" aria-describedby="alphaHint" aria-valuetext="alpha 0.00" title="The residual r(α): 0 is d (lensed), 1 is what is left after delensing with κ">
-          <output class="lens__alpha" id="alphaOut" for="alphaRange">α = 0.00</output>
+          <input type="range" id="alphaRange" min="0" max="1" step="0.05" value="0" aria-describedby="alphaHint" aria-valuetext="lambda 0.00" title="The residual R(λ): 0 is d (lensed), 1 is what is left after delensing with κ">
+          <output class="lens__alpha" id="alphaOut" for="alphaRange">λ = 0.00</output>
           <span class="lens__hint" id="alphaHint">0 = lensed, 1 = delensed with κ</span>
         </div>
-        <p class="note" id="lensReadout">Turn on Residual r(α) to hear it; its rms re d shows here.</p>
+        <p class="note" id="lensReadout">Turn on Residual R(λ) to hear it; its rms re d shows here.</p>
         <p class="note">The CMB voices share the CMB register, so one plays at a time; κ shares the tSZ register.</p>
       </div>
     </details>
@@ -166,7 +166,7 @@
          (field_level_hist.json, fetched the first time a sweep plays; field_tools.js, SkyCore histSweepSchedule), the scale
          chord and the cluster stack (field_level_stacks.json, fetched the first time its section opens) -->
     <details class="more ft" id="ftSet">
-      <summary class="btn" id="ftSum" title="Guided tours of each field (on the Sky Explorer), histogram sweeps (how much of the sky has each value, on the real sky and its twin: beyond the power spectrum), the scale chord (Strike) and the cluster stack (radial profiles around the haloes and random positions)">Field tools</summary>
+      <summary class="btn" id="ftSum" title="Guided tours of each field (on the Sky Explorer), histogram sweeps (how much of the sky has each value, on the original sky and its surrogate: beyond the power spectrum), the scale chord (Strike) and the cluster stack (radial profiles around the haloes and random positions)">Field tools</summary>
       <div class="more__panel" role="group" aria-label="Field tools">
         <div class="more__head"><span>Field tools</span><button class="btn" id="ftDone">Done</button></div>
         <!-- Tours: the guided tours (SkyCore TOURS) run on the Sky Explorer's map; the link opens the chosen one there
@@ -195,15 +195,15 @@
           <option value="T_tot">Total</option>
           <option value="dT_cmbunl">Unlensed CMB</option>
           <option value="lens_d">Lensing d</option>
-          <option value="lens_r">Residual r(α)</option>
+          <option value="lens_r">Residual R(λ)</option>
           <option value="kappa">κ</option>
         </select>
         <span class="clabel" id="ftPlayLabel">Play</span>
         <div class="more__row" role="group" aria-labelledby="ftHistLabel ftPlayLabel">
-          <button class="btn ft-btn" id="ftHist" aria-pressed="false" aria-label="Real, then twin: histogram sweep" aria-describedby="ftHistNote" title="The field's histogram on the real sky, then on its twin, 5 s each; press again to stop">Real, then twin</button>
+          <button class="btn ft-btn" id="ftHist" aria-pressed="false" aria-label="Original, then surrogate: histogram sweep" aria-describedby="ftHistNote" title="The field's histogram on the original sky, then on its surrogate, 5 s each; press again to stop">Original, then surrogate</button>
           <button class="btn ft-btn" id="ftNoise" aria-pressed="false" aria-label="White noise: histogram sweep" aria-describedby="ftHistNote" title="The same sweep of white noise made in the browser (SO-like pixel noise of the band), the Gaussian reference; press again to stop">White noise</button>
         </div>
-        <p class="note" id="ftHistNote">5 s from the field's lowest value to its highest: pitch follows the value, loudness the fraction of sky there. Then its twin, a Gaussian.</p>
+        <p class="note" id="ftHistNote">5 s from the field's lowest value to its highest: pitch follows the value, loudness the fraction of sky there. Then its surrogate, a Gaussian.</p>
         <span class="clabel ft__sec" id="ftCondLabel">Conditional sweep</span>
         <label class="clabel" for="ftPair">Pair</label>
         <select id="ftPair" title="Which field is walked and which statistic of the other field a second voice plays">
@@ -216,10 +216,10 @@
         </select>
         <span class="clabel" id="ftCondPlayLabel">Play</span>
         <div class="more__row" role="group" aria-labelledby="ftCondLabel ftCondPlayLabel">
-          <button class="btn ft-btn" id="ftCond" aria-pressed="false" aria-label="Real, then twin: conditional sweep" aria-describedby="ftCondNote" title="The conditional sweep on the real sky, then on its twin, 5 s each; press again to stop">Real, then twin</button>
+          <button class="btn ft-btn" id="ftCond" aria-pressed="false" aria-label="Original, then surrogate: conditional sweep" aria-describedby="ftCondNote" title="The conditional sweep on the original sky, then on its surrogate, 5 s each; press again to stop">Original, then surrogate</button>
         </div>
-        <p class="note" id="ftCondNote">One voice walks the first field towards its tail in 16 equal parts of the sky; a second plays the other field's spread (a noise band) or mean (a tone) there. Then the twin.</p>
-        <p class="note">Beyond the power spectrum: summaries of the whole sky, not positions. The twin has the same spectra.</p>
+        <p class="note" id="ftCondNote">One voice walks the first field towards its tail in 16 equal parts of the sky; a second plays the other field's spread (a noise band) or mean (a tone) there. Then the surrogate.</p>
+        <p class="note">Beyond the power spectrum: summaries of the whole sky, not positions. The surrogate has the same spectra.</p>
         <span class="clabel ft__sec" id="ftStrikeLabel">Scale chord</span>
         <span class="clabel" id="ftStrikeOnLabel">Strike</span>
         <div class="more__row" role="group" aria-labelledby="ftStrikeLabel ftStrikeOnLabel">
@@ -266,7 +266,7 @@
             <p class="note ft-plot__read" id="ftStackRead">Point at or tap the plot, or focus it and use the arrow keys, to read a bin.</p>
             <details class="ft__table" id="ftStackTableBox"><summary id="ftStackTableSum">Table</summary><div id="ftStackTable"></div></details>
             <p class="note" id="ftStackNote">From the centre to the edge in 4 s: pitch follows the signed profile about the empty sky, loudness its S/N. The haloes, then random positions.</p>
-            <p class="note">Correlations with the halo catalogue: the twin’s stack vanishes mainly because the catalogue is not phase-randomized with it. The random positions, on the same sky with the same apertures, are the proper control.</p>
+            <p class="note">Correlations with the halo catalogue: the surrogate’s stack vanishes mainly because the catalogue is not phase-randomized with it. The random positions, on the same sky with the same apertures, are the reference.</p>
           </div>
         </details>
       </div>
@@ -304,7 +304,7 @@ const V = {
   comps: ['dT_cmblens'], band: '143', scaleMode: C.DEFAULT_SCALE_MODE, mapNoise: C.DEFAULT_NOISE, layers: {}, mute: new Set(), solo: new Set(),
   spin: false, showHalos: true, scan: false, path: null, ear: null, target: null, haloLast: new Map(),
   keyTimer: null, lastKeyPlay: 0, touch: false, vol0: 70, shown: null,   // shown: the point (and cluster) the readout describes
-  // the sky (Sky: Real | Twin): world = the sky heard and shown, worldWant = the one chosen (they differ while it loads);
+  // the sky (Sky: Original | Surrogate, ids 'real' | 'twin'): world = the sky heard and shown, worldWant = the one chosen (they differ while it loads);
   // tw = {meta, store} of the twin once field_level.json is in; twinHalos: the twin's clusters sound (off by default);
   // lastPoint: the point of the last click notes (a swap crossfades them)
   world: C.DEFAULT_SKY_WORLD, worldWant: C.DEFAULT_SKY_WORLD, tw: null, twLoad: null, twinHalos: false, lastPoint: null,
@@ -359,8 +359,8 @@ function updateHint() {
   const missing = V.comps.some((c) => { const f = displayFiles(c); return f && !layerImg(f); });   // (the twin Total has no image)
   const failed = V.comps.map((c) => st.error(c, V.band)).find(Boolean);
   const vm = V.comps.some((c) => !st.isReady(c, V.band));
-  setHint(failed ? 'sky values unavailable: ' + failed.message : V.twinFail ? 'twin sky unavailable: ' + V.twinFail   // kept until a sky is chosen again
-    : V.worldWant !== V.world ? 'loading the ' + V.worldWant + ' sky…' : missing ? 'loading images…' : vm ? 'loading sky values…' : '');
+  setHint(failed ? 'sky values unavailable: ' + failed.message : V.twinFail ? 'surrogate sky unavailable: ' + V.twinFail   // kept until a sky is chosen again
+    : V.worldWant !== V.world ? 'loading the ' + C.skyWorldName(V.worldWant) + ' sky…' : missing ? 'loading images…' : vm ? 'loading sky values…' : '');
 }
 let texCanvas, texCtx, skyTexture, tintCanvas;
 /** The globe's texture: one component in its classic colour map; overlaid, the dark-centred variants, each in its
@@ -507,7 +507,7 @@ function initThree() {
   renderer.setSize(w, h); renderer.setClearColor(0x05060c, 1);
   const cv = renderer.domElement;
   cv.tabIndex = 0; cv.setAttribute('role', 'application'); cv.style.touchAction = 'none';
-  cv.setAttribute('aria-label', 'Sky globe. Arrow keys move the listening point (up = north, Shift for bigger steps), Enter or Space plays it, plus and minus zoom, Escape stops a sweep, T switches between the real and the twin sky.');
+  cv.setAttribute('aria-label', 'Sky globe. Arrow keys move the listening point (up = north, Shift for bigger steps), Enter or Space plays it, plus and minus zoom, Escape stops a sweep, S switches between the original sky and its surrogate.');
   view.insertBefore(cv, view.firstChild);
   // 'Skip to the globe' (the first Tab stop): focus the 3D view, as Tab would after the top bar
   $('skipToMap').addEventListener('click', (e) => { e.preventDefault(); cv.focus(); });
@@ -662,7 +662,7 @@ function playHaloIdx(i) {
 }
 function setReadout(sky, samples, halo) {
   const seg = [C.formatSkyCoords(sky.theta, sky.phi)];               // no empty field when no component is on
-  if (V.world === 'twin') seg.unshift('<b>Twin</b>');                 // the values are the twin's
+  if (V.world === 'twin') seg.unshift('<b>Surrogate</b>');            // the values are the surrogate's
   if (samples.length) {
     seg.push(samples.map((s) => '<b style="color:var(--' + C.CSS_VAR[s.comp] + ')">' + C.VOICE_LABELS[s.comp] + '</b> ' +
       (s.uK === null ? '&hellip;' : C.formatSampleValue(s))).join(' &nbsp; '));
@@ -672,7 +672,7 @@ function setReadout(sky, samples, halo) {
   V.shown = { sky, halo };
 }
 function announce(sky, samples, halo, strikes) {
-  $('live').textContent = [V.world === 'twin' ? 'Twin sky' : '', C.formatSkyCoords(sky.theta, sky.phi),
+  $('live').textContent = [V.world === 'twin' ? 'Surrogate sky' : '', C.formatSkyCoords(sky.theta, sky.phi),
     samples.map((s) => C.VOICE_LABELS[s.comp] + ' ' + valueText(s)).join(', '), halo ? haloText(halo, true) : '', strikes || ''].filter(Boolean).join('. ');
 }
 /** After the components, the band, the sky or the Clusters toggle change (and when a value map arrives): the readout
@@ -755,7 +755,7 @@ function onKey(e) {
   } else if (e.key === '+' || e.key === '=' || e.key === '-' || e.key === '_') {
     e.preventDefault();
     zoomBy((e.key === '+' || e.key === '=') ? 1 / 1.2 : 1.2);
-  } else if ((e.key === 't' || e.key === 'T') && !e.ctrlKey && !e.metaKey && !e.altKey) {   // the other sky, the ear kept
+  } else if ((e.key === 's' || e.key === 'S') && !e.ctrlKey && !e.metaKey && !e.altKey) {   // S: the other sky (S for surrogate), the ear kept
     e.preventDefault(); chooseWorld(V.worldWant === 'twin' ? 'real' : 'twin');
   }
 }
@@ -851,7 +851,7 @@ const PHONE = window.matchMedia ? window.matchMedia('(max-width: 480px)') : null
 if (PHONE && PHONE.addEventListener) PHONE.addEventListener('change', () => renderLegend());
 function renderLegend() {
   // the twin: the markers are the real sky's clusters (silent unless Hear clusters is on); phones: short
-  const cl = !(V.showHalos && V.halos) ? '' : V.world === 'twin' ? (V.twinHalos ? 'real-sky clusters' : 'real-sky clusters (silent)')
+  const cl = !(V.showHalos && V.halos) ? '' : V.world === 'twin' ? (V.twinHalos ? 'original-sky clusters' : 'original-sky clusters (silent)')
     : PHONE && PHONE.matches ? 'clusters' : 'clusters (bigger = heavier)';
   const html = V.meta ? C.legendHTML(C.legendRows(skyMeta(), V.comps, V.band), { clusters: cl }) : '';
   $('legend').innerHTML = html; $('legend').hidden = !html;
@@ -1007,10 +1007,11 @@ function ftRefresh() { if (FT) { FT.refresh(); showStrike(); } }
 function closeSettings(refocus) { $('moreSet').open = false; if (refocus) $('moreSum').focus(); }
 function closeLens(refocus) { $('lensSet').open = false; if (refocus) $('lensSum').focus(); }
 
-// ============================== the sky: Real or Twin ==============================
-// Sky: Real | Twin (the toolbar, T on the focused globe, #sky=twin in the address; an address without it opens on the
-// real sky). The twin (field_level.json, fetched the first time Twin is chosen) has the same power spectra and
-// cross-spectra as the real sky and random phases. A swap keeps everything else (the ear, the view, the components, the
+// ============================== the sky: Original or Surrogate ==============================
+// Sky: Original | Surrogate (the toolbar, S on the focused globe, #sky=surrogate in the address, #sky=twin read as it
+// too; an address without it opens on the original sky). The world ids are 'real' (the original sky) and 'twin' (the
+// surrogate; the comments below call it the twin, as the data files do). The twin (field_level.json, fetched the first
+// time Surrogate is chosen) has the same power spectra and cross-spectra as the real sky and random phases. A swap keeps everything else (the ear, the view, the components, the
 // band, the scale and the settings) and happens once the other sky's value maps of the voices on are in, so the ear
 // hears an instant A/B; a voice that is sounding crossfades (SkyAudio XFADE, 20 ms). The twin is scored on the real
 // maps' scales (SkyCore.twinScaleTable), its Total is the sum of the twin parts at the pixel (no image: a note says so),
@@ -1064,8 +1065,8 @@ function chooseWorld(w) {
     return Promise.all(V.comps.map((c) => st.request(c, V.band).catch(() => null)));   // a failed map: the status says so
   }).then(() => { if (V.worldWant === w && V.world !== w) applyWorld(w); }, (err) => {
     if (V.worldWant !== w) return;
-    V.worldWant = V.world; V.twinFail = err.message; showWorld(); setHint('twin sky unavailable: ' + err.message);   // (updateHint keeps it)
-    fixWorldHash();                              // the real sky stays: a #sky=twin link loses its parameter
+    V.worldWant = V.world; V.twinFail = err.message; showWorld(); setHint('surrogate sky unavailable: ' + err.message);   // (updateHint keeps it)
+    fixWorldHash();                              // the real sky stays: a #sky=surrogate (or #sky=twin) link loses its parameter
   });
 }
 function applyWorld(w) {
@@ -1073,7 +1074,7 @@ function applyWorld(w) {
   audio.crossfade(V.lastPoint ? samplesAt(V.lastPoint.theta, V.lastPoint.phi) : []);   // the voices sounding: the new sky, before the redraw
   ensureLayers(); composite(); updateNote(); renderKey(); renderLegend(); refreshReadout(); showWorld(); showRain(); showLens(); ftRefresh();
   writeWorldHash();
-  $('live').textContent = w === 'twin' ? 'Twin sky' : 'Real sky';
+  $('live').textContent = w === 'twin' ? 'Surrogate sky' : 'Original sky';
 }
 /** The Sky buttons (the chosen one pressed; busy while it loads), the twin's note and the Total's missing image. */
 function showWorld() {
@@ -1085,19 +1086,19 @@ function showWorld() {
   });
   $('twinNote').hidden = !twin;
   $('twinHalo').hidden = !(V.showHalos && V.halos);
-  $('twinHaloText').textContent = V.twinHalos ? 'Cluster sounds belong to the real sky; you hear them on the twin too.'
-    : 'Cluster sounds belong to the real sky, so they are off on the twin.';
+  $('twinHaloText').textContent = V.twinHalos ? 'Cluster sounds belong to the original sky; you hear them on the surrogate too.'
+    : 'Cluster sounds belong to the original sky, so they are off on the surrogate.';
   setToggle('twinHaloBtn', V.twinHalos);
   // the twin has no image of the Total or of the unlensed CMB (both derived at the pixel): a note says so
   const noImg = twin ? V.comps.filter((c) => entryOf(c) && !displayFiles(c)) : [];
   $('twinNoImg').hidden = !noImg.length;
   if (noImg.length) {
-    $('twinNoImg').textContent = noImg[0] === 'dT_cmbunl' ? 'No twin image of the unlensed CMB. You hear the twin CMB minus the twin d.'
-      : 'No twin image of the Total. You hear the sum of the twin parts.';
+    $('twinNoImg').textContent = noImg[0] === 'dT_cmbunl' ? 'No surrogate image of the unlensed CMB. You hear the surrogate CMB minus the surrogate d.'
+      : 'No surrogate image of the Total. You hear the sum of the surrogate parts.';
   }
   if (V.store) updateHint();
 }
-/** The address: #sky=twin on the twin (the other parameters kept), nothing for the real sky; no new history entry. */
+/** The address: #sky=surrogate on the twin (the other parameters kept), nothing for the real sky; no new history entry. */
 function writeWorldHash() {
   try {
     if (!window.history || !window.history.replaceState) return;
@@ -1296,7 +1297,7 @@ function showLens() {
   if ($('lensReadout').textContent !== t.text) $('lensReadout').textContent = t.text;
   $('alphaRange').setAttribute('aria-valuetext', t.valuetext);
   const r = C.lensSummary({ comps: V.comps, alpha: V.alpha });
-  $('lensChips').innerHTML = r.html; $('lensSum').title = r.title || 'The lensed and unlensed CMB, the lensing signal d, the delensing residual r(α) with its knob, and κ';
+  $('lensChips').innerHTML = r.html; $('lensSum').title = r.title || 'The lensed and unlensed CMB, the lensing signal d, the delensing residual R(λ) with its knob, and κ';
 }
 
 /** The Sound key panel: the toolbar button, its x button and Escape (focus back on the toolbar button). */
@@ -1338,7 +1339,7 @@ async function init() {
   if (V.halos) V.hidx = C.haloIndex(V.halos);
   initThree(); buildHalos(); buildFlashes(); buildComponentButtons(); buildBandButtons(); wireControls();
   refreshComponents(); refreshBand(); applyMuteSolo(); updateSettingsSummary();
-  if (C.skyWorldFromHash(location.hash) === 'twin') chooseWorld('twin');   // #sky=twin; any other address: the real sky
+  if (C.skyWorldFromHash(location.hash) === 'twin') chooseWorld('twin');   // #sky=surrogate (or #sky=twin); any other address: the real sky
   audio.loadStoredClip();
   requestAnimationFrame(animate);
 }
