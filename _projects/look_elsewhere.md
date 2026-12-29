@@ -48,7 +48,7 @@ Then we found [a quicker method that uses only the heights of the peaks](https:/
 
 ## Thirty-three possible black hole pairs, reconsidered
 
-Two giant black holes orbiting each other could make a quasar, the brilliant center of a distant galaxy, brighten and fade like clockwork. An earlier study of about 35,000 quasars, using data from the Palomar Transient Factory, had picked out 33 candidates. Jakob, a graduate student I co-supervised, led [a second look at them](https://arxiv.org/abs/2407.17565), joined by Maria Charisi, who led the earlier study.
+Two giant black holes orbiting each other could make a quasar, the brilliant center of a distant galaxy, brighten and fade like clockwork. An earlier study of about 35,000 quasars, using data from the Palomar Transient Factory, had picked out 33 candidates. Jakob Robnik, a graduate student I co-supervised, led [a second look at them](https://arxiv.org/abs/2407.17565), joined by Maria Charisi, who led the earlier study.
 
 The trick was to search the same data for a deliberately irregular rhythm, so that anything it found had to be a false alarm. In our most sensitive test, the irregular rhythm scored even higher than the regular one. All 33 candidates turned out to be consistent with chance, and the same method can now test the next, larger sets of quasars.
 
