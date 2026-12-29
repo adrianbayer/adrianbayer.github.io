@@ -5,8 +5,8 @@
 
    Layout. Desktop (wider than 720 px and taller than 500 px): a grid of the top bar; the page title beside a short
    audio note (two lines at most, so the map never moves when the band changes); ONE toolbar row from 1280 px
-   (components, bands, Scan, then Sound key and the Sound settings popover, which holds Mute/Solo, Scale, Ref tone,
-   Equal loudness, the halo sound and Vol); and the map, which takes the rest of the height. Phones and short
+   (components, bands, the sky (Real | Twin), Scan, Sweep and Rain, then Sound key and the Sound settings popover, which holds Mute/Solo,
+   Scale, Ref tone, Equal loudness, the halo sound, the sweep speed and Vol); and the map, which takes the rest of the height. Phones and short
    (landscape) screens: the page flows in document order, so the map comes right after the title and the controls
    follow below it; the page scrolls and the map is never shorter than max(260px, 60svh); Sound settings opens as a
    bottom sheet. The map's own controls (zoom, spin, centre, Clusters, the CMB shell) float in its bottom-right corner;
@@ -274,4 +274,231 @@ body { display: flex; flex-direction: column; min-height: 100vh; min-height: 100
   .controls .btn, .controls .chip, .controls select { min-height: 32px; }
   .btn.mini { min-width: 32px; min-height: 32px; }
   .controls input[type="range"] { min-height: 32px; }
+}
+
+/* ------------------------------------------------------------------ the sky: Real | Twin (Sky Explorer, Globe) */
+/* the toolbar's two-state control after its visible label; while the other sky loads, the pressed button shows an
+   ellipsis (aria-busy) and the status says so */
+.sky-label { font-size: var(--fs-13); color: var(--muted); white-space: nowrap; }
+.sky-btn[aria-busy="true"] { cursor: progress; }
+.sky-btn[aria-busy="true"]::after { content: '\2026'; }
+/* the twin's note, above the colour bar (bottom left): what the twin is and, with the clusters shown, that their
+   sounds are off on the twin, with the opt-in */
+.twin-note {
+  max-width: min(100%, 720px); pointer-events: auto;
+  font-size: var(--fs-12); line-height: 1.35; color: var(--text);
+  background: rgba(17, 22, 42, .95); border: 1px solid var(--border-strong); border-radius: var(--r-sm);
+  padding: 5px var(--sp-2);
+}
+.twin-note__row { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 8px; margin-top: 4px; color: var(--text-2); }
+.twin-note .btn { min-height: 26px; padding: 1px 8px; font-size: var(--fs-12); }
+/* phones and short screens: the twin's note can reach the middle of the view, so a note in the middle of the view (no
+   twin image, or no component on) sits in its upper part instead */
+@media (max-width: 720px), (max-height: 500px) {
+  .viewport:has(#twinNote:not([hidden])) .empty { top: 30%; }
+}
+/* 1280-1365 px: the toolbar keeps its one row: the label 'Sky' is left to screen readers (it still names the group)
+   and the pair is a little tighter */
+@media (min-width: 1280px) and (max-width: 1365px) {
+  .sky-label { position: absolute; width: 1px; height: 1px; margin: -1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+  .controls .sky-btn { padding-left: 7px; padding-right: 7px; }
+}
+/* touch screens: 44 px targets for the sky's controls */
+@media (pointer: coarse) {
+  .controls .sky-btn, .twin-note .btn { min-height: 44px; min-width: 44px; }
+}
+
+/* ------------------------------------------------------------------ the sky rain (Rain) and the sweep (Sky Explorer, Globe) */
+/* the rain's note, above the colour bar (bottom left): the radius, each voice's live grain rate and whether the cap
+   thins it (SkyCore rainStatus); text only, so it takes no pointer events */
+.rain-note {
+  max-width: min(100%, 720px); font-size: var(--fs-12); line-height: 1.35; color: var(--text); font-variant-numeric: tabular-nums;
+  background: rgba(4, 6, 12, .9); border-radius: var(--r-sm); padding: 4px var(--sp-2);
+}
+/* touch screens: 44 px targets for Sweep, Rain and the sweep speed */
+@media (pointer: coarse) {
+  .controls #sweepBtn, .controls #rainBtn, .controls #sweepSel { min-height: 44px; min-width: 44px; }
+}
+/* 1280-1599 px: with Scan, Sweep and Rain the toolbar keeps its one row: each survey's name is a caption under its band
+   pair, as on phones (the row grows by the caption, the groups align at the top), and up to 1365 px the band label
+   reads 'GHz' (the group keeps its full name for screen readers) */
+@media (min-width: 1280px) and (max-width: 1599px) {
+  .controls { align-items: flex-start; }
+  .controls .freq-group { display: inline-grid; grid-auto-flow: column; grid-template-rows: auto auto; align-items: start; }
+  .controls .freq-group-label { grid-row: 2; grid-column: 1 / span 2; margin: 2px 0 0; text-align: center; letter-spacing: .02em; }
+  .controls .freq-group:has(> .freq-btn:nth-of-type(3)) .freq-group-label { grid-column: 1 / span 3; }
+  .controls .freq-group:has(> .freq-btn:nth-of-type(4)) .freq-group-label { grid-column: 1 / span 4; }
+  #bandGroup { align-items: flex-start; }
+  #bandGroup > .band-label, #bandGroup > .band-unit, .controls .sky-label { align-self: flex-start; line-height: 26px; }
+}
+@media (min-width: 1280px) and (max-width: 1365px) {
+  #bandGroup > .band-label { display: none; }
+  #bandGroup > .band-unit { display: inline; }
+}
+
+/* ------------------------------------------------------------------ the Lensing panel (Sky Explorer, Globe) */
+/* a popover beside Sound key, as Sound settings (a bottom sheet on phones): the CMB voices that share the CMB register
+   (one at a time), kappa, the delensing knob alpha and the residual's level re d; its summary's badges list the voices
+   of the panel that are on and alpha when it is not 0 */
+.lens-btn[data-lens="dT_cmblens"] { --chip-c: var(--cmb); }
+.lens-btn[data-lens="dT_cmbunl"] { --chip-c: var(--cmbunl); }
+.lens-btn[data-lens="lens_d"], .lens-btn[data-lens="lens_r"] { --chip-c: var(--lens); }
+.lens-btn[data-lens="kappa"] { --chip-c: var(--kappa); }
+.lens-btn[aria-busy="true"] { cursor: progress; }
+.clabel .lc { text-transform: none; }                     /* 'Delensing α' (an upper-case alpha is another letter) */
+/* the summary's marks: a dot in the colour of each panel voice that is on (the names are in its title and for screen
+   readers), so the toolbar keeps one row */
+.lens-dot { display: inline-block; width: 8px; height: 8px; border-radius: 50%; background: var(--dot-c); box-shadow: 0 0 0 1px rgba(4, 6, 12, .6); }
+.lens-btn[aria-busy="true"]::after { content: '\2026'; }
+.lens__knob { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 10px; min-width: 0; }
+.lens__alpha { min-width: 4.6em; font-size: var(--fs-13); font-variant-numeric: tabular-nums; color: var(--text); }
+.lens__hint { flex-basis: 100%; font-size: var(--fs-12); color: var(--muted); }
+/* touch screens: 44 px targets for the Lensing controls */
+@media (pointer: coarse) {
+  .controls #lensSum, .controls .lens-btn, .controls #lensDone, .controls #alphaRange { min-height: 44px; }
+  .controls .lens-btn, .controls #lensDone { min-width: 44px; }
+}
+/* 1280-1399 px: with Lensing the toolbar keeps its one row: up to 1399 px the visible label 'Sky' is left to screen
+   readers (it still names the group), and up to 1365 px the groups sit 9 px apart and the component chips are tighter */
+@media (min-width: 1366px) and (max-width: 1399px) {
+  .sky-label { position: absolute; width: 1px; height: 1px; margin: -1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+  .controls .sky-btn { padding-left: 7px; padding-right: 7px; }
+}
+@media (min-width: 1280px) and (max-width: 1365px) {
+  .controls { column-gap: 9px; }
+  #compGroup .chip { padding-left: 8px; padding-right: 8px; }
+}
+/* 1280-1699 px: with the sky's controls a Sound settings badge in words would wrap the toolbar, so its badges show as
+   one dot, as the Lensing button's marks (the words stay in the button's title and, as text, for screen readers);
+   wider, they show in full */
+@media (min-width: 1280px) and (max-width: 1699px) {
+  .controls:has(#skyGroup) #moreChips .badge { font-size: 0; width: 8px; height: 8px; padding: 0; border-color: currentColor; background: currentColor; }
+  .controls:has(#skyGroup) #moreChips .badge + .badge { display: none; }
+}
+/* 1280-1439 px: Sweep and Rain a little tighter, so the Lensing button's two marks (kappa and a CMB voice) fit too */
+@media (min-width: 1280px) and (max-width: 1439px) {
+  .controls #sweepBtn, .controls #rainBtn { padding-left: 7px; padding-right: 7px; }
+}
+
+/* ------------------------------------------------------------------ Field tools (Sky Explorer, Globe) */
+/* a popover beside Lensing, as Sound settings (a bottom sheet on phones): the histogram sweeps and the scale chord
+   (field_tools.js); each section's heading spans the panel, and a play button waiting for the data shows an ellipsis
+   (aria-busy) */
+.more__panel > .ft__sec { grid-column: 1 / -1; line-height: 1.3; color: var(--text-2); }
+.ft-btn[aria-busy="true"] { cursor: progress; }
+.ft-btn[aria-busy="true"]::after { content: '\2026'; }
+/* desktops: with the scale chord the popover is about 600 px tall, so in a short window it scrolls within itself instead of
+   running off the bottom (measured on both pages: its top is 138 px down with the toolbar on one row, from 1280 px, and at
+   most 226 px with it on three; the phones' bottom sheet has its own limit) */
+@media (min-width: 721px) and (min-height: 501px) {
+  .more.ft > .more__panel { max-height: calc(100vh - 246px); max-height: calc(100dvh - 246px); overflow-y: auto; overscroll-behavior: contain; }
+}
+@media (min-width: 1280px) and (min-height: 501px) {
+  .more.ft > .more__panel { max-height: calc(100vh - 156px); max-height: calc(100dvh - 156px); }
+}
+/* touch screens: 44 px targets for the Field tools */
+@media (pointer: coarse) {
+  .controls #ftSum, .controls .ft-btn, .controls #ftDone, .controls #ftField, .controls #ftPair { min-height: 44px; }
+  .controls .ft-btn, .controls #ftDone { min-width: 44px; }
+}
+/* the cluster stack: a section of its own that opens (closed by default; opening it loads the stacks), with the same
+   two columns as the popover, a plot (the legend's names and the axes in text colours; the series in the components'
+   colours, the random positions in a grey that passes the dataviz checks against each), its readout and a table view */
+.more__panel > .ft__stack { grid-column: 1 / -1; min-width: 0; }
+.ft__stack > summary { list-style: none; cursor: pointer; display: flex; align-items: center; width: fit-content; min-height: 26px; line-height: 1.3; color: var(--text-2); }
+.ft__stack > summary::-webkit-details-marker { display: none; }
+.ft__stack > summary::after, .ft__table > summary::after {
+  content: ''; width: 6px; height: 6px; margin: 0 2px 3px 8px;
+  border-right: 1.5px solid currentColor; border-bottom: 1.5px solid currentColor; transform: rotate(45deg);
+}
+.ft__stack[open] > summary::after, .ft__table[open] > summary::after { transform: rotate(225deg); margin-bottom: -2px; }
+.ft__stack > summary:hover, .ft__table > summary:hover { color: var(--text); }
+.ft__stackbody { display: grid; grid-template-columns: auto minmax(0, 1fr); align-items: start; gap: 10px 12px; margin-top: 10px; }
+.ft__stackbody > .clabel { line-height: 26px; }
+.ft-plot { grid-column: 1 / -1; width: 320px; max-width: 100%; border-radius: var(--r-sm); }
+.ft-plot:focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; }
+.ft-plot:empty { display: none; }
+.ft-plot__svg { display: block; width: 100%; height: auto; overflow: visible; }
+.ft-plot__key { display: flex; flex-wrap: wrap; gap: 2px 12px; margin-bottom: 4px; font-size: var(--fs-12); color: var(--text-2); }
+.ft-key { display: inline-flex; align-items: center; gap: 5px; }
+.ft-plot__grid { stroke: var(--border); stroke-width: 1; }
+.ft-plot__zero { stroke: var(--muted); stroke-width: 1; }
+.ft-plot__tick, .ft-plot__label { fill: var(--muted); font-size: 12px; font-variant-numeric: tabular-nums; }
+.ft-plot__cursor { stroke: var(--text-2); stroke-width: 1; }
+.ft-plot__dot { stroke: var(--surface-1); stroke-width: 2; }
+.ft__table { grid-column: 1 / -1; font-size: var(--fs-12); color: var(--text-2); }
+.ft__table > summary { list-style: none; cursor: pointer; display: flex; align-items: center; width: fit-content; min-height: 26px; color: var(--text-2); }
+.ft__table > summary::-webkit-details-marker { display: none; }
+.ft-table { margin-top: 4px; border-collapse: collapse; font-variant-numeric: tabular-nums; }
+.ft-table caption { text-align: left; color: var(--muted); padding-bottom: 2px; }
+.ft-table th, .ft-table td { padding: 1px 6px; text-align: right; border-bottom: 1px solid var(--border); white-space: nowrap; }
+.ft-table th { color: var(--muted); font-weight: 400; }
+.ft-btn:disabled { opacity: .5; cursor: not-allowed; }
+/* touch screens: 44 px targets for the cluster stack too */
+@media (pointer: coarse) {
+  .controls #ftStackSum, .controls #ftStackTableSum, .controls #ftStackField, .controls #ftStackMass, .controls #ftStackUnits { min-height: 44px; }
+}
+/* the tours (Field tools: Tours): their menu's 44 px target on touch screens, and the Sky Explorer's dock at the top left of
+   the map: the step and a strip of the steps, the step's title and caption (it scrolls within itself when long), Play step,
+   Back, Next and Close (44 px on touch screens) */
+@media (pointer: coarse) {
+  .controls #ftTour { min-height: 44px; }
+}
+.tour-dock {
+  position: absolute; left: 10px; top: 10px; z-index: 4; width: min(460px, calc(100% - 20px)); box-sizing: border-box;
+  padding: var(--sp-2) var(--sp-3); font-size: var(--fs-13); line-height: var(--lh-prose); color: var(--text);
+  background: rgba(17, 22, 42, .95); border: 1px solid var(--border-strong); border-radius: var(--r-sm);
+}
+.tour-dock[hidden] { display: none; }
+/* the top right when the step's path lies under the top left (tourDockPlace in sky.html), the status hint then at the top left */
+.viewport.is-tour-right .tour-dock { left: auto; right: 10px; }
+.viewport.is-tour-right .hint { right: auto; left: 10px; text-align: left; }
+.tour-dock__head { display: flex; align-items: center; gap: var(--sp-2); }
+.tour-dock__step { font-weight: 600; color: var(--text-2); white-space: nowrap; font-variant-numeric: tabular-nums; }
+.tour-dock__bar { display: flex; gap: 3px; flex: 1 1 60px; max-width: 200px; }
+.tour-dock__bar > span { flex: 1 1 0; height: 4px; border-radius: 2px; background: var(--surface-3); }
+.tour-dock__bar > span.is-done { background: var(--muted); }
+.tour-dock__bar > span.is-on { background: var(--text); }
+.tour-dock__title { margin: 6px 0 2px; font-weight: 600; }
+.tour-dock__cap { margin: 0; max-height: 9em; overflow-y: auto; overscroll-behavior: contain; color: var(--text-2); }
+.tour-dock__nav { display: flex; flex-wrap: wrap; gap: 6px; margin-top: var(--sp-2); }
+.tour-dock__nav .btn { min-height: 32px; }
+.tour-dock__nav #tourPlay { font-weight: 600; }
+.tour-dock .btn[aria-busy="true"] { cursor: progress; }
+.tour-dock .btn[aria-busy="true"]::after { content: '\2026'; }
+@media (pointer: coarse) {
+  .tour-dock__nav .btn { min-height: 44px; min-width: 44px; }
+}
+@media (min-width: 721px) and (min-height: 700px) {
+  .tour-dock__cap { max-height: 14em; }
+}
+@media (max-width: 480px) {
+  .tour-dock__cap { max-height: 6em; }
+}
+/* 1280-1899 px: with Field tools the toolbar keeps its one row (measured on the Sky Explorer and the Globe with two
+   Lensing marks and a Sound settings badge): the band buttons are 32 px wide (their numbers need no more) and the
+   buttons at the toolbar's end sit a little tighter; up to 1599 px the band label reads 'GHz', as up to 1365 px; up to
+   1365 px the component chips, the sky pair, Scan, Sweep and Rain are tighter still and the groups 7 px apart; at
+   1600-1699 px the groups sit 10 px apart; and to 1799 px the Sound settings badges show as one dot, as up to 1699 px */
+@media (min-width: 1280px) and (max-width: 1899px) {
+  .controls:has(#ftSet) .cgroup--end { gap: var(--sp-1) 4px; }
+  .controls:has(#ftSet) .cgroup--end > .btn, .controls:has(#ftSet) .cgroup--end .more > summary { padding-left: 7px; padding-right: 7px; }
+  .controls:has(#ftSet) .cgroup--end .more > summary::after { margin-left: 1px; }
+  .controls:has(#ftSet) .freq-group .freq-btn { min-width: 32px; padding-left: 5px; padding-right: 5px; }
+}
+@media (min-width: 1366px) and (max-width: 1599px) {
+  .controls:has(#ftSet) #bandGroup > .band-label { display: none; }
+  .controls:has(#ftSet) #bandGroup > .band-unit { display: inline; }
+}
+@media (min-width: 1280px) and (max-width: 1365px) {
+  .controls:has(#ftSet) { column-gap: 7px; }
+  .controls:has(#ftSet) #compGroup .chip { padding-left: 6px; padding-right: 6px; }
+  .controls:has(#ftSet) #scanBtn, .controls:has(#ftSet) #sweepBtn, .controls:has(#ftSet) #rainBtn, .controls:has(#ftSet) .sky-btn { padding-left: 6px; padding-right: 6px; }
+}
+@media (min-width: 1600px) and (max-width: 1699px) {
+  .controls:has(#ftSet) { column-gap: 10px; }
+}
+@media (min-width: 1700px) and (max-width: 1799px) {
+  .controls:has(#ftSet) #moreChips .badge { font-size: 0; width: 8px; height: 8px; padding: 0; border-color: currentColor; background: currentColor; }
+  .controls:has(#ftSet) #moreChips .badge + .badge { display: none; }
 }

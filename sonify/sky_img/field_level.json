@@ -1,0 +1,3997 @@
+{
+ "version": 1,
+ "generated_by": "export_field_level.py",
+ "generated_utc": "2026-12-28T23:03:42Z",
+ "host": "worker5023",
+ "python": "3.9.18",
+ "numpy": "1.26.2",
+ "healpy": "1.16.6",
+ "omp_num_threads": "32",
+ "seconds": 280.4,
+ "seconds_at": {
+  "read_and_spectra": 31.8,
+  "real_components": 42.7,
+  "real_lensing": 133.6,
+  "twin_components": 173.1,
+  "ttot_check": 187.1,
+  "twin_lensing": 275.8,
+  "lensing_tables": 276.5,
+  "peaks": 280.2
+ },
+ "pairs_with": {
+  "file": "sky_img.json",
+  "sha256": "a48c3ab0b2ca818ab313fcbe8a492c6bef5deeed937b1d885e36e29c50a2fc59"
+ },
+ "seed": 20261228,
+ "twin": {
+  "method": "same spectra, random phases: every tapered a_lm (l <= 3000) with m > 0 times exp(i phi_lm), ONE uniform phase per (l, m) shared by every field; m = 0 times a shared random sign; l = 0 unchanged. So every auto- and cross-spectrum of the fields is kept exactly and only the phases (where things are, and how they line up) change. Each twin value map is made by the real map's recipe (export_sky_images.full_mode) and clipped at its own 0.05 / 99.95 percentiles; real_scales holds the paired real entry's scales, to score the twin on the real voice scale. The tSZ of every band is g(x) times one y-like twin map (from the 143 GHz alm), encoded as the real tSZ is (+y and -y codes); only the +y file is stored (tsz_dec_rule). The real per-band alms are g(x)-scaled to ~1e-13 (sky_img.json source.tsz_linearity_check) and the phases are common, so the same holds for the twin.",
+  "phase_rng": "numpy.random.default_rng(20261228) (PCG64): uniform(0, 2 pi) for every healpy alm index at lmax 3000 (m-major, healpy.Alm.getidx order), then choice([-1, 1]) for every m = 0 index, then the l = 0 factor set to 1",
+  "phase_sha256": "d47c8d8399561384ea1023364c3161e119ddceebb9ddca66c3e6f3dd544e9677",
+  "lmax": 3000,
+  "T_tot_rule": "T_tot_twin = sum of the twin parts at the pixel level: decode each twin part (T_tot_parts: dT_cmblens, dT_tsz, dT_cib, dT_ksz; tSZ and CIB of the band) and add; there is no T_tot twin value map. Score it by scoring (centre T_tot_scales[band].median_uK, S and sigma of the real T_tot entry).",
+  "T_tot_scales": {
+   "per_band": {
+    "93": {
+     "mean_uK": -1.4542746105024171,
+     "median_uK": -1.6760047020870552,
+     "sigma_uK": 102.94370167570776,
+     "rms_uK": 102.95397335382384,
+     "median_uK_unclipped_direct": -1.6756924842238616,
+     "real_scales": {
+      "vmin": -341.44995608520486,
+      "vmax": 336.3684665611603,
+      "mean_uK": -1.4523799710776866,
+      "median_uK": -1.563345800550053,
+      "sigma_uK": 102.93502938049366,
+      "rms_uK": 102.94527517639405,
+      "sigma_field_uK": 105.58083751813052
+     }
+    },
+    "143": {
+     "mean_uK": 3.994957598505183,
+     "median_uK": 3.7717620514250125,
+     "sigma_uK": 102.91752633883522,
+     "rms_uK": 102.99503344297082,
+     "median_uK_unclipped_direct": 3.7717474733651004,
+     "real_scales": {
+      "vmin": -334.9576778986716,
+      "vmax": 341.9599587640354,
+      "mean_uK": 3.9959928860392453,
+      "median_uK": 3.8884817216855367,
+      "sigma_uK": 102.91129374140655,
+      "rms_uK": 102.98884570027636,
+      "sigma_field_uK": 105.54020489502994
+     }
+    },
+    "145": {
+     "mean_uK": 4.279330365735703,
+     "median_uK": 4.054882417880408,
+     "sigma_uK": 102.91759896709434,
+     "rms_uK": 103.00652816948428,
+     "median_uK_unclipped_direct": 4.054922680307556,
+     "real_scales": {
+      "vmin": -334.63470378192744,
+      "vmax": 342.3210327374498,
+      "mean_uK": 4.280368037373338,
+      "median_uK": 4.168549473570465,
+      "sigma_uK": 102.91144114196831,
+      "rms_uK": 103.00041877804267,
+      "sigma_field_uK": 105.54052326562001
+     }
+    },
+    "217": {
+     "mean_uK": 20.10965795276992,
+     "median_uK": 19.91766382789889,
+     "sigma_uK": 103.09255624202257,
+     "rms_uK": 105.03558204480987,
+     "median_uK_unclipped_direct": 19.91769819376684,
+     "real_scales": {
+      "vmin": -318.17037162007006,
+      "vmax": 358.9614194584091,
+      "mean_uK": 20.10714737211669,
+      "median_uK": 19.97706298167543,
+      "sigma_uK": 103.06225887332832,
+      "rms_uK": 105.00536452732771,
+      "sigma_field_uK": 105.86904505475917
+     }
+    },
+    "225": {
+     "mean_uK": 22.82135834874414,
+     "median_uK": 22.633729582236505,
+     "sigma_uK": 103.15109550681198,
+     "rms_uK": 105.64545849745386,
+     "median_uK_unclipped_direct": 22.633798702538527,
+     "real_scales": {
+      "vmin": -315.55989743962533,
+      "vmax": 361.93593211596084,
+      "mean_uK": 22.817807567547266,
+      "median_uK": 22.696965962507534,
+      "sigma_uK": 103.11233461958246,
+      "rms_uK": 105.60684586185855,
+      "sigma_field_uK": 105.98000027749057
+     }
+    },
+    "280": {
+     "mean_uK": 50.78289391965628,
+     "median_uK": 50.57362873182313,
+     "sigma_uK": 104.173482619538,
+     "rms_uK": 115.89226374498963,
+     "median_uK_unclipped_direct": 50.57414065186396,
+     "real_scales": {
+      "vmin": -289.60687581572654,
+      "vmax": 396.3579947419412,
+      "mean_uK": 50.763578735267465,
+      "median_uK": 50.596530346863176,
+      "sigma_uK": 103.95125654942177,
+      "rms_uK": 115.6840726470823,
+      "sigma_field_uK": 107.97294989488117
+     }
+    },
+    "353": {
+     "mean_uK": 136.9752802305052,
+     "median_uK": 136.76538298020458,
+     "sigma_uK": 111.86723687408056,
+     "rms_uK": 176.8516499218118,
+     "median_uK_unclipped_direct": 136.76597010940807,
+     "real_scales": {
+      "vmin": -217.69115292688605,
+      "vmax": 534.2321025969444,
+      "mean_uK": 136.85264450488498,
+      "median_uK": 136.17803219352254,
+      "sigma_uK": 109.65832349900923,
+      "rms_uK": 175.36702717613085,
+      "sigma_field_uK": 123.18188209885675
+     }
+    }
+   },
+   "definition": "mean_uK, median_uK, sigma_uK, rms_uK of the summed decoded twin parts (what the browser has); median_uK_unclipped_direct: the median of the direct map; real_scales: the real T_tot entry of the band (sky_img.json)"
+  },
+  "tsz_dec_rule": "no twin -y file: the twin tSZ entries of the bands with g(x) < 0 have file null and codes_from {file: the +y twin file, rule: 'u = 65535 - u_from'}: their 16-bit codes are 65535 minus the +y twin codes, exactly (the relation of the real -y and +y files: real_sky_same_rule); decode them with the entry's own vmin, vmax. One fetch serves every band.",
+  "tsz_dec_real_sky_same_rule": true,
+  "scoring": {
+   "rule": "a twin voice is centred on its OWN median (its empty-sky level) but uses the paired real entry's pitch range S and level sigma, with the same noise: take SkyCore.voiceScales of the REAL entry (real index, same component, band, mode and noise) and replace its centre by the twin's median_uK. So pitch per muK and loudness per muK are identical in both worlds; only the empty-sky level is the twin's own.",
+   "centre_uK": "the twin's median_uK: twin.meta.maps entries; the twin T_tot: T_tot_scales[band].median_uK (the summed decoded parts); lensing twins: lensing.meta.maps *_twin and lensing.meta.derived dT_cmbunl_twin",
+   "pitch_scale_S_uK": "of the real entry (real_scales; T_tot: T_tot_scales[band].real_scales): S = max(vmax - median_uK, median_uK - vmin), widened by the noise as for the real voice",
+   "sigma_ref_uK": "real_scales.sigma_uK, combined with the noise as for the real voice",
+   "noise": "the same noise mode and level (and the same seeded noise) as the real voice",
+   "applies_to": "every twin: twin.meta.maps, the twin T_tot, and the lensing twins (lens_d_twin, lens_r05_twin, lens_r1_twin, kappa_twin, dT_cmbunl_twin), each of which carries twin_of and real_scales"
+  },
+  "T_tot_check": {
+   "per_band": {
+    "93": {
+     "max_abs_err_uK_where_no_part_is_clipped": 0.005424834127623512,
+     "bound_uK": 0.005438916572241445,
+     "max_err_over_bound": 0.9974107996637043,
+     "rms_err_uK_all_pixels": 1.13249782711293,
+     "frac_pixels_with_a_clipped_part": 0.003985404968261719,
+     "max_abs_err_uK_where_a_part_is_clipped": 180.37858129713868,
+     "max_abs_err_uK_vs_direct_16bit_own_clip": 0.010508424228265145,
+     "bound_vs_direct_16bit_uK": 0.010572432080926618,
+     "direct_sigma_uK": 103.03572962173106,
+     "direct_vmin": -335.0935613055787,
+     "direct_vmax": 337.7563164177869
+    },
+    "143": {
+     "max_abs_err_uK_where_no_part_is_clipped": 0.005400174728656282,
+     "bound_uK": 0.005419197122091964,
+     "max_err_over_bound": 0.9964898133418814,
+     "rms_err_uK_all_pixels": 1.1320296952227875,
+     "frac_pixels_with_a_clipped_part": 0.003985087076822917,
+     "max_abs_err_uK_where_a_part_is_clipped": 180.37859241133282,
+     "max_abs_err_uK_vs_direct_16bit_own_clip": 0.010438985875630635,
+     "bound_vs_direct_16bit_uK": 0.010551247319524185,
+     "direct_sigma_uK": 103.00952822014726,
+     "direct_vmin": -329.7975664370797,
+     "direct_vmax": 342.86025294036125
+    },
+    "145": {
+     "max_abs_err_uK_where_no_part_is_clipped": 0.005399916056013865,
+     "bound_uK": 0.005418795001752613,
+     "max_err_over_bound": 0.9965160251065703,
+     "rms_err_uK_all_pixels": 1.1320199608644594,
+     "frac_pixels_with_a_clipped_part": 0.003984769185384114,
+     "max_abs_err_uK_where_a_part_is_clipped": 180.37850026236407,
+     "max_abs_err_uK_vs_direct_16bit_own_clip": 0.010438172063972573,
+     "bound_vs_direct_16bit_uK": 0.010551354119854486,
+     "direct_sigma_uK": 103.00960091397218,
+     "direct_vmin": -329.51702699313785,
+     "direct_vmax": 343.20749661647477
+    },
+    "217": {
+     "max_abs_err_uK_where_no_part_is_clipped": 0.005460288344146136,
+     "bound_uK": 0.005465779511475216,
+     "max_err_over_bound": 0.9989953551332337,
+     "rms_err_uK_all_pixels": 1.1332806389303154,
+     "frac_pixels_with_a_clipped_part": 0.003986040751139323,
+     "max_abs_err_uK_where_a_part_is_clipped": 180.37864057497893,
+     "max_abs_err_uK_vs_direct_16bit_own_clip": 0.010537500610098505,
+     "bound_vs_direct_16bit_uK": 0.010608985166035995,
+     "direct_sigma_uK": 103.18473526570749,
+     "direct_vmin": -314.13779182670635,
+     "direct_vmax": 359.9821733165749
+    },
+    "225": {
+     "max_abs_err_uK_where_no_part_is_clipped": 0.005511789227583108,
+     "bound_uK": 0.005516592586467459,
+     "max_err_over_bound": 0.9991292888120589,
+     "rms_err_uK_all_pixels": 1.1337973758606166,
+     "frac_pixels_with_a_clipped_part": 0.003986358642578125,
+     "max_abs_err_uK_where_a_part_is_clipped": 180.37834928720804,
+     "max_abs_err_uK_vs_direct_16bit_own_clip": 0.010567187339532325,
+     "bound_vs_direct_16bit_uK": 0.010662027266756434,
+     "direct_sigma_uK": 103.24333402407579,
+     "direct_vmin": -311.6090600756611,
+     "direct_vmax": 362.803063469815
+    },
+    "280": {
+     "max_abs_err_uK_where_no_part_is_clipped": 0.006001240343948666,
+     "bound_uK": 0.006033324195059729,
+     "max_err_over_bound": 0.9946822265680113,
+     "rms_err_uK_all_pixels": 1.1435699553703846,
+     "frac_pixels_with_a_clipped_part": 0.003986358642578125,
+     "max_abs_err_uK_where_a_part_is_clipped": 180.3787600746349,
+     "max_abs_err_uK_vs_direct_16bit_own_clip": 0.011035410381452948,
+     "bound_vs_direct_16bit_uK": 0.011228029361052423,
+     "direct_sigma_uK": 104.2667418577619,
+     "direct_vmin": -286.99083425942894,
+     "direct_vmax": 393.8791718472334
+    },
+    "353": {
+     "max_abs_err_uK_where_no_part_is_clipped": 0.007441454084812449,
+     "bound_uK": 0.007526089897891266,
+     "max_err_over_bound": 0.98875434465611,
+     "rms_err_uK_all_pixels": 1.224370268611866,
+     "frac_pixels_with_a_clipped_part": 0.003986676534016927,
+     "max_abs_err_uK_where_a_part_is_clipped": 180.37875316607938,
+     "max_abs_err_uK_vs_direct_16bit_own_clip": 0.012911545602023011,
+     "bound_vs_direct_16bit_uK": 0.01311327714631724,
+     "direct_sigma_uK": 111.96802470339237,
+     "direct_vmin": -227.0220885438539,
+     "direct_vmax": 505.2905441073385
+    }
+   },
+   "definition": "direct = the NSIDE-512 means of ONE synthesis of the summed twin alm; the sum of the decoded parts must equal it to within the sum of the parts' half quantization steps wherever no part is clipped (code 0 or 65535)",
+   "real_sky_same_rule": {
+    "93": {
+     "max_abs_err_uK": 0.010865112963301726,
+     "bound_uK": 0.010987874208564813
+    },
+    "143": {
+     "max_abs_err_uK": 0.010773991677538675,
+     "bound_uK": 0.010866717632031557
+    },
+    "145": {
+     "max_abs_err_uK": 0.010728532928169443,
+     "bound_uK": 0.010862331057743414
+    },
+    "217": {
+     "max_abs_err_uK": 0.010671515183986457,
+     "bound_uK": 0.010750418156454916
+    },
+    "225": {
+     "max_abs_err_uK": 0.01069300322829747,
+     "bound_uK": 0.010831501113088358
+    },
+    "280": {
+     "max_abs_err_uK": 0.011486926567542355,
+     "bound_uK": 0.01167040112851601
+    },
+    "353": {
+     "max_abs_err_uK": 0.013986461380895321,
+     "bound_uK": 0.014240258927096391
+    }
+   }
+  },
+  "spectra_check": {
+   "tolerance": 1e-10,
+   "max_auto_rel": 6.661338147750939e-16,
+   "max_cross_rel": 7.742905209209766e-16,
+   "pass": true,
+   "auto": {
+    "dT_cmblens": 5.551115123125783e-16,
+    "dT_ksz": 6.661338147750939e-16,
+    "dT_tsz_f143": 5.551115123125783e-16,
+    "dT_cib_f93": 4.440892098500626e-16,
+    "dT_cib_f143": 5.551115123125783e-16,
+    "dT_cib_f145": 6.661338147750939e-16,
+    "dT_cib_f217": 6.661338147750939e-16,
+    "dT_cib_f225": 5.551115123125783e-16,
+    "dT_cib_f280": 6.661338147750939e-16,
+    "dT_cib_f353": 6.661338147750939e-16,
+    "dT_cmbunl": 6.661338147750939e-16,
+    "kappa": 6.661338147750939e-16,
+    "lens_d": 6.661338147750939e-16
+   },
+   "cross": {
+    "dT_cmblensxdT_ksz": 9.297419397733445e-17,
+    "dT_cmblensxdT_tsz_f143": 1.5269891753584906e-16,
+    "dT_cmblensxdT_cib_f93": 1.4528235595099096e-16,
+    "dT_cmblensxdT_cib_f143": 8.720267204892468e-17,
+    "dT_cmblensxdT_cib_f145": 9.177089849393583e-17,
+    "dT_cmblensxdT_cib_f217": 9.698848625316692e-17,
+    "dT_cmblensxdT_cib_f225": 6.949930274609542e-17,
+    "dT_cmblensxdT_cib_f280": 1.5186877760022787e-16,
+    "dT_cmblensxdT_cib_f353": 1.1427766656025944e-16,
+    "dT_cmblensxdT_cmbunl": 4.90512634640418e-16,
+    "dT_cmblensxkappa": 1.2558916723854442e-16,
+    "dT_cmblensxlens_d": 2.8239183258113144e-16,
+    "dT_kszxdT_tsz_f143": 1.2743323737950568e-16,
+    "dT_kszxdT_cib_f93": 1.529138533327666e-16,
+    "dT_kszxdT_cib_f143": 9.789929488140848e-17,
+    "dT_kszxdT_cib_f145": 1.7798294150218904e-16,
+    "dT_kszxdT_cib_f217": 8.962408207253831e-17,
+    "dT_kszxdT_cib_f225": 1.4447867608935706e-16,
+    "dT_kszxdT_cib_f280": 1.3299755181168885e-16,
+    "dT_kszxdT_cib_f353": 9.481948803715117e-17,
+    "dT_kszxdT_cmbunl": 1.3645019384794548e-16,
+    "dT_kszxkappa": 1.6928413497591643e-16,
+    "dT_kszxlens_d": 8.796296556345169e-17,
+    "dT_tsz_f143xdT_cib_f93": 2.133602018798013e-16,
+    "dT_tsz_f143xdT_cib_f143": 3.130843477246251e-16,
+    "dT_tsz_f143xdT_cib_f145": 2.3337549684124083e-16,
+    "dT_tsz_f143xdT_cib_f217": 2.443797668690666e-16,
+    "dT_tsz_f143xdT_cib_f225": 2.540610761127211e-16,
+    "dT_tsz_f143xdT_cib_f280": 2.0727218422422109e-16,
+    "dT_tsz_f143xdT_cib_f353": 3.0289125576229606e-16,
+    "dT_tsz_f143xdT_cmbunl": 2.292662621361233e-16,
+    "dT_tsz_f143xkappa": 2.9762364406850296e-16,
+    "dT_tsz_f143xlens_d": 1.3547606194095903e-16,
+    "dT_cib_f93xdT_cib_f143": 4.899604431575722e-16,
+    "dT_cib_f93xdT_cib_f145": 6.213669580916147e-16,
+    "dT_cib_f93xdT_cib_f217": 5.536281116898699e-16,
+    "dT_cib_f93xdT_cib_f225": 6.011804492317522e-16,
+    "dT_cib_f93xdT_cib_f280": 5.460055103493277e-16,
+    "dT_cib_f93xdT_cib_f353": 5.429741151669246e-16,
+    "dT_cib_f93xdT_cmbunl": 1.4702376542899038e-16,
+    "dT_cib_f93xkappa": 2.912147623813077e-16,
+    "dT_cib_f93xlens_d": 9.611394655421538e-17,
+    "dT_cib_f143xdT_cib_f145": 6.443142050872346e-16,
+    "dT_cib_f143xdT_cib_f217": 5.595857791078857e-16,
+    "dT_cib_f143xdT_cib_f225": 5.89023653889358e-16,
+    "dT_cib_f143xdT_cib_f280": 5.988132726575126e-16,
+    "dT_cib_f143xdT_cib_f353": 5.843914838895558e-16,
+    "dT_cib_f143xdT_cmbunl": 1.1910712708594042e-16,
+    "dT_cib_f143xkappa": 3.326188741789177e-16,
+    "dT_cib_f143xlens_d": 9.677099247365546e-17,
+    "dT_cib_f145xdT_cib_f217": 7.742905209209766e-16,
+    "dT_cib_f145xdT_cib_f225": 5.356857266596464e-16,
+    "dT_cib_f145xdT_cib_f280": 5.822503881864985e-16,
+    "dT_cib_f145xdT_cib_f353": 6.50387145592232e-16,
+    "dT_cib_f145xdT_cmbunl": 1.3368552810470007e-16,
+    "dT_cib_f145xkappa": 2.9505164052179997e-16,
+    "dT_cib_f145xlens_d": 1.4770204369570435e-16,
+    "dT_cib_f217xdT_cib_f225": 4.4327093869939613e-16,
+    "dT_cib_f217xdT_cib_f280": 5.653166717386864e-16,
+    "dT_cib_f217xdT_cib_f353": 6.460740759656947e-16,
+    "dT_cib_f217xdT_cmbunl": 1.130566872835216e-16,
+    "dT_cib_f217xkappa": 3.7297323887519275e-16,
+    "dT_cib_f217xlens_d": 8.79657733360602e-17,
+    "dT_cib_f225xdT_cib_f280": 6.175564526173592e-16,
+    "dT_cib_f225xdT_cib_f353": 6.648127629500336e-16,
+    "dT_cib_f225xdT_cmbunl": 1.156911688103594e-16,
+    "dT_cib_f225xkappa": 3.3617852243483505e-16,
+    "dT_cib_f225xlens_d": 1.1778182609960656e-16,
+    "dT_cib_f280xdT_cib_f353": 5.672310503450358e-16,
+    "dT_cib_f280xdT_cmbunl": 1.8591017769680005e-16,
+    "dT_cib_f280xkappa": 3.7667364210812817e-16,
+    "dT_cib_f280xlens_d": 9.676751535200203e-17,
+    "dT_cib_f353xdT_cmbunl": 1.7930791912578898e-16,
+    "dT_cib_f353xkappa": 3.8390765584946637e-16,
+    "dT_cib_f353xlens_d": 1.0398153351534317e-16,
+    "dT_cmbunlxkappa": 1.1853023016405586e-16,
+    "dT_cmbunlxlens_d": 2.5136397170756253e-16,
+    "kappaxlens_d": 9.051987003917793e-17
+   },
+   "definition": "auto: max over l < 3000 with C_l > 0 of |C_l^twin / C_l - 1|; cross: max over l of |C_l^twin,XY - C_l^XY| / sqrt(C_l^XX C_l^YY); healpy alm2cl of the tapered alms",
+   "sigma_field_twin_over_real_minus_1": {
+    "dT_cmblens/None": 0.0,
+    "dT_ksz/None": 0.0,
+    "dT_tsz/93": 0.0,
+    "dT_tsz/143": 0.0,
+    "dT_tsz/145": 0.0,
+    "dT_tsz/217": 0.0,
+    "dT_tsz/225": 0.0,
+    "dT_tsz/280": 0.0,
+    "dT_tsz/353": 0.0,
+    "dT_cib/93": 0.0,
+    "dT_cib/143": 0.0,
+    "dT_cib/145": 0.0,
+    "dT_cib/217": 0.0,
+    "dT_cib/225": 0.0,
+    "dT_cib/280": 0.0,
+    "dT_cib/353": -1.1102230246251565e-16
+   }
+  },
+  "recipe_check": {
+   "per_map": {
+    "dT_cmblens": {
+     "file": "dT_cmblens_val16_n512.png",
+     "max_abs_diff_steps_inside_clip": 0.4999998720212486,
+     "frac_pixels_inside_clip": 0.9989999135335287
+    },
+    "dT_ksz": {
+     "file": "dT_ksz_val16_n512.png",
+     "max_abs_diff_steps_inside_clip": 0.4999999512069878,
+     "frac_pixels_inside_clip": 0.9989999135335287
+    },
+    "dT_tsz_f143": {
+     "file": "dT_tsz_dec_val16_n512.png",
+     "max_abs_diff_steps_inside_clip": 0.49999917466605315,
+     "frac_pixels_inside_clip": 0.9989999135335287
+    },
+    "dT_cib_f93": {
+     "file": "dT_cib_f93_val16_n512.png",
+     "max_abs_diff_steps_inside_clip": 0.49999969561768864,
+     "frac_pixels_inside_clip": 0.9989999135335287
+    },
+    "dT_cib_f143": {
+     "file": "dT_cib_f143_val16_n512.png",
+     "max_abs_diff_steps_inside_clip": 0.49999957374600135,
+     "frac_pixels_inside_clip": 0.9989999135335287
+    },
+    "dT_cib_f145": {
+     "file": "dT_cib_f145_val16_n512.png",
+     "max_abs_diff_steps_inside_clip": 0.49999998064877277,
+     "frac_pixels_inside_clip": 0.9989999135335287
+    },
+    "dT_cib_f217": {
+     "file": "dT_cib_f217_val16_n512.png",
+     "max_abs_diff_steps_inside_clip": 0.49999990953542395,
+     "frac_pixels_inside_clip": 0.9989999135335287
+    },
+    "dT_cib_f225": {
+     "file": "dT_cib_f225_val16_n512.png",
+     "max_abs_diff_steps_inside_clip": 0.49999965663422047,
+     "frac_pixels_inside_clip": 0.9989999135335287
+    },
+    "dT_cib_f280": {
+     "file": "dT_cib_f280_val16_n512.png",
+     "max_abs_diff_steps_inside_clip": 0.49999981019421724,
+     "frac_pixels_inside_clip": 0.9989999135335287
+    },
+    "dT_cib_f353": {
+     "file": "dT_cib_f353_val16_n512.png",
+     "max_abs_diff_steps_inside_clip": 0.49999981534930055,
+     "frac_pixels_inside_clip": 0.9989999135335287
+    },
+    "T_tot_f93": {
+     "file": "T_tot_f93_val16_n512.png",
+     "max_abs_diff_steps_inside_clip": 0.4999997895781163,
+     "frac_pixels_inside_clip": 0.9989999135335287
+    },
+    "T_tot_f143": {
+     "file": "T_tot_f143_val16_n512.png",
+     "max_abs_diff_steps_inside_clip": 0.49999989438354,
+     "frac_pixels_inside_clip": 0.9989999135335287
+    },
+    "T_tot_f145": {
+     "file": "T_tot_f145_val16_n512.png",
+     "max_abs_diff_steps_inside_clip": 0.49999993391157255,
+     "frac_pixels_inside_clip": 0.9989999135335287
+    },
+    "T_tot_f217": {
+     "file": "T_tot_f217_val16_n512.png",
+     "max_abs_diff_steps_inside_clip": 0.4999994250368929,
+     "frac_pixels_inside_clip": 0.9989999135335287
+    },
+    "T_tot_f225": {
+     "file": "T_tot_f225_val16_n512.png",
+     "max_abs_diff_steps_inside_clip": 0.49999999678854296,
+     "frac_pixels_inside_clip": 0.9989999135335287
+    },
+    "T_tot_f280": {
+     "file": "T_tot_f280_val16_n512.png",
+     "max_abs_diff_steps_inside_clip": 0.4999995474258202,
+     "frac_pixels_inside_clip": 0.9989999135335287
+    },
+    "T_tot_f353": {
+     "file": "T_tot_f353_val16_n512.png",
+     "max_abs_diff_steps_inside_clip": 0.49999994016675725,
+     "frac_pixels_inside_clip": 0.9989999135335287
+    }
+   },
+   "max_steps": 0.49999999678854296,
+   "definition": "the real maps re-made here by the same code, against the stored real value maps: max |re-made - stored| in quantization steps over the unclipped pixels (0.5 = rounding)"
+  },
+  "meta": {
+   "version": 3,
+   "provisional": false,
+   "world": "twin",
+   "bands": [
+    93,
+    143,
+    145,
+    217,
+    225,
+    280,
+    353
+   ],
+   "freq_indep": [
+    "dT_cmblens",
+    "dT_ksz"
+   ],
+   "components": [
+    "dT_cmblens",
+    "dT_ksz",
+    "dT_tsz",
+    "dT_cib"
+   ],
+   "T_tot_parts": [
+    "dT_cmblens",
+    "dT_tsz",
+    "dT_cib",
+    "dT_ksz"
+   ],
+   "T_tot_def": "T_tot_twin = dT_cmblens + dT_tsz + dT_cib + dT_ksz of this twin set, summed pixel by pixel from the decoded twin value maps (no T_tot twin value map)",
+   "coords": "simulation HEALPix (theta, phi) of the HalfDome lightcone, the same frame for the display images and the value maps; NOT Galactic (l, b)",
+   "projection": {
+    "applies_to": "the display JPEGs only (the value maps are HEALPix: value_maps)",
+    "type": "equirectangular (plate carree), full sky",
+    "coords": "simulation HEALPix (theta, phi) of the HalfDome lightcone; NOT Galactic (l, b)",
+    "rows": "row 0 is theta = 0 (the simulation north pole); theta increases downwards",
+    "columns": "phi increases to the right from 0 at the left edge (the mirror image of the usual astronomical longitude-increases-left convention)",
+    "pixel_centres": "theta_i = (i + 0.5) pi / H, phi_j = (j + 0.5) 2 pi / W"
+   },
+   "display": {
+    "width": 4096,
+    "height": 2048,
+    "md_width": 2048,
+    "md_height": 1024,
+    "lo_width": 1024,
+    "lo_height": 512,
+    "note": "display JPEGs for viewing only. Tiers md and lo only (size budget): \"hi\" names the md image (hi_is_md), so SkyCore.displayImages works unchanged. Colour ranges are those of the real maps."
+   },
+   "value_maps": {
+    "layout": "healpix",
+    "nside": 512,
+    "ordering": "RING",
+    "npix": 3145728,
+    "width": 2048,
+    "height": 1536,
+    "pixel_index": "the PNG holds the RING-ordered pixel array row-major: sample k (row k // 2048, column k % 2048) is HEALPix RING pixel k (width = 4 NSIDE, height = 3 NSIDE)",
+    "lookup": "value at (theta, phi) = the sample of pixel ang2pix_ring(nside, theta, phi) (healpy.ang2pix(nside, theta, phi); SkyCore.ang2pixRing in the browser), theta = colatitude from the simulation north pole, phi = longitude, both in the display images' frame; no interpolation",
+    "pixel_area_arcmin2": 47.21026754312813,
+    "pixel_size_arcmin": 6.870972823634811,
+    "format": "PNG, 16-bit grayscale, non-interlaced (samples big-endian as in every PNG; rows use the standard adaptive filters 0-4)",
+    "decode": "v [muK] = vmin + (vmax - vmin) * u / 65535",
+    "encode": "u = round((clip(v, vmin, vmax) - vmin) / (vmax - vmin) * 65535)",
+    "clip": "vmin, vmax = the 0.05 and 99.95 percentiles of the map's pixels (equal areas, so these are sky-area percentiles); clip_frac = sky-area fraction outside [vmin, vmax]",
+    "pixel_value": "mean over the pixel area of the field band-limited to l <= 3000 (cosine taper 2500-3000), computed as the plain mean of the 16 NSIDE-2048 sub-pixels of each NSIDE-512 pixel (equal areas; = healpy.ud_grade); no smoothing",
+    "resolution": {
+     "pixel": "HEALPix NSIDE 512 (RING), equal areas",
+     "pixel_area_arcmin2": 47.21026754312813,
+     "pixel_size_arcmin": 6.870972823634811,
+     "smoothing": "none",
+     "effective_fwhm_arcmin": 5.080922740408475,
+     "effective_fwhm_axes_arcmin": {
+      "equator": [
+       4.745294634399623,
+       5.449873539974543
+      ],
+      "mid_latitude_50deg": [
+       4.366627649175865,
+       5.96545098783559
+      ],
+      "polar_cap_20deg": [
+       4.001626967658484,
+       6.604376963314531
+      ],
+      "pole": [
+       4.427541211465899,
+       5.821110706494824
+      ]
+     },
+     "effective_def": "Gaussian-equivalent (second-moment) FWHM of the 2 arcmin instrument beam and the pixel average: effective_fwhm_arcmin takes the pixel as a square of the same area, sqrt(beam^2 + (8 ln 2 / 12) area); effective_fwhm_axes_arcmin gives [minor, major] from the second moments of actual pixels (pixel_fwhm_axes). The l <= 3000 taper is not included.",
+     "taper": {
+      "ell_lo": 2500,
+      "ell_hi": 3000,
+      "why": "kept at l = 2500-3000 for the NSIDE-512 value maps. (1) It is the field the display images show, so eye and ear get the same field (the ear its 6.87-arcmin pixel means) and one NSIDE-2048 synthesis serves both. (2) The pixel mean suppresses higher l strongly: extending to the beam-limited l <= 6000 would add 4.8 per cent to the stored variance of a CIB-143-like map (each pixel changing by 0.20 sigma rms), 0.6 per cent for tSZ- and kSZ-like maps (0.07 sigma), and would need NSIDE-4096 syntheses to keep the area-mean quadrature accurate. (3) A lower taper would remove power the pixel means should contain: 1250-1500 (~2.5 NSIDE, no power above the pixel scale) would remove 36 per cent of the stored CIB variance, 13 (tSZ) and 15 (kSZ) per cent. Power between ~1.5 NSIDE and l = 3000 stays in each pixel mean as pixel-scale structure; nothing is interpolated between pixel centres, so this \"aliasing\" creates no artefact. (Synthetic Gaussian realizations of the cls_cache.npz spectra, stretched to 1/4 scale, 64 sub-pixels per pixel; 2026-11-13.)"
+     },
+     "replaces": "v2: 2048x1024 equirectangular cells (10.5 arcmin, narrowing as sin(theta)) of the field smoothed by a 13.2-arcmin Gaussian, effective 15.1 arcmin"
+    },
+    "units": "muK, thermodynamic temperature, beam-convolved (2 arcmin FWHM); monopole kept",
+    "stats": "mean_uK, median_uK, sigma_uK (std about the mean) and rms_uK (about zero) are taken over the pixels of the STORED map (equal areas): use sigma_uK for loudness weights. tSZ and CIB have a large monopole (the median is the empty-sky level), so |v - median_uK|/sigma_uK is quiet where the sky is empty. sigma_field_uK: see sigma_field.",
+    "sigma_field": "sigma_field_uK = sqrt(sum_{l>=1} (2l+1) C_l / 4 pi), C_l = healpy alm2cl of the alm that was synthesized (band-limited and tapered; for T_tot the summed alm): the std about the mean of that continuous field before pixel averaging and quantization, so sigma_uK is below it by the pixel window (most for the high-l CIB and tSZ)",
+    "shared_files": "tSZ entries share two files (+y and -y orientation) and differ only in vmin/vmax; decode them like any other entry."
+   },
+   "tsz_g": {
+    "93": -1.571964250525785,
+    "143": -1.0406655233098667,
+    "145": -1.0160816697026172,
+    "217": -0.008348220312901056,
+    "225": 0.11503199172102097,
+    "280": 1.0013738471228129,
+    "353": 2.2396931972549297
+   },
+   "maps": [
+    {
+     "component": "dT_cmblens",
+     "band": null,
+     "file": "dT_cmblens_twin_val16_n512.png",
+     "vmin": -333.65892186014304,
+     "vmax": 338.70989097659714,
+     "clip_frac": 0.0010000864664713542,
+     "mean_uK": 0.17700323567957496,
+     "median_uK": -0.044567896424723585,
+     "sigma_uK": 102.87719179173672,
+     "rms_uK": 102.87734406126172,
+     "bytes": 5983617,
+     "ell_max": 3000,
+     "taper": {
+      "type": "cosine",
+      "ell_lo": 2500,
+      "ell_hi": 3000,
+      "w": "1 for l<=ell_lo; 0.5(1+cos(pi(l-ell_lo)/(ell_hi-ell_lo))) up to ell_hi; 0 above"
+     },
+     "provisional": false,
+     "sigma_field_uK": 105.46979487131212,
+     "world": "twin",
+     "sha256": "0eea91792c30fcc38a030fe15f359dd26b15910d27fdb8e26db84967bff0fce0",
+     "display": {
+      "hi": "dT_cmblens_twin_md.jpg",
+      "md": "dT_cmblens_twin_md.jpg",
+      "lo": "dT_cmblens_twin_lo.jpg",
+      "cmap": "planck",
+      "mode": "sym",
+      "range_uK": [
+       -289.9760495168567,
+       289.9760495168567
+      ],
+      "hi_dk": "dT_cmblens_twin_dk_md.jpg",
+      "md_dk": "dT_cmblens_twin_dk_md.jpg",
+      "lo_dk": "dT_cmblens_twin_dk_lo.jpg",
+      "tiers": [
+       "md",
+       "lo"
+      ],
+      "hi_is_md": true
+     },
+     "twin_of": {
+      "component": "dT_cmblens",
+      "band": null,
+      "file": "dT_cmblens_val16_n512.png"
+     },
+     "real_scales": {
+      "vmin": -338.2734952553424,
+      "vmax": 337.89671415663355,
+      "mean_uK": 0.17803079490890936,
+      "median_uK": 0.054075307381367566,
+      "sigma_uK": 102.8718873678831,
+      "rms_uK": 102.87204141842606,
+      "sigma_field_uK": 105.46979487131212
+     }
+    },
+    {
+     "component": "dT_ksz",
+     "band": null,
+     "file": "dT_ksz_twin_val16_n512.png",
+     "vmin": -2.8813752904654764,
+     "vmax": 2.516860414329329,
+     "clip_frac": 0.0010000864664713542,
+     "mean_uK": -0.1844053599011247,
+     "median_uK": -0.1845226624807057,
+     "sigma_uK": 0.8208250542261731,
+     "rms_uK": 0.8412842007346053,
+     "bytes": 6203076,
+     "ell_max": 3000,
+     "taper": {
+      "type": "cosine",
+      "ell_lo": 2500,
+      "ell_hi": 3000,
+      "w": "1 for l<=ell_lo; 0.5(1+cos(pi(l-ell_lo)/(ell_hi-ell_lo))) up to ell_hi; 0 above"
+     },
+     "provisional": false,
+     "sigma_field_uK": 1.0256982932573635,
+     "world": "twin",
+     "sha256": "bcc588334258c35c9302c9837044b96b21d8faefab6e32844325e25d586530e1",
+     "display": {
+      "hi": "dT_ksz_twin_md.jpg",
+      "md": "dT_ksz_twin_md.jpg",
+      "lo": "dT_ksz_twin_lo.jpg",
+      "cmap": "RdBu_r",
+      "mode": "sym",
+      "range_uK": [
+       -3.8532978532643756,
+       3.8532978532643756
+      ],
+      "hi_dk": "dT_ksz_twin_dk_md.jpg",
+      "md_dk": "dT_ksz_twin_dk_md.jpg",
+      "lo_dk": "dT_ksz_twin_dk_lo.jpg",
+      "tiers": [
+       "md",
+       "lo"
+      ],
+      "hi_is_md": true
+     },
+     "twin_of": {
+      "component": "dT_ksz",
+      "band": null,
+      "file": "dT_ksz_val16_n512.png"
+     },
+     "real_scales": {
+      "vmin": -6.054731818161815,
+      "vmax": 4.642644741579359,
+      "mean_uK": -0.1842121078404,
+      "median_uK": -0.1539129788447573,
+      "sigma_uK": 0.8055783046827576,
+      "rms_uK": 0.8263718930666439,
+      "sigma_field_uK": 1.0256982932573635
+     }
+    },
+    {
+     "component": "dT_tsz",
+     "band": 93,
+     "file": null,
+     "vmin": -19.22243636258957,
+     "vmax": 10.427181959579812,
+     "clip_frac": 0.0010000864664713542,
+     "mean_uK": -4.417364649550793,
+     "median_uK": -4.418212501476783,
+     "sigma_uK": 4.510386762888316,
+     "rms_uK": 6.3132162324713,
+     "tsz_g": -1.571964250525785,
+     "shared_file": true,
+     "codes_from": {
+      "file": "dT_tsz_inc_twin_val16_n512.png",
+      "rule": "u = 65535 - u_from",
+      "exact": true
+     },
+     "ell_max": 3000,
+     "taper": {
+      "type": "cosine",
+      "ell_lo": 2500,
+      "ell_hi": 3000,
+      "w": "1 for l<=ell_lo; 0.5(1+cos(pi(l-ell_lo)/(ell_hi-ell_lo))) up to ell_hi; 0 above"
+     },
+     "provisional": false,
+     "sigma_field_uK": 5.520836127104364,
+     "world": "twin",
+     "display": {
+      "hi": "dT_tsz_twin_md.jpg",
+      "md": "dT_tsz_twin_md.jpg",
+      "lo": "dT_tsz_twin_lo.jpg",
+      "cmap": "magma",
+      "mode": "mag",
+      "range_uK": [
+       0.0,
+       28.37546607789001
+      ],
+      "tiers": [
+       "md",
+       "lo"
+      ],
+      "hi_is_md": true,
+      "shared": "the |dT| display is per-map normalized, so it is the same image in every band"
+     },
+     "twin_of": {
+      "component": "dT_tsz",
+      "band": 93,
+      "file": "dT_tsz_dec_val16_n512.png"
+     },
+     "real_scales": {
+      "vmin": -70.26709965434365,
+      "vmax": -0.7768211727077132,
+      "mean_uK": -4.396765779671374,
+      "median_uK": -3.482843766514609,
+      "sigma_uK": 3.906828957365765,
+      "rms_uK": 5.881739693611145,
+      "sigma_field_uK": 5.520836127104364
+     }
+    },
+    {
+     "component": "dT_tsz",
+     "band": 143,
+     "file": null,
+     "vmin": -12.725560896104334,
+     "vmax": 6.90296154443961,
+     "clip_frac": 0.0010000864664713542,
+     "mean_uK": -2.9243661827154757,
+     "median_uK": -2.9249274742766254,
+     "sigma_uK": 2.9859483123494033,
+     "rms_uK": 4.179450310104444,
+     "tsz_g": -1.0406655233098667,
+     "shared_file": true,
+     "codes_from": {
+      "file": "dT_tsz_inc_twin_val16_n512.png",
+      "rule": "u = 65535 - u_from",
+      "exact": true
+     },
+     "ell_max": 3000,
+     "taper": {
+      "type": "cosine",
+      "ell_lo": 2500,
+      "ell_hi": 3000,
+      "w": "1 for l<=ell_lo; 0.5(1+cos(pi(l-ell_lo)/(ell_hi-ell_lo))) up to ell_hi; 0 above"
+     },
+     "provisional": false,
+     "sigma_field_uK": 3.6548819830981523,
+     "world": "twin",
+     "display": {
+      "hi": "dT_tsz_twin_md.jpg",
+      "md": "dT_tsz_twin_md.jpg",
+      "lo": "dT_tsz_twin_lo.jpg",
+      "cmap": "magma",
+      "mode": "mag",
+      "range_uK": [
+       0.0,
+       18.785013237566886
+      ],
+      "tiers": [
+       "md",
+       "lo"
+      ],
+      "hi_is_md": true,
+      "shared": "the |dT| display is per-map normalized, so it is the same image in every band"
+     },
+     "twin_of": {
+      "component": "dT_tsz",
+      "band": 143,
+      "file": "dT_tsz_dec_val16_n512.png"
+     },
+     "real_scales": {
+      "vmin": -46.51794594488752,
+      "vmax": -0.514268064266514,
+      "mean_uK": -2.910729400774995,
+      "median_uK": -2.305698383200592,
+      "sigma_uK": 2.5863833735654627,
+      "rms_uK": 3.8938059273147942,
+      "sigma_field_uK": 3.6548819830981523
+     }
+    },
+    {
+     "component": "dT_tsz",
+     "band": 145,
+     "file": null,
+     "vmin": -12.424942379268144,
+     "vmax": 6.739891477964037,
+     "clip_frac": 0.0010000864664713542,
+     "mean_uK": -2.8552832847818412,
+     "median_uK": -2.855831316838124,
+     "sigma_uK": 2.915410647225127,
+     "rms_uK": 4.080718304209223,
+     "tsz_g": -1.0160816697026172,
+     "shared_file": true,
+     "codes_from": {
+      "file": "dT_tsz_inc_twin_val16_n512.png",
+      "rule": "u = 65535 - u_from",
+      "exact": true
+     },
+     "ell_max": 3000,
+     "taper": {
+      "type": "cosine",
+      "ell_lo": 2500,
+      "ell_hi": 3000,
+      "w": "1 for l<=ell_lo; 0.5(1+cos(pi(l-ell_lo)/(ell_hi-ell_lo))) up to ell_hi; 0 above"
+     },
+     "provisional": false,
+     "sigma_field_uK": 3.568541961629501,
+     "world": "twin",
+     "display": {
+      "hi": "dT_tsz_twin_md.jpg",
+      "md": "dT_tsz_twin_md.jpg",
+      "lo": "dT_tsz_twin_lo.jpg",
+      "cmap": "magma",
+      "mode": "mag",
+      "range_uK": [
+       0.0,
+       18.341251043952752
+      ],
+      "tiers": [
+       "md",
+       "lo"
+      ],
+      "hi_is_md": true,
+      "shared": "the |dT| display is per-map normalized, so it is the same image in every band"
+     },
+     "twin_of": {
+      "component": "dT_tsz",
+      "band": 145,
+      "file": "dT_tsz_dec_val16_n512.png"
+     },
+     "real_scales": {
+      "vmin": -45.41904303362181,
+      "vmax": -0.5021194050444796,
+      "mean_uK": -2.8419686473185126,
+      "median_uK": -2.2512304006976325,
+      "sigma_uK": 2.5252847123686095,
+      "rms_uK": 3.8018217568507917,
+      "sigma_field_uK": 3.568541961629501
+     }
+    },
+    {
+     "component": "dT_tsz",
+     "band": 217,
+     "file": null,
+     "vmin": -0.10208446766645211,
+     "vmax": 0.055375567359222055,
+     "clip_frac": 0.0010000864664713542,
+     "mean_uK": -0.023459269690475775,
+     "median_uK": -0.023463772372180204,
+     "sigma_uK": 0.02395328162226972,
+     "rms_uK": 0.03352755635124993,
+     "tsz_g": -0.008348220312901056,
+     "shared_file": true,
+     "codes_from": {
+      "file": "dT_tsz_inc_twin_val16_n512.png",
+      "rule": "u = 65535 - u_from",
+      "exact": true
+     },
+     "ell_max": 3000,
+     "taper": {
+      "type": "cosine",
+      "ell_lo": 2500,
+      "ell_hi": 3000,
+      "w": "1 for l<=ell_lo; 0.5(1+cos(pi(l-ell_lo)/(ell_hi-ell_lo))) up to ell_hi; 0 above"
+     },
+     "provisional": false,
+     "sigma_field_uK": 0.029319468483507128,
+     "world": "twin",
+     "display": {
+      "hi": "dT_tsz_twin_md.jpg",
+      "md": "dT_tsz_twin_md.jpg",
+      "lo": "dT_tsz_twin_lo.jpg",
+      "cmap": "magma",
+      "mode": "mag",
+      "range_uK": [
+       0.0,
+       0.1506934029958022
+      ],
+      "tiers": [
+       "md",
+       "lo"
+      ],
+      "hi_is_md": true,
+      "shared": "the |dT| display is per-map normalized, so it is the same image in every band"
+     },
+     "twin_of": {
+      "component": "dT_tsz",
+      "band": 217,
+      "file": "dT_tsz_dec_val16_n512.png"
+     },
+     "real_scales": {
+      "vmin": -0.3731670287456148,
+      "vmax": -0.004125459145347006,
+      "mean_uK": -0.023349875406291114,
+      "median_uK": -0.018496315719999993,
+      "sigma_uK": 0.020747971113212003,
+      "rms_uK": 0.03123611670492984,
+      "sigma_field_uK": 0.029319468483507128
+     }
+    },
+    {
+     "component": "dT_tsz",
+     "band": 225,
+     "file": "dT_tsz_inc_twin_val16_n512.png",
+     "vmin": -0.7630323071576044,
+     "vmax": 1.4066446738719809,
+     "clip_frac": 0.0010000864664713542,
+     "mean_uK": 0.3232505151601872,
+     "median_uK": 0.3233125586167725,
+     "sigma_uK": 0.3300576158736638,
+     "rms_uK": 0.46198368515298605,
+     "bytes": 6192063,
+     "tsz_g": 0.11503199172102097,
+     "shared_file": true,
+     "sha256": "279d1a8e99664152a854e90ae9fd33be2b3cc52aa533720ebbdaf01e4d31bda1",
+     "ell_max": 3000,
+     "taper": {
+      "type": "cosine",
+      "ell_lo": 2500,
+      "ell_hi": 3000,
+      "w": "1 for l<=ell_lo; 0.5(1+cos(pi(l-ell_lo)/(ell_hi-ell_lo))) up to ell_hi; 0 above"
+     },
+     "provisional": false,
+     "sigma_field_uK": 0.40399950282187774,
+     "world": "twin",
+     "display": {
+      "hi": "dT_tsz_twin_md.jpg",
+      "md": "dT_tsz_twin_md.jpg",
+      "lo": "dT_tsz_twin_lo.jpg",
+      "cmap": "magma",
+      "mode": "mag",
+      "range_uK": [
+       0.0,
+       2.076438047404828
+      ],
+      "tiers": [
+       "md",
+       "lo"
+      ],
+      "hi_is_md": true,
+      "shared": "the |dT| display is per-map normalized, so it is the same image in every band"
+     },
+     "twin_of": {
+      "component": "dT_tsz",
+      "band": 225,
+      "file": "dT_tsz_inc_val16_n512.png"
+     },
+     "real_scales": {
+      "vmin": 0.05684562271549044,
+      "vmax": 5.141951811559998,
+      "mean_uK": 0.32174314689234107,
+      "median_uK": 0.25486486424949795,
+      "sigma_uK": 0.2858909266726814,
+      "rms_uK": 0.4304094266230131,
+      "sigma_field_uK": 0.40399950282187774
+     }
+    },
+    {
+     "component": "dT_tsz",
+     "band": 280,
+     "file": "dT_tsz_inc_twin_val16_n512.png",
+     "vmin": -6.642331280766461,
+     "vmax": 12.245090844172493,
+     "clip_frac": 0.0010000864664713542,
+     "mean_uK": 2.81395294567638,
+     "median_uK": 2.8144930449468526,
+     "sigma_uK": 2.873209962156958,
+     "rms_uK": 4.021649744460444,
+     "bytes": 6192063,
+     "tsz_g": 1.0013738471228129,
+     "shared_file": true,
+     "sha256": "279d1a8e99664152a854e90ae9fd33be2b3cc52aa533720ebbdaf01e4d31bda1",
+     "ell_max": 3000,
+     "taper": {
+      "type": "cosine",
+      "ell_lo": 2500,
+      "ell_hi": 3000,
+      "w": "1 for l<=ell_lo; 0.5(1+cos(pi(l-ell_lo)/(ell_hi-ell_lo))) up to ell_hi; 0 above"
+     },
+     "provisional": false,
+     "sigma_field_uK": 3.5168871748094666,
+     "world": "twin",
+     "display": {
+      "hi": "dT_tsz_twin_md.jpg",
+      "md": "dT_tsz_twin_md.jpg",
+      "lo": "dT_tsz_twin_lo.jpg",
+      "cmap": "magma",
+      "mode": "mag",
+      "range_uK": [
+       0.0,
+       18.07576070563668
+      ],
+      "tiers": [
+       "md",
+       "lo"
+      ],
+      "hi_is_md": true,
+      "shared": "the |dT| display is per-map normalized, so it is the same image in every band"
+     },
+     "twin_of": {
+      "component": "dT_tsz",
+      "band": 280,
+      "file": "dT_tsz_inc_val16_n512.png"
+     },
+     "real_scales": {
+      "vmin": 0.4948512066865341,
+      "vmax": 44.76160057933709,
+      "mean_uK": 2.8008310381198736,
+      "median_uK": 2.218643751113241,
+      "sigma_uK": 2.488731115723291,
+      "rms_uK": 3.7467902357170924,
+      "sigma_field_uK": 3.5168871748094666
+     }
+    },
+    {
+     "component": "dT_tsz",
+     "band": 353,
+     "file": "dT_tsz_inc_twin_val16_n512.png",
+     "vmin": -14.856373797049757,
+     "vmax": 27.387620260166635,
+     "clip_frac": 0.0010000864664713542,
+     "mean_uK": 6.293744626879494,
+     "median_uK": 6.294952623938138,
+     "sigma_uK": 6.426280080129558,
+     "rms_uK": 8.994903951496342,
+     "bytes": 6192063,
+     "tsz_g": 2.2396931972549297,
+     "shared_file": true,
+     "sha256": "279d1a8e99664152a854e90ae9fd33be2b3cc52aa533720ebbdaf01e4d31bda1",
+     "ell_max": 3000,
+     "taper": {
+      "type": "cosine",
+      "ell_lo": 2500,
+      "ell_hi": 3000,
+      "w": "1 for l<=ell_lo; 0.5(1+cos(pi(l-ell_lo)/(ell_hi-ell_lo))) up to ell_hi; 0 above"
+     },
+     "provisional": false,
+     "sigma_field_uK": 7.865941679589153,
+     "world": "twin",
+     "display": {
+      "hi": "dT_tsz_twin_md.jpg",
+      "md": "dT_tsz_twin_md.jpg",
+      "lo": "dT_tsz_twin_lo.jpg",
+      "cmap": "magma",
+      "mode": "mag",
+      "range_uK": [
+       0.0,
+       40.42861555046911
+      ],
+      "tiers": [
+       "md",
+       "lo"
+      ],
+      "hi_is_md": true,
+      "shared": "the |dT| display is per-map normalized, so it is the same image in every band"
+     },
+     "twin_of": {
+      "component": "dT_tsz",
+      "band": 353,
+      "file": "dT_tsz_inc_val16_n512.png"
+     },
+     "real_scales": {
+      "vmin": 1.1067943150839,
+      "vmax": 100.11471000948583,
+      "mean_uK": 6.26439590045355,
+      "median_uK": 4.9622639244851925,
+      "sigma_uK": 5.566346840091291,
+      "rms_uK": 8.380147560861527,
+      "sigma_field_uK": 7.865941679589153
+     }
+    },
+    {
+     "component": "dT_cib",
+     "band": 93,
+     "file": "dT_cib_f93_twin_val16_n512.png",
+     "vmin": 0.23998385982834072,
+     "vmax": 5.70211211981016,
+     "clip_frac": 0.0010000864664713542,
+     "mean_uK": 2.970492163269924,
+     "median_uK": 2.9703395425741164,
+     "sigma_uK": 0.8307747593649144,
+     "rms_uK": 3.084478949976133,
+     "bytes": 6239250,
+     "ell_max": 3000,
+     "taper": {
+      "type": "cosine",
+      "ell_lo": 2500,
+      "ell_hi": 3000,
+      "w": "1 for l<=ell_lo; 0.5(1+cos(pi(l-ell_lo)/(ell_hi-ell_lo))) up to ell_hi; 0 above"
+     },
+     "provisional": false,
+     "sigma_field_uK": 1.2144727625308982,
+     "world": "twin",
+     "sha256": "31a2be4e30fbf569ac980c98ce1882f9cf4514712d246f223868227d824db412",
+     "display": {
+      "hi": "dT_cib_f93_twin_md.jpg",
+      "md": "dT_cib_f93_twin_md.jpg",
+      "lo": "dT_cib_f93_twin_lo.jpg",
+      "cmap": "inferno",
+      "mode": "pos",
+      "range_uK": [
+       1.1693655369259566,
+       5.8364366563872405
+      ],
+      "tiers": [
+       "md",
+       "lo"
+      ],
+      "hi_is_md": true
+     },
+     "twin_of": {
+      "component": "dT_cib",
+      "band": 93,
+      "file": "dT_cib_f93_val16_n512.png"
+     },
+     "real_scales": {
+      "vmin": 1.043837002716846,
+      "vmax": 7.048222419588595,
+      "mean_uK": 2.96798878700563,
+      "median_uK": 2.9067677829297596,
+      "sigma_uK": 0.750351972470217,
+      "rms_uK": 3.0613698767677704,
+      "sigma_field_uK": 1.2144727625308982
+     }
+    },
+    {
+     "component": "dT_cib",
+     "band": 143,
+     "file": "dT_cib_f143_twin_val16_n512.png",
+     "vmin": 0.47789039770438746,
+     "vmax": 13.376486208219157,
+     "clip_frac": 0.0010000864664713542,
+     "mean_uK": 6.926725905442215,
+     "median_uK": 6.925908973248362,
+     "sigma_uK": 1.9628599552768036,
+     "rms_uK": 7.199468797984576,
+     "bytes": 6239679,
+     "ell_max": 3000,
+     "taper": {
+      "type": "cosine",
+      "ell_lo": 2500,
+      "ell_hi": 3000,
+      "w": "1 for l<=ell_lo; 0.5(1+cos(pi(l-ell_lo)/(ell_hi-ell_lo))) up to ell_hi; 0 above"
+     },
+     "provisional": false,
+     "sigma_field_uK": 2.8759290345624526,
+     "world": "twin",
+     "sha256": "273867ac211921ecbf43265967e907373f531366aab409e5c91d0d744bab816b",
+     "display": {
+      "hi": "dT_cib_f143_twin_md.jpg",
+      "md": "dT_cib_f143_twin_md.jpg",
+      "lo": "dT_cib_f143_twin_lo.jpg",
+      "cmap": "inferno",
+      "mode": "pos",
+      "range_uK": [
+       2.7328068692146066,
+       13.626671942971017
+      ],
+      "tiers": [
+       "md",
+       "lo"
+      ],
+      "hi_is_md": true
+     },
+     "twin_of": {
+      "component": "dT_cib",
+      "band": 143,
+      "file": "dT_cib_f143_val16_n512.png"
+     },
+     "real_scales": {
+      "vmin": 2.4342768143105733,
+      "vmax": 16.946056329641632,
+      "mean_uK": 6.920471173632574,
+      "median_uK": 6.777071044182744,
+      "sigma_uK": 1.7505019281627903,
+      "rms_uK": 7.138429677847995,
+      "sigma_field_uK": 2.8759290345624526
+     }
+    },
+    {
+     "component": "dT_cib",
+     "band": 145,
+     "file": "dT_cib_f145_twin_val16_n512.png",
+     "vmin": 0.48744490789247935,
+     "vmax": 13.797023388840284,
+     "clip_frac": 0.0010000864664713542,
+     "mean_uK": 7.1420157747391,
+     "median_uK": 7.141117147044261,
+     "sigma_uK": 2.0250578146939695,
+     "rms_uK": 7.423560364102607,
+     "bytes": 6239707,
+     "ell_max": 3000,
+     "taper": {
+      "type": "cosine",
+      "ell_lo": 2500,
+      "ell_hi": 3000,
+      "w": "1 for l<=ell_lo; 0.5(1+cos(pi(l-ell_lo)/(ell_hi-ell_lo))) up to ell_hi; 0 above"
+     },
+     "provisional": false,
+     "sigma_field_uK": 2.967340139658275,
+     "world": "twin",
+     "sha256": "77b1dd8bd2f3694881f39cbd1e407b6ce7e695bd79e826288adf71a2e55e42f7",
+     "display": {
+      "hi": "dT_cib_f145_twin_md.jpg",
+      "md": "dT_cib_f145_twin_md.jpg",
+      "lo": "dT_cib_f145_twin_lo.jpg",
+      "cmap": "inferno",
+      "mode": "pos",
+      "range_uK": [
+       2.8178071685815924,
+       14.05070043056458
+      ],
+      "tiers": [
+       "md",
+       "lo"
+      ],
+      "hi_is_md": true
+     },
+     "twin_of": {
+      "component": "dT_cib",
+      "band": 145,
+      "file": "dT_cib_f145_val16_n512.png"
+     },
+     "real_scales": {
+      "vmin": 2.5103406872766403,
+      "vmax": 17.4958263060339,
+      "mean_uK": 7.135549169372074,
+      "median_uK": 6.987578932722084,
+      "sigma_uK": 1.8049933002820833,
+      "rms_uK": 7.360303170562314,
+      "sigma_field_uK": 2.967340139658275
+     }
+    },
+    {
+     "component": "dT_cib",
+     "band": 217,
+     "file": "dT_cib_f217_twin_val16_n512.png",
+     "vmin": 0.9178712128504324,
+     "vmax": 39.39308320534631,
+     "clip_frac": 0.0010000864664713542,
+     "mean_uK": 20.14051934668195,
+     "median_uK": 20.139332121285847,
+     "sigma_uK": 5.851989186050369,
+     "rms_uK": 20.973466499072604,
+     "bytes": 6240569,
+     "ell_max": 3000,
+     "taper": {
+      "type": "cosine",
+      "ell_lo": 2500,
+      "ell_hi": 3000,
+      "w": "1 for l<=ell_lo; 0.5(1+cos(pi(l-ell_lo)/(ell_hi-ell_lo))) up to ell_hi; 0 above"
+     },
+     "provisional": false,
+     "sigma_field_uK": 8.607333452797597,
+     "world": "twin",
+     "sha256": "4acb0f57fd5f2e7639afc724098208c70418de33e1ff1b7305460cd691532c49",
+     "display": {
+      "hi": "dT_cib_f217_twin_md.jpg",
+      "md": "dT_cib_f217_twin_md.jpg",
+      "lo": "dT_cib_f217_twin_lo.jpg",
+      "cmap": "inferno",
+      "mode": "pos",
+      "range_uK": [
+       7.95293806758036,
+       39.775361407072346
+      ],
+      "tiers": [
+       "md",
+       "lo"
+      ],
+      "hi_is_md": true
+     },
+     "twin_of": {
+      "component": "dT_cib",
+      "band": 217,
+      "file": "dT_cib_f217_val16_n512.png"
+     },
+     "real_scales": {
+      "vmin": 7.0825953054353965,
+      "vmax": 51.77148445218463,
+      "mean_uK": 20.12026729732072,
+      "median_uK": 19.696543141501124,
+      "sigma_uK": 5.106713328177464,
+      "rms_uK": 20.758219507747256,
+      "sigma_field_uK": 8.607333452797597
+     }
+    },
+    {
+     "component": "dT_cib",
+     "band": 225,
+     "file": "dT_cib_f225_twin_val16_n512.png",
+     "vmin": 0.9702241457874571,
+     "vmax": 44.093288931512774,
+     "clip_frac": 0.0010000864664713542,
+     "mean_uK": 22.505509957805486,
+     "median_uK": 22.50444888337267,
+     "sigma_uK": 6.55968970493466,
+     "rms_uK": 23.44200306044491,
+     "bytes": 6240793,
+     "ell_max": 3000,
+     "taper": {
+      "type": "cosine",
+      "ell_lo": 2500,
+      "ell_hi": 3000,
+      "w": "1 for l<=ell_lo; 0.5(1+cos(pi(l-ell_lo)/(ell_hi-ell_lo))) up to ell_hi; 0 above"
+     },
+     "provisional": false,
+     "sigma_field_uK": 9.652631445260447,
+     "world": "twin",
+     "sha256": "a92ce8d00c4a165d4a9c5b677b3ac55c9194e3fba9371cc35390c79eff5b31b1",
+     "display": {
+      "hi": "dT_cib_f225_twin_md.jpg",
+      "md": "dT_cib_f225_twin_md.jpg",
+      "lo": "dT_cib_f225_twin_lo.jpg",
+      "cmap": "inferno",
+      "mode": "pos",
+      "range_uK": [
+       8.888005341067636,
+       44.47096461760756
+      ],
+      "tiers": [
+       "md",
+       "lo"
+      ],
+      "hi_is_md": true
+     },
+     "twin_of": {
+      "component": "dT_cib",
+      "band": 225,
+      "file": "dT_cib_f225_val16_n512.png"
+     },
+     "real_scales": {
+      "vmin": 7.90868022345841,
+      "vmax": 58.14500939980164,
+      "mean_uK": 22.482582663814046,
+      "median_uK": 22.00720110865418,
+      "sigma_uK": 5.709555492301796,
+      "rms_uK": 23.19623993570739,
+      "sigma_field_uK": 9.652631445260447
+     }
+    },
+    {
+     "component": "dT_cib",
+     "band": 280,
+     "file": "dT_cib_f280_twin_val16_n512.png",
+     "vmin": 0.9797758612935453,
+     "vmax": 95.11310744129838,
+     "clip_frac": 0.0010000864664713542,
+     "mean_uK": 47.97634309820148,
+     "median_uK": 47.973904331622656,
+     "sigma_uK": 14.323127797100513,
+     "rms_uK": 50.068767579883726,
+     "bytes": 6241653,
+     "ell_max": 3000,
+     "taper": {
+      "type": "cosine",
+      "ell_lo": 2500,
+      "ell_hi": 3000,
+      "w": "1 for l<=ell_lo; 0.5(1+cos(pi(l-ell_lo)/(ell_hi-ell_lo))) up to ell_hi; 0 above"
+     },
+     "provisional": false,
+     "sigma_field_uK": 21.145929855016956,
+     "world": "twin",
+     "sha256": "06d91968a7b34f3ad204555d2eb3a2f512dbaef750bdc11ce330442a766a0c82",
+     "display": {
+      "hi": "dT_cib_f280_twin_md.jpg",
+      "md": "dT_cib_f280_twin_md.jpg",
+      "lo": "dT_cib_f280_twin_lo.jpg",
+      "cmap": "inferno",
+      "mode": "pos",
+      "range_uK": [
+       18.92903673142118,
+       95.32543897241356
+      ],
+      "tiers": [
+       "md",
+       "lo"
+      ],
+      "hi_is_md": true
+     },
+     "twin_of": {
+      "component": "dT_cib",
+      "band": 280,
+      "file": "dT_cib_f280_val16_n512.png"
+     },
+     "real_scales": {
+      "vmin": 16.830139021044324,
+      "vmax": 129.37040903360227,
+      "mean_uK": 47.92343058280452,
+      "median_uK": 46.885526306613706,
+      "sigma_uK": 12.23671791121285,
+      "rms_uK": 49.46101964237576,
+      "sigma_field_uK": 21.145929855016956
+     }
+    },
+    {
+     "component": "dT_cib",
+     "band": 353,
+     "file": "dT_cib_f353_twin_val16_n512.png",
+     "vmin": -2.394758896907706,
+     "vmax": 264.03880142094926,
+     "clip_frac": 0.0010000864664713542,
+     "mean_uK": 130.68893772784733,
+     "median_uK": 130.69802303832816,
+     "sigma_uK": 40.55247923249694,
+     "rms_uK": 136.83604063380085,
+     "bytes": 6242993,
+     "ell_max": 3000,
+     "taper": {
+      "type": "cosine",
+      "ell_lo": 2500,
+      "ell_hi": 3000,
+      "w": "1 for l<=ell_lo; 0.5(1+cos(pi(l-ell_lo)/(ell_hi-ell_lo))) up to ell_hi; 0 above"
+     },
+     "provisional": false,
+     "sigma_field_uK": 60.15394224580763,
+     "world": "twin",
+     "sha256": "6cacf4b80c9cde671e9d791d33aadeff234603575634e2b7a838be487500e371",
+     "display": {
+      "hi": "dT_cib_f353_twin_md.jpg",
+      "md": "dT_cib_f353_twin_md.jpg",
+      "lo": "dT_cib_f353_twin_lo.jpg",
+      "cmap": "inferno",
+      "mode": "pos",
+      "range_uK": [
+       51.33120175547987,
+       262.33938170495225
+      ],
+      "tiers": [
+       "md",
+       "lo"
+      ],
+      "hi_is_md": true
+     },
+     "twin_of": {
+      "component": "dT_cib",
+      "band": 353,
+      "file": "dT_cib_f353_val16_n512.png"
+     },
+     "real_scales": {
+      "vmin": 45.56154139935005,
+      "vmax": 374.23352178392474,
+      "mean_uK": 130.52832995027197,
+      "median_uK": 127.5953795492011,
+      "sigma_uK": 33.70206786803204,
+      "rms_uK": 134.80902899356747,
+      "sigma_field_uK": 60.153942245807634
+     }
+    }
+   ]
+  }
+ },
+ "lensing": {
+  "method": "d = T_len - T_unl (alm difference). r1 = T_del - T_unl, T_del = T_len read at n - grad(phi): phi_lm = 2 kappa_lm / (l (l + 1)) from the tapered kappa alm (it carries the 2 arcmin beam of the set; not deconvolved), grad phi by healpy alm2map_der1 at NSIDE 2048, T_len synthesised at NSIDE 4096 and read by healpy get_interp_val (bilinear) at the end of the geodesic step of length |grad phi| from each NSIDE-2048 pixel centre; then the NSIDE-512 pixel means. r(0.5): the same at half the step. The twin d_twin, r05_twin, r1_twin, kappa_twin use the twin T_len, T_unl and kappa (shared phases): the twin kappa did not lens the twin CMB, so delensing fails there. Value maps by the recipe of the real maps, own clip.",
+  "knob": "the browser plays r(alpha) = w0 d + w05 r(0.5) + w1 r1 with w0 = 2 (alpha - 0.5) (alpha - 1), w05 = 4 alpha (1 - alpha), w1 = 2 alpha (alpha - 0.5): the quadratic through alpha = 0 (d, the lensing signal), 0.5 (r(0.5)) and 1 (r1, the delensing residual), Lagrange form, pixel by pixel from the three decoded value maps. The delensed CMB at alpha is T_unl + r(alpha) = T_len - d + r(alpha). interpolation_check gives its error against the true r(alpha).",
+  "r05_method": "r(0.5) = T_len remapped by 0.5 grad(phi) (the same geodesic step at half length) minus T_unl; the same recipe and own 0.05 / 99.95 clip as r1, display range of the real d",
+  "T_unl_rule": "no T_unl value map: the browser derives T_unl = T_len - d at the pixel level (real: the sky_img.json lensed CMB minus lens_d; twin: the twin CMB minus lens_d_twin), each decoded with its own vmin, vmax. Exact to the quantization where neither part is clipped; at the pixels where T_len or d is clipped it is not (T_unl_check). The T_unl display images and peak catalogues are kept (lensing.meta.derived, peaks real:dT_cmbunl and twin:dT_cmbunl).",
+  "T_unl_check": {
+   "real": {
+    "vs_direct_16bit": {
+     "rms_err_uK": 0.7276571534692783,
+     "max_abs_err_uK": 110.18181495154437,
+     "max_abs_err_uK_where_nothing_is_clipped": 0.011540087342496008,
+     "bound_uK": 0.011597570308442946,
+     "frac_pixels_clipped": 0.0022090276082356772,
+     "rms_err_over_sigma": 0.007072607080399005
+    },
+    "vs_unclipped": {
+     "rms_err_uK": 1.306714299009867,
+     "max_abs_err_uK": 186.32107580644924,
+     "max_abs_err_uK_where_no_part_is_clipped": 0.006440863787481987,
+     "bound_uK": 0.006441212950173936,
+     "rms_err_over_sigma": 0.012700867103653096
+    },
+    "frac_pixels_with_a_clipped_part": 0.001999537150065104,
+    "frac_pixels_clipped_in_direct": 0.0010000864664713542,
+    "definition": "derived = decoded T_len - decoded d (each with its own vmin, vmax). vs_direct_16bit: against a T_unl value map made directly from the T_unl alm by the same recipe (own 0.05 / 99.95 clip; not stored); vs_unclipped: against the unclipped NSIDE-512 T_unl. Clipped: code 0 or 65535. Where nothing is clipped the error is within the half quantization steps (bound_uK); at the clipped pixels it is the clipped excess of T_len or d (or of the direct map)."
+   },
+   "twin": {
+    "vs_direct_16bit": {
+     "rms_err_uK": 0.5505893076255655,
+     "max_abs_err_uK": 59.02276934620642,
+     "max_abs_err_uK_where_nothing_is_clipped": 0.011099844586503593,
+     "bound_uK": 0.01115025636225511,
+     "frac_pixels_clipped": 0.00223541259765625,
+     "rms_err_over_sigma": 0.005351127140149791
+    },
+    "vs_unclipped": {
+     "rms_err_uK": 1.1493020372114322,
+     "max_abs_err_uK": 180.37871277260064,
+     "max_abs_err_uK_where_no_part_is_clipped": 0.0060195362156783006,
+     "bound_uK": 0.006020851814692851,
+     "rms_err_over_sigma": 0.011169961418382572
+    },
+    "frac_pixels_with_a_clipped_part": 0.001998265584309896,
+    "frac_pixels_clipped_in_direct": 0.0010004043579101562,
+    "definition": "derived = decoded T_len - decoded d (each with its own vmin, vmax). vs_direct_16bit: against a T_unl value map made directly from the T_unl alm by the same recipe (own 0.05 / 99.95 clip; not stored); vs_unclipped: against the unclipped NSIDE-512 T_unl. Clipped: code 0 or 65535. Where nothing is clipped the error is within the half quantization steps (bound_uK); at the clipped pixels it is the clipped excess of T_len or d (or of the direct map)."
+   }
+  },
+  "twin_scoring": "as twin.scoring: centre on the twin's own median_uK, S and sigma of real_scales, same noise",
+  "rms": {
+   "rms_uK_512": {
+    "d": 17.76455453527346,
+    "r(0.5)": 9.15445040984761,
+    "r1": 3.435034996109023,
+    "T_unl": 102.98545041970141,
+    "d_twin": 17.7495482995954,
+    "r(0.5)_twin": 19.72510615854882,
+    "r1_twin": 24.599886822552318,
+    "T_unl_twin": 102.983997908773
+   },
+   "rms_uK_2048": {
+    "d": 21.184048069749718,
+    "r(0.5)": 11.024133473598825,
+    "r1": 4.288946038007945,
+    "d_twin": 21.18404778731294,
+    "r(0.5)_twin": 23.444375873932877,
+    "r1_twin": 29.005585413160986
+   },
+   "ratios_dB_512": {
+    "r1 / d": -14.27246311136285,
+    "r1_twin / d_twin": 2.83491607345188,
+    "d_twin / d": -0.007340324228136913,
+    "r(0.5) / d": -5.758440903059516,
+    "r(0.5)_twin / d_twin": 0.9166408770734586
+   },
+   "ratios_dB_2048": {
+    "r1 / d": -13.873167422089487,
+    "r1_twin / d_twin": 2.729453754202105,
+    "r(0.5) / d": -5.673289809335486,
+    "r(0.5)_twin / d_twin": 0.8805945635832964
+   },
+   "deflection_rms_arcmin": {
+    "real": 2.522884694796788,
+    "twin": 2.522884682955121
+   },
+   "interpolation_floor_rms_uK": {
+    "real": {
+     "nside2048": 0.4460113783422288,
+     "nside512": 0.29794126020941053
+    },
+    "twin": {
+     "nside2048": 0.4458935169761537,
+     "nside512": 0.2978788171560071
+    }
+   },
+   "definition": "rms about zero over the full sky of the UNCLIPPED NSIDE-512 pixel means (and of the NSIDE-2048 fields); dB = 20 log10 of the rms ratio. interpolation floor: T_len read by get_interp_val at the undeflected pixel centres minus T_len synthesised there."
+  },
+  "interpolation_check": {
+   "formula": "r(alpha) = w0 d + w05 r(0.5) + w1 r1, the quadratic through alpha = 0, 0.5, 1 in Lagrange form: w0 = 2 (alpha - 0.5) (alpha - 1), w05 = 4 alpha (1 - alpha), w1 = 2 alpha (alpha - 0.5) (d = r(0)); the weights sum to 1 and the knob is exact at the three nodes",
+   "measure": "rel_err = rms(knob - true) / rms(true) over the full sky, true r(alpha) = T_len remapped by alpha grad(phi) minus T_unl (the same remap code and NSIDE-512 means; made at alpha = 0.25 and 0.75 only to measure, not stored). unclipped: the knob from the unclipped d, r(0.5), r1; decoded_16bit: from the decoded value maps (each with its own clip), as the browser has them. linear: the two-node (1 - alpha) d + alpha r1, for reference",
+   "nodes": {
+    "0": "lens_d",
+    "0.5": "lens_r05",
+    "1": "lens_r1"
+   },
+   "real": {
+    "0.25": {
+     "rms_true_uK": 13.458234621844749,
+     "rel_err_unclipped": 0.014904371801636866,
+     "rel_err_decoded_16bit": 0.0339418963074686,
+     "rel_err_linear_unclipped": 0.09750724107097816
+    },
+    "0.5": {
+     "rms_true_uK": 9.15445040984761,
+     "rel_err_unclipped": 0.0,
+     "rel_err_decoded_16bit": 0.030928952031791693,
+     "rel_err_linear_unclipped": 0.1976348303742066
+    },
+    "0.75": {
+     "rms_true_uK": 5.140190768699178,
+     "rel_err_unclipped": 0.03753851796080803,
+     "rel_err_decoded_16bit": 0.04814653462093117,
+     "rel_err_linear_unclipped": 0.26639414761346314
+    }
+   },
+   "twin": {
+    "0.25": {
+     "rms_true_uK": 18.23580329543977,
+     "rel_err_unclipped": 0.010666500899170624,
+     "rel_err_decoded_16bit": 0.01573313855423169,
+     "rel_err_linear_unclipped": 0.0710392062183228
+    },
+    "0.5": {
+     "rms_true_uK": 19.72510615854882,
+     "rel_err_unclipped": 0.0,
+     "rel_err_decoded_16bit": 0.014308825638397535,
+     "rel_err_linear_unclipped": 0.09026554002959983
+    },
+    "0.75": {
+     "rms_true_uK": 21.931923338204495,
+     "rel_err_unclipped": 0.008484389506010324,
+     "rel_err_decoded_16bit": 0.019047815184611835,
+     "rel_err_linear_unclipped": 0.0612891455211461
+    }
+   },
+   "rel_err": {
+    "real": {
+     "0.25": {
+      "unclipped": 0.014904371801636866,
+      "decoded_16bit": 0.0339418963074686
+     },
+     "0.75": {
+      "unclipped": 0.03753851796080803,
+      "decoded_16bit": 0.04814653462093117
+     }
+    },
+    "twin": {
+     "0.25": {
+      "unclipped": 0.010666500899170624,
+      "decoded_16bit": 0.01573313855423169
+     },
+     "0.75": {
+      "unclipped": 0.008484389506010324,
+      "decoded_16bit": 0.019047815184611835
+     }
+    }
+   },
+   "note": "at alpha = 0.5 the knob is r(0.5) itself: rel_err_unclipped is 0 and rel_err_decoded_16bit is that value map's clip and quantization. The two-node linear knob (exact to first order in the deflection) misses the second-order lensing term, which scales as alpha (1 - alpha); the stored r(0.5) removes most of it."
+  },
+  "meta": {
+   "version": 3,
+   "provisional": false,
+   "bands": [],
+   "freq_indep": [
+    "lens_d",
+    "lens_r05",
+    "lens_r1",
+    "kappa",
+    "lens_d_twin",
+    "lens_r05_twin",
+    "lens_r1_twin",
+    "kappa_twin"
+   ],
+   "components": [
+    "lens_d",
+    "lens_r05",
+    "lens_r1",
+    "kappa",
+    "lens_d_twin",
+    "lens_r05_twin",
+    "lens_r1_twin",
+    "kappa_twin"
+   ],
+   "coords": "simulation HEALPix (theta, phi) of the HalfDome lightcone, the same frame for the display images and the value maps; NOT Galactic (l, b)",
+   "projection": {
+    "applies_to": "the display JPEGs only (the value maps are HEALPix: value_maps)",
+    "type": "equirectangular (plate carree), full sky",
+    "coords": "simulation HEALPix (theta, phi) of the HalfDome lightcone; NOT Galactic (l, b)",
+    "rows": "row 0 is theta = 0 (the simulation north pole); theta increases downwards",
+    "columns": "phi increases to the right from 0 at the left edge (the mirror image of the usual astronomical longitude-increases-left convention)",
+    "pixel_centres": "theta_i = (i + 0.5) pi / H, phi_j = (j + 0.5) 2 pi / W"
+   },
+   "display": {
+    "width": 4096,
+    "height": 2048,
+    "md_width": 2048,
+    "md_height": 1024,
+    "lo_width": 1024,
+    "lo_height": 512,
+    "note": "display JPEGs for viewing only. Tiers md and lo only (size budget): \"hi\" names the md image (hi_is_md), so SkyCore.displayImages works unchanged. Colour ranges are those of the real maps."
+   },
+   "value_maps": {
+    "layout": "healpix",
+    "nside": 512,
+    "ordering": "RING",
+    "npix": 3145728,
+    "width": 2048,
+    "height": 1536,
+    "pixel_index": "the PNG holds the RING-ordered pixel array row-major: sample k (row k // 2048, column k % 2048) is HEALPix RING pixel k (width = 4 NSIDE, height = 3 NSIDE)",
+    "lookup": "value at (theta, phi) = the sample of pixel ang2pix_ring(nside, theta, phi) (healpy.ang2pix(nside, theta, phi); SkyCore.ang2pixRing in the browser), theta = colatitude from the simulation north pole, phi = longitude, both in the display images' frame; no interpolation",
+    "pixel_area_arcmin2": 47.21026754312813,
+    "pixel_size_arcmin": 6.870972823634811,
+    "format": "PNG, 16-bit grayscale, non-interlaced (samples big-endian as in every PNG; rows use the standard adaptive filters 0-4)",
+    "decode": "v [muK] = vmin + (vmax - vmin) * u / 65535",
+    "encode": "u = round((clip(v, vmin, vmax) - vmin) / (vmax - vmin) * 65535)",
+    "clip": "vmin, vmax = the 0.05 and 99.95 percentiles of the map's pixels (equal areas, so these are sky-area percentiles); clip_frac = sky-area fraction outside [vmin, vmax]",
+    "pixel_value": "mean over the pixel area of the field band-limited to l <= 3000 (cosine taper 2500-3000), computed as the plain mean of the 16 NSIDE-2048 sub-pixels of each NSIDE-512 pixel (equal areas; = healpy.ud_grade); no smoothing",
+    "resolution": {
+     "pixel": "HEALPix NSIDE 512 (RING), equal areas",
+     "pixel_area_arcmin2": 47.21026754312813,
+     "pixel_size_arcmin": 6.870972823634811,
+     "smoothing": "none",
+     "effective_fwhm_arcmin": 5.080922740408475,
+     "effective_fwhm_axes_arcmin": {
+      "equator": [
+       4.745294634399623,
+       5.449873539974543
+      ],
+      "mid_latitude_50deg": [
+       4.366627649175865,
+       5.96545098783559
+      ],
+      "polar_cap_20deg": [
+       4.001626967658484,
+       6.604376963314531
+      ],
+      "pole": [
+       4.427541211465899,
+       5.821110706494824
+      ]
+     },
+     "effective_def": "Gaussian-equivalent (second-moment) FWHM of the 2 arcmin instrument beam and the pixel average: effective_fwhm_arcmin takes the pixel as a square of the same area, sqrt(beam^2 + (8 ln 2 / 12) area); effective_fwhm_axes_arcmin gives [minor, major] from the second moments of actual pixels (pixel_fwhm_axes). The l <= 3000 taper is not included.",
+     "taper": {
+      "ell_lo": 2500,
+      "ell_hi": 3000,
+      "why": "kept at l = 2500-3000 for the NSIDE-512 value maps. (1) It is the field the display images show, so eye and ear get the same field (the ear its 6.87-arcmin pixel means) and one NSIDE-2048 synthesis serves both. (2) The pixel mean suppresses higher l strongly: extending to the beam-limited l <= 6000 would add 4.8 per cent to the stored variance of a CIB-143-like map (each pixel changing by 0.20 sigma rms), 0.6 per cent for tSZ- and kSZ-like maps (0.07 sigma), and would need NSIDE-4096 syntheses to keep the area-mean quadrature accurate. (3) A lower taper would remove power the pixel means should contain: 1250-1500 (~2.5 NSIDE, no power above the pixel scale) would remove 36 per cent of the stored CIB variance, 13 (tSZ) and 15 (kSZ) per cent. Power between ~1.5 NSIDE and l = 3000 stays in each pixel mean as pixel-scale structure; nothing is interpolated between pixel centres, so this \"aliasing\" creates no artefact. (Synthetic Gaussian realizations of the cls_cache.npz spectra, stretched to 1/4 scale, 64 sub-pixels per pixel; 2026-11-13.)"
+     },
+     "replaces": "v2: 2048x1024 equirectangular cells (10.5 arcmin, narrowing as sin(theta)) of the field smoothed by a 13.2-arcmin Gaussian, effective 15.1 arcmin"
+    },
+    "units": "muK, thermodynamic temperature, beam-convolved (2 arcmin FWHM); monopole kept",
+    "stats": "mean_uK, median_uK, sigma_uK (std about the mean) and rms_uK (about zero) are taken over the pixels of the STORED map (equal areas): use sigma_uK for loudness weights. tSZ and CIB have a large monopole (the median is the empty-sky level), so |v - median_uK|/sigma_uK is quiet where the sky is empty. sigma_field_uK: see sigma_field.",
+    "sigma_field": "sigma_field_uK = sqrt(sum_{l>=1} (2l+1) C_l / 4 pi), C_l = healpy alm2cl of the alm that was synthesized (band-limited and tapered; for T_tot the summed alm): the std about the mean of that continuous field before pixel averaging and quantization, so sigma_uK is below it by the pixel window (most for the high-l CIB and tSZ)",
+    "shared_files": "tSZ entries share two files (+y and -y orientation) and differ only in vmin/vmax; decode them like any other entry."
+   },
+   "maps": [
+    {
+     "component": "lens_d",
+     "band": null,
+     "file": "lens_d_val16_n512.png",
+     "vmin": -83.5344923044546,
+     "vmax": 84.54507966286725,
+     "clip_frac": 0.0010000864664713542,
+     "mean_uK": 0.1785152172330848,
+     "median_uK": 0.10391345470206659,
+     "sigma_uK": 17.699817171965663,
+     "rms_uK": 17.7007173754002,
+     "bytes": 6089014,
+     "ell_max": 3000,
+     "taper": {
+      "type": "cosine",
+      "ell_lo": 2500,
+      "ell_hi": 3000,
+      "w": "1 for l<=ell_lo; 0.5(1+cos(pi(l-ell_lo)/(ell_hi-ell_lo))) up to ell_hi; 0 above"
+     },
+     "provisional": false,
+     "sigma_field_uK": 21.183293194912928,
+     "world": "real",
+     "label": "lensing signal d = T_len - T_unl",
+     "units": "muK",
+     "sha256": "c25aaedf384988a57090990bc4fafcc062f52ad78df2056fd05b1b705bbbb9be",
+     "display": {
+      "hi": "lens_d_md.jpg",
+      "md": "lens_d_md.jpg",
+      "lo": "lens_d_lo.jpg",
+      "cmap": "RdBu_r",
+      "mode": "sym",
+      "range_uK": [
+       -69.97540298800851,
+       69.97540298800851
+      ],
+      "tiers": [
+       "md",
+       "lo"
+      ],
+      "hi_is_md": true,
+      "range_from": "the real lens_d map (99.5th percentile of |v| on the display grid)"
+     }
+    },
+    {
+     "component": "lens_r05",
+     "band": null,
+     "file": "lens_r05_val16_n512.png",
+     "vmin": -43.87402801874467,
+     "vmax": 44.731586266360694,
+     "clip_frac": 0.0010000864664713542,
+     "mean_uK": 0.08951699002749706,
+     "median_uK": 0.05223737392776684,
+     "sigma_uK": 9.119023786298571,
+     "rms_uK": 9.119463147937093,
+     "bytes": 6082383,
+     "ell_max": 3000,
+     "taper": {
+      "type": "cosine",
+      "ell_lo": 2500,
+      "ell_hi": 3000,
+      "w": "1 for l<=ell_lo; 0.5(1+cos(pi(l-ell_lo)/(ell_hi-ell_lo))) up to ell_hi; 0 above"
+     },
+     "provisional": false,
+     "sigma_field_uK": 11.023769312773801,
+     "world": "real",
+     "label": "half-delensing residual r(0.5) = T_len remapped by 0.5 grad(phi) - T_unl",
+     "units": "muK",
+     "sigma_field_note": "std of the NSIDE-2048 remapped field (r(alpha) has no alm)",
+     "sha256": "8a4e1ee1d5095126d44190ea7928e18a511c7b641801997fee7c8dc989d4d2b6",
+     "display": {
+      "hi": "lens_r05_md.jpg",
+      "md": "lens_r05_md.jpg",
+      "lo": "lens_r05_lo.jpg",
+      "cmap": "RdBu_r",
+      "mode": "sym",
+      "range_uK": [
+       -69.97540298800851,
+       69.97540298800851
+      ],
+      "tiers": [
+       "md",
+       "lo"
+      ],
+      "hi_is_md": true,
+      "range_from": "the real lens_d map (99.5th percentile of |v| on the display grid)"
+     }
+    },
+    {
+     "component": "lens_r1",
+     "band": null,
+     "file": "lens_r1_val16_n512.png",
+     "vmin": -14.61816874014989,
+     "vmax": 14.649376245739209,
+     "clip_frac": 0.0010000864664713542,
+     "mean_uK": 0.0005206959239685555,
+     "median_uK": -0.000696932213122281,
+     "sigma_uK": 3.4239808744760953,
+     "rms_uK": 3.4239809140680575,
+     "bytes": 6147521,
+     "ell_max": 3000,
+     "taper": {
+      "type": "cosine",
+      "ell_lo": 2500,
+      "ell_hi": 3000,
+      "w": "1 for l<=ell_lo; 0.5(1+cos(pi(l-ell_lo)/(ell_hi-ell_lo))) up to ell_hi; 0 above"
+     },
+     "provisional": false,
+     "sigma_field_uK": 4.288946003759075,
+     "world": "real",
+     "label": "delensing residual r1 = T_del - T_unl",
+     "units": "muK",
+     "sigma_field_note": "std of the NSIDE-2048 remapped field (r(alpha) has no alm)",
+     "sha256": "8c728d8ed9a984fac21353bf2b6ab32190ddeaa3757bf9fdccd07d43f26dc2d9",
+     "display": {
+      "hi": "lens_r1_md.jpg",
+      "md": "lens_r1_md.jpg",
+      "lo": "lens_r1_lo.jpg",
+      "cmap": "RdBu_r",
+      "mode": "sym",
+      "range_uK": [
+       -69.97540298800851,
+       69.97540298800851
+      ],
+      "tiers": [
+       "md",
+       "lo"
+      ],
+      "hi_is_md": true,
+      "range_from": "the real lens_d map (99.5th percentile of |v| on the display grid)"
+     }
+    },
+    {
+     "component": "kappa",
+     "band": null,
+     "file": "kappa_val16_n512.png",
+     "vmin": -0.15841596518561815,
+     "vmax": 0.17975793274787458,
+     "clip_frac": 0.0010000864664713542,
+     "mean_uK": 0.00027533576910118967,
+     "median_uK": -0.0006840427299368845,
+     "sigma_uK": 0.05078026071704506,
+     "rms_uK": 0.05078100716091418,
+     "bytes": 6183892,
+     "ell_max": 3000,
+     "taper": {
+      "type": "cosine",
+      "ell_lo": 2500,
+      "ell_hi": 3000,
+      "w": "1 for l<=ell_lo; 0.5(1+cos(pi(l-ell_lo)/(ell_hi-ell_lo))) up to ell_hi; 0 above"
+     },
+     "provisional": false,
+     "sigma_field_uK": 0.06137252617300438,
+     "world": "real",
+     "label": "CMB lensing convergence kappa",
+     "units": "dimensionless",
+     "sha256": "e080356b4991f647c2d3984814dc74ff16de3f632e73a6141922e5d42396903c",
+     "display": {
+      "hi": "kappa_md.jpg",
+      "md": "kappa_md.jpg",
+      "lo": "kappa_lo.jpg",
+      "cmap": "RdBu_r",
+      "mode": "sym",
+      "range_uK": [
+       -0.16039752072016317,
+       0.16039752072016317
+      ],
+      "tiers": [
+       "md",
+       "lo"
+      ],
+      "hi_is_md": true,
+      "range_from": "the real kappa map (99.5th percentile of |v| on the display grid)"
+     }
+    },
+    {
+     "component": "lens_d_twin",
+     "band": null,
+     "file": "lens_d_twin_val16_n512.png",
+     "vmin": -58.314835502002836,
+     "vmax": 58.46939901304902,
+     "clip_frac": 0.0010000864664713542,
+     "mean_uK": 0.178988655774027,
+     "median_uK": 0.18687556680981743,
+     "sigma_uK": 17.73201485467555,
+     "rms_uK": 17.73291819598034,
+     "bytes": 6215254,
+     "ell_max": 3000,
+     "taper": {
+      "type": "cosine",
+      "ell_lo": 2500,
+      "ell_hi": 3000,
+      "w": "1 for l<=ell_lo; 0.5(1+cos(pi(l-ell_lo)/(ell_hi-ell_lo))) up to ell_hi; 0 above"
+     },
+     "provisional": false,
+     "sigma_field_uK": 21.183293194912928,
+     "world": "twin",
+     "label": "lensing signal d = T_len - T_unl (twin)",
+     "units": "muK",
+     "sha256": "c28a5773e6340ebf24c23b22a5928edde48bcafe3ae5a7031bbb28406f2f8848",
+     "display": {
+      "hi": "lens_d_twin_md.jpg",
+      "md": "lens_d_twin_md.jpg",
+      "lo": "lens_d_twin_lo.jpg",
+      "cmap": "RdBu_r",
+      "mode": "sym",
+      "range_uK": [
+       -69.97540298800851,
+       69.97540298800851
+      ],
+      "tiers": [
+       "md",
+       "lo"
+      ],
+      "hi_is_md": true,
+      "range_from": "the real lens_d map (99.5th percentile of |v| on the display grid)"
+     },
+     "twin_of": {
+      "component": "lens_d",
+      "band": null,
+      "file": "lens_d_val16_n512.png"
+     },
+     "real_scales": {
+      "vmin": -83.5344923044546,
+      "vmax": 84.54507966286725,
+      "mean_uK": 0.1785152172330848,
+      "median_uK": 0.10391345470206659,
+      "sigma_uK": 17.699817171965663,
+      "rms_uK": 17.7007173754002,
+      "sigma_field_uK": 21.183293194912928
+     }
+    },
+    {
+     "component": "lens_r05_twin",
+     "band": null,
+     "file": "lens_r05_twin_val16_n512.png",
+     "vmin": -67.554764425588,
+     "vmax": 67.43492265245105,
+     "clip_frac": 0.0010000864664713542,
+     "mean_uK": 0.09102779584739366,
+     "median_uK": 0.08941538127554338,
+     "sigma_uK": 19.701144492330243,
+     "rms_uK": 19.701354785072294,
+     "bytes": 6202185,
+     "ell_max": 3000,
+     "taper": {
+      "type": "cosine",
+      "ell_lo": 2500,
+      "ell_hi": 3000,
+      "w": "1 for l<=ell_lo; 0.5(1+cos(pi(l-ell_lo)/(ell_hi-ell_lo))) up to ell_hi; 0 above"
+     },
+     "provisional": false,
+     "sigma_field_uK": 23.444199794021653,
+     "world": "twin",
+     "label": "half-delensing residual r(0.5) = T_len remapped by 0.5 grad(phi) - T_unl (twin)",
+     "units": "muK",
+     "sigma_field_note": "std of the NSIDE-2048 remapped field (r(alpha) has no alm)",
+     "sha256": "85614884c952e6e3d671799c0ca9a4fd2a21ed94e807256dfe704198a1f78f16",
+     "display": {
+      "hi": "lens_r05_twin_md.jpg",
+      "md": "lens_r05_twin_md.jpg",
+      "lo": "lens_r05_twin_lo.jpg",
+      "cmap": "RdBu_r",
+      "mode": "sym",
+      "range_uK": [
+       -69.97540298800851,
+       69.97540298800851
+      ],
+      "tiers": [
+       "md",
+       "lo"
+      ],
+      "hi_is_md": true,
+      "range_from": "the real lens_d map (99.5th percentile of |v| on the display grid)"
+     },
+     "twin_of": {
+      "component": "lens_r05",
+      "band": null,
+      "file": "lens_r05_val16_n512.png"
+     },
+     "real_scales": {
+      "vmin": -43.87402801874467,
+      "vmax": 44.731586266360694,
+      "mean_uK": 0.08951699002749706,
+      "median_uK": 0.05223737392776684,
+      "sigma_uK": 9.119023786298571,
+      "rms_uK": 9.119463147937093,
+      "sigma_field_uK": 11.023769312773801
+     }
+    },
+    {
+     "component": "lens_r1_twin",
+     "band": null,
+     "file": "lens_r1_twin_val16_n512.png",
+     "vmin": -95.669822742748,
+     "vmax": 95.14616127639623,
+     "clip_frac": 0.0010000864664713542,
+     "mean_uK": 0.006184687094857142,
+     "median_uK": 0.04243828841563868,
+     "sigma_uK": 24.550389079403786,
+     "rms_uK": 24.550389858421056,
+     "bytes": 6159661,
+     "ell_max": 3000,
+     "taper": {
+      "type": "cosine",
+      "ell_lo": 2500,
+      "ell_hi": 3000,
+      "w": "1 for l<=ell_lo; 0.5(1+cos(pi(l-ell_lo)/(ell_hi-ell_lo))) up to ell_hi; 0 above"
+     },
+     "provisional": false,
+     "sigma_field_uK": 29.005584823472635,
+     "world": "twin",
+     "label": "delensing residual r1 = T_del - T_unl (twin)",
+     "units": "muK",
+     "sigma_field_note": "std of the NSIDE-2048 remapped field (r(alpha) has no alm)",
+     "sha256": "39d34024b828d8d209dd7de4da9e5a1b6dd876cfeb7ec885c4db32ab6df9a42f",
+     "display": {
+      "hi": "lens_r1_twin_md.jpg",
+      "md": "lens_r1_twin_md.jpg",
+      "lo": "lens_r1_twin_lo.jpg",
+      "cmap": "RdBu_r",
+      "mode": "sym",
+      "range_uK": [
+       -69.97540298800851,
+       69.97540298800851
+      ],
+      "tiers": [
+       "md",
+       "lo"
+      ],
+      "hi_is_md": true,
+      "range_from": "the real lens_d map (99.5th percentile of |v| on the display grid)"
+     },
+     "twin_of": {
+      "component": "lens_r1",
+      "band": null,
+      "file": "lens_r1_val16_n512.png"
+     },
+     "real_scales": {
+      "vmin": -14.61816874014989,
+      "vmax": 14.649376245739209,
+      "mean_uK": 0.0005206959239685555,
+      "median_uK": -0.000696932213122281,
+      "sigma_uK": 3.4239808744760953,
+      "rms_uK": 3.4239809140680575,
+      "sigma_field_uK": 4.288946003759075
+     }
+    },
+    {
+     "component": "kappa_twin",
+     "band": null,
+     "file": "kappa_twin_val16_n512.png",
+     "vmin": -0.16642428080807475,
+     "vmax": 0.1678518613964902,
+     "clip_frac": 0.0010000864664713542,
+     "mean_uK": 0.000278353861134913,
+     "median_uK": 0.00023687232219082865,
+     "sigma_uK": 0.05078529202766871,
+     "rms_uK": 0.050786054849806916,
+     "bytes": 6187651,
+     "ell_max": 3000,
+     "taper": {
+      "type": "cosine",
+      "ell_lo": 2500,
+      "ell_hi": 3000,
+      "w": "1 for l<=ell_lo; 0.5(1+cos(pi(l-ell_lo)/(ell_hi-ell_lo))) up to ell_hi; 0 above"
+     },
+     "provisional": false,
+     "sigma_field_uK": 0.061372526173004385,
+     "world": "twin",
+     "label": "CMB lensing convergence kappa (twin)",
+     "units": "dimensionless",
+     "sha256": "24deaaaa8cacd5c6f21177f4d9bd19991f9f29a3674b2e13b999c8c874f11e4c",
+     "display": {
+      "hi": "kappa_twin_md.jpg",
+      "md": "kappa_twin_md.jpg",
+      "lo": "kappa_twin_lo.jpg",
+      "cmap": "RdBu_r",
+      "mode": "sym",
+      "range_uK": [
+       -0.16039752072016317,
+       0.16039752072016317
+      ],
+      "tiers": [
+       "md",
+       "lo"
+      ],
+      "hi_is_md": true,
+      "range_from": "the real kappa map (99.5th percentile of |v| on the display grid)"
+     },
+     "twin_of": {
+      "component": "kappa",
+      "band": null,
+      "file": "kappa_val16_n512.png"
+     },
+     "real_scales": {
+      "vmin": -0.15841596518561815,
+      "vmax": 0.17975793274787458,
+      "mean_uK": 0.00027533576910118967,
+      "median_uK": -0.0006840427299368845,
+      "sigma_uK": 0.05078026071704506,
+      "rms_uK": 0.05078100716091418,
+      "sigma_field_uK": 0.06137252617300438
+     }
+    }
+   ],
+   "derived": [
+    {
+     "component": "dT_cmbunl",
+     "band": null,
+     "file": null,
+     "derived": {
+      "rule": "T_unl = T_len - d",
+      "T_len": {
+       "index": "sky_img.json",
+       "component": "dT_cmblens",
+       "file": "dT_cmblens_val16_n512.png"
+      },
+      "d": {
+       "index": "field_level.json lensing.meta",
+       "component": "lens_d",
+       "file": "lens_d_val16_n512.png"
+      }
+     },
+     "vmin": -337.6628417767081,
+     "vmax": 338.18091717161104,
+     "mean_uK": -0.00048442232417548564,
+     "median_uK": -0.10327834580661668,
+     "sigma_uK": 102.88386519956755,
+     "rms_uK": 102.883865200708,
+     "quantization_bound_uK": 0.006441212950173936,
+     "note": "no value map: decode T_len and d (each with its own vmin, vmax) and subtract, pixel by pixel. vmin, vmax: the 0.05 / 99.95 percentiles of the unclipped T_unl (the clip a stored map would have had; the voice pitch range); mean_uK, median_uK, sigma_uK, rms_uK: of the derived map.",
+     "ell_max": 3000,
+     "taper": {
+      "type": "cosine",
+      "ell_lo": 2500,
+      "ell_hi": 3000,
+      "w": "1 for l<=ell_lo; 0.5(1+cos(pi(l-ell_lo)/(ell_hi-ell_lo))) up to ell_hi; 0 above"
+     },
+     "provisional": false,
+     "sigma_field_uK": 105.48268067171531,
+     "world": "real",
+     "label": "unlensed CMB T_unl = T_len - d",
+     "units": "muK",
+     "display": {
+      "hi": "dT_cmbunl_md.jpg",
+      "md": "dT_cmbunl_md.jpg",
+      "lo": "dT_cmbunl_lo.jpg",
+      "cmap": "planck",
+      "mode": "sym",
+      "range_uK": [
+       -289.9760495168567,
+       289.9760495168567
+      ],
+      "tiers": [
+       "md",
+       "lo"
+      ],
+      "hi_is_md": true,
+      "range_from": "the real lensed CMB display (sky_img.json)"
+     }
+    },
+    {
+     "component": "dT_cmbunl_twin",
+     "band": null,
+     "file": null,
+     "derived": {
+      "rule": "T_unl = T_len - d",
+      "T_len": {
+       "index": "field_level.json twin.meta",
+       "component": "dT_cmblens",
+       "file": "dT_cmblens_twin_val16_n512.png"
+      },
+      "d": {
+       "index": "field_level.json lensing.meta",
+       "component": "lens_d_twin",
+       "file": "lens_d_twin_val16_n512.png"
+      }
+     },
+     "vmin": -333.1055515269856,
+     "vmax": 339.2055025219997,
+     "mean_uK": -0.001985420094451166,
+     "median_uK": -0.26589131937831034,
+     "sigma_uK": 102.89221190325766,
+     "rms_uK": 102.89221192241304,
+     "quantization_bound_uK": 0.006020851814692851,
+     "note": "no value map: decode T_len and d (each with its own vmin, vmax) and subtract, pixel by pixel. vmin, vmax: the 0.05 / 99.95 percentiles of the unclipped T_unl (the clip a stored map would have had; the voice pitch range); mean_uK, median_uK, sigma_uK, rms_uK: of the derived map.",
+     "ell_max": 3000,
+     "taper": {
+      "type": "cosine",
+      "ell_lo": 2500,
+      "ell_hi": 3000,
+      "w": "1 for l<=ell_lo; 0.5(1+cos(pi(l-ell_lo)/(ell_hi-ell_lo))) up to ell_hi; 0 above"
+     },
+     "provisional": false,
+     "sigma_field_uK": 105.48268067171531,
+     "world": "twin",
+     "label": "unlensed CMB T_unl = T_len - d (twin)",
+     "units": "muK",
+     "twin_of": {
+      "component": "dT_cmbunl",
+      "band": null,
+      "file": null
+     },
+     "real_scales": {
+      "vmin": -337.6628417767081,
+      "vmax": 338.18091717161104,
+      "mean_uK": -0.00048442232417548564,
+      "median_uK": -0.10327834580661668,
+      "sigma_uK": 102.88386519956755,
+      "rms_uK": 102.883865200708,
+      "sigma_field_uK": 105.48268067171531
+     }
+    }
+   ],
+   "derived_note": "maps with no value map (file null), in the entry layout: T_unl = T_len - d per world (derived gives the two files; decode each with its own vmin, vmax and subtract). Not in maps, so SkyCore.findMap and createMapStore never try to fetch them; their statistics are of the derived map, and the real one has display images.",
+   "units_note": "kappa and kappa_twin are dimensionless: their vmin, vmax and *_uK statistics hold kappa (the key names are kept so SkyCore.makeValueMap reads them)"
+  }
+ },
+ "peaks": {
+  "file": "field_level_peaks.bin",
+  "bytes": 2304364,
+  "sha256": "f7494f0cc60465b88ab1c61140d4928a3f8580c4790ffef707e638e956fc53d1",
+  "method": "strict local extrema of the UNCLIPPED NSIDE-512 pixel-mean field (healpy get_all_neighbours, RING: a maximum is above all its 8 (7 at the 8 pixels with 7) neighbours, a minimum below) with h = (v - median) / sigma >= +3 (maxima) or <= -3 (minima); median and sigma (the rms about the median) of that unclipped map, per field and per world. No declustering.",
+  "format": {
+   "endianness": "little",
+   "pix_dtype": "uint32 (<u4): HEALPix RING pixel index at NSIDE 512, ascending",
+   "h_dtype": "int16 (<i2): h / h_unit_sigma, rounded; positive = maximum, negative = minimum",
+   "layout": "per catalogue: count pixel indices at offset_pix, then count heights at offset_h = offset_pix + 4 count, then zero padding to a 4-byte boundary",
+   "value": "v = median + sigma * h_unit_sigma * h_int (the catalogue's units; tSZ: per band from bands)"
+  },
+  "nside": 512,
+  "threshold_sigma": 3.0,
+  "catalogues": [
+   {
+    "key": "real:dT_cmblens",
+    "world": "real",
+    "field": "dT_cmblens",
+    "component": "dT_cmblens",
+    "band": null,
+    "value_map": "dT_cmblens_val16_n512.png",
+    "units": "muK",
+    "median": 0.05250296278960542,
+    "sigma": 102.97027595665998,
+    "count": 2564,
+    "n_max": 1289,
+    "n_min": 1275,
+    "offset_pix": 0,
+    "offset_h": 10256,
+    "h_unit_sigma": 0.01,
+    "max_abs_h": 5.090444285451321
+   },
+   {
+    "key": "real:dT_ksz",
+    "world": "real",
+    "field": "dT_ksz",
+    "component": "dT_ksz",
+    "band": null,
+    "value_map": "dT_ksz_val16_n512.png",
+    "units": "muK",
+    "median": -0.15390894418429327,
+    "sigma": 0.8222050720874897,
+    "count": 26898,
+    "n_max": 10163,
+    "n_min": 16735,
+    "offset_pix": 15384,
+    "offset_h": 122976,
+    "h_unit_sigma": 0.01,
+    "max_abs_h": 29.48100300185517
+   },
+   {
+    "key": "real:dT_tsz_inc",
+    "world": "real",
+    "field": "dT_tsz_inc",
+    "component": "dT_tsz",
+    "band": null,
+    "value_map": "dT_tsz_inc_val16_n512.png",
+    "units": "muK per unit g(x) (T_CMB y)",
+    "median": 2.2153135744068653,
+    "sigma": 2.9327604114741335,
+    "count": 22146,
+    "n_max": 22146,
+    "n_min": 0,
+    "offset_pix": 176772,
+    "offset_h": 265356,
+    "h_unit_sigma": 0.01,
+    "max_abs_h": 152.03138215833582,
+    "bands": {
+     "225": {
+      "median_uK": 0.25483193275063587,
+      "sigma_uK": 0.33736127137243055,
+      "tsz_g": 0.11503199172102097
+     },
+     "280": {
+      "median_uK": 2.2183570765871923,
+      "sigma_uK": 2.9367895759273366,
+      "tsz_g": 1.0013738471228129
+     },
+     "353": {
+      "median_uK": 4.961622742385559,
+      "sigma_uK": 6.5684835427571855,
+      "tsz_g": 2.2396931972549297
+     }
+    },
+    "note": "one catalogue for every band whose tSZ is the +y map: in band nu the map is |g(nu)| times this field, so the pixels and h are the same and median / sigma scale by |g| (bands)"
+   },
+   {
+    "key": "real:dT_tsz_dec",
+    "world": "real",
+    "field": "dT_tsz_dec",
+    "component": "dT_tsz",
+    "band": null,
+    "value_map": "dT_tsz_dec_val16_n512.png",
+    "units": "muK per unit g(x) (T_CMB y)",
+    "median": -2.2153135744068653,
+    "sigma": 2.9327604114741335,
+    "count": 22146,
+    "n_max": 0,
+    "n_min": 22146,
+    "offset_pix": 309648,
+    "offset_h": 398232,
+    "h_unit_sigma": 0.01,
+    "max_abs_h": 152.03138215833582,
+    "bands": {
+     "93": {
+      "median_uK": -3.4823937426720857,
+      "sigma_uK": 4.610194522194629,
+      "tsz_g": -1.571964250525785
+     },
+     "143": {
+      "median_uK": -2.305400460205572,
+      "sigma_uK": 3.052022648349189,
+      "tsz_g": -1.0406655233098667
+     },
+     "145": {
+      "median_uK": -2.250939515598201,
+      "sigma_uK": 2.979924095728372,
+      "tsz_g": -1.0160816697026172
+     },
+     "217": {
+      "median_uK": -0.01849392578130884,
+      "sigma_uK": 0.02448333003994042,
+      "tsz_g": -0.008348220312901056
+     }
+    },
+    "note": "one catalogue for every band whose tSZ is the -y map: in band nu the map is |g(nu)| times this field, so the pixels and h are the same and median / sigma scale by |g| (bands)"
+   },
+   {
+    "key": "real:dT_cib_f93",
+    "world": "real",
+    "field": "dT_cib_f93",
+    "component": "dT_cib",
+    "band": 93,
+    "value_map": "dT_cib_f93_val16_n512.png",
+    "units": "muK",
+    "median": 2.9067238574371133,
+    "sigma": 0.8356467668439245,
+    "count": 10705,
+    "n_max": 10642,
+    "n_min": 63,
+    "offset_pix": 442524,
+    "offset_h": 485344,
+    "h_unit_sigma": 0.01,
+    "max_abs_h": 251.4385582492985
+   },
+   {
+    "key": "real:dT_cib_f143",
+    "world": "real",
+    "field": "dT_cib_f143",
+    "component": "dT_cib",
+    "band": 143,
+    "value_map": "dT_cib_f143_val16_n512.png",
+    "units": "muK",
+    "median": 6.776961497970007,
+    "sigma": 1.9747309643823656,
+    "count": 10194,
+    "n_max": 10129,
+    "n_min": 65,
+    "offset_pix": 506756,
+    "offset_h": 547532,
+    "h_unit_sigma": 0.01,
+    "max_abs_h": 264.8154439738347
+   },
+   {
+    "key": "real:dT_cib_f145",
+    "world": "real",
+    "field": "dT_cib_f145",
+    "component": "dT_cib",
+    "band": 145,
+    "value_map": "dT_cib_f145_val16_n512.png",
+    "units": "muK",
+    "median": 6.987506889908067,
+    "sigma": 2.037319134802648,
+    "count": 10181,
+    "n_max": 10116,
+    "n_min": 65,
+    "offset_pix": 567920,
+    "offset_h": 608644,
+    "h_unit_sigma": 0.01,
+    "max_abs_h": 265.36167034751304
+   },
+   {
+    "key": "real:dT_cib_f217",
+    "world": "real",
+    "field": "dT_cib_f217",
+    "component": "dT_cib",
+    "band": 217,
+    "value_map": "dT_cib_f217_val16_n512.png",
+    "units": "muK",
+    "median": 19.69628524224695,
+    "sigma": 5.88922511071962,
+    "count": 9471,
+    "n_max": 9402,
+    "n_min": 69,
+    "offset_pix": 629008,
+    "offset_h": 666892,
+    "h_unit_sigma": 0.01,
+    "max_abs_h": 285.48967225974405
+   },
+   {
+    "key": "real:dT_cib_f225",
+    "world": "real",
+    "field": "dT_cib_f225",
+    "component": "dT_cib",
+    "band": 225,
+    "value_map": "dT_cib_f225_val16_n512.png",
+    "units": "muK",
+    "median": 22.007326642148833,
+    "sigma": 6.601716411466677,
+    "count": 9409,
+    "n_max": 9340,
+    "n_min": 69,
+    "offset_pix": 685836,
+    "offset_h": 723472,
+    "h_unit_sigma": 0.01,
+    "max_abs_h": 287.7675919661803
+   },
+   {
+    "key": "real:dT_cib_f280",
+    "world": "real",
+    "field": "dT_cib_f280",
+    "component": "dT_cib",
+    "band": 280,
+    "value_map": "dT_cib_f280_val16_n512.png",
+    "units": "muK",
+    "median": 46.88513062543009,
+    "sigma": 14.419281418300203,
+    "count": 8903,
+    "n_max": 8831,
+    "n_min": 72,
+    "offset_pix": 742292,
+    "offset_h": 777904,
+    "h_unit_sigma": 0.01,
+    "max_abs_h": 303.54956839016603
+   },
+   {
+    "key": "real:dT_cib_f353",
+    "world": "real",
+    "field": "dT_cib_f353",
+    "component": "dT_cib",
+    "band": 353,
+    "value_map": "dT_cib_f353_val16_n512.png",
+    "units": "muK",
+    "median": 127.59386798552352,
+    "sigma": 40.84162292394828,
+    "count": 8356,
+    "n_max": 8276,
+    "n_min": 80,
+    "offset_pix": 795712,
+    "offset_h": 829136,
+    "h_unit_sigma": 0.01,
+    "max_abs_h": 324.50721235356764
+   },
+   {
+    "key": "real:T_tot_f93",
+    "world": "real",
+    "field": "T_tot_f93",
+    "component": "T_tot",
+    "band": 93,
+    "value_map": "T_tot_f93_val16_n512.png",
+    "units": "muK",
+    "median": -1.5644546530229317,
+    "sigma": 103.03690750471898,
+    "count": 2615,
+    "n_max": 1289,
+    "n_min": 1326,
+    "offset_pix": 845848,
+    "offset_h": 856308,
+    "h_unit_sigma": 0.01,
+    "max_abs_h": 7.918523896034716
+   },
+   {
+    "key": "real:T_tot_f143",
+    "world": "real",
+    "field": "T_tot_f143",
+    "component": "T_tot",
+    "band": 143,
+    "value_map": "T_tot_f143_val16_n512.png",
+    "units": "muK",
+    "median": 3.8861122948425786,
+    "sigma": 103.01061445393019,
+    "count": 2587,
+    "n_max": 1297,
+    "n_min": 1290,
+    "offset_pix": 861540,
+    "offset_h": 871888,
+    "h_unit_sigma": 0.01,
+    "max_abs_h": 5.582311225993164
+   },
+   {
+    "key": "real:T_tot_f145",
+    "world": "real",
+    "field": "T_tot_f145",
+    "component": "T_tot",
+    "band": 145,
+    "value_map": "T_tot_f145_val16_n512.png",
+    "units": "muK",
+    "median": 4.16740410602327,
+    "sigma": 103.01068796460052,
+    "count": 2587,
+    "n_max": 1298,
+    "n_min": 1289,
+    "offset_pix": 877064,
+    "offset_h": 887412,
+    "h_unit_sigma": 0.01,
+    "max_abs_h": 5.485549199007334
+   },
+   {
+    "key": "real:T_tot_f217",
+    "world": "real",
+    "field": "T_tot_f217",
+    "component": "T_tot",
+    "band": 217,
+    "value_map": "T_tot_f217_val16_n512.png",
+    "units": "muK",
+    "median": 19.976283227206466,
+    "sigma": 103.18617105737368,
+    "count": 2651,
+    "n_max": 1354,
+    "n_min": 1297,
+    "offset_pix": 892588,
+    "offset_h": 903192,
+    "h_unit_sigma": 0.01,
+    "max_abs_h": 16.542911133034725
+   },
+   {
+    "key": "real:T_tot_f225",
+    "world": "real",
+    "field": "T_tot_f225",
+    "component": "T_tot",
+    "band": 225,
+    "value_map": "T_tot_f225_val16_n512.png",
+    "units": "muK",
+    "median": 22.695337607521218,
+    "sigma": 103.24492278445341,
+    "count": 2657,
+    "n_max": 1367,
+    "n_min": 1290,
+    "offset_pix": 908496,
+    "offset_h": 919124,
+    "h_unit_sigma": 0.01,
+    "max_abs_h": 18.650509990978662
+   },
+   {
+    "key": "real:T_tot_f280",
+    "world": "real",
+    "field": "T_tot_f280",
+    "component": "T_tot",
+    "band": 280,
+    "value_map": "T_tot_f280_val16_n512.png",
+    "units": "muK",
+    "median": 50.59303927155052,
+    "sigma": 104.27233460410773,
+    "count": 2893,
+    "n_max": 1584,
+    "n_min": 1309,
+    "offset_pix": 924440,
+    "offset_h": 936012,
+    "h_unit_sigma": 0.01,
+    "max_abs_h": 42.23149949071609
+   },
+   {
+    "key": "real:T_tot_f353",
+    "world": "real",
+    "field": "T_tot_f353",
+    "component": "T_tot",
+    "band": 353,
+    "value_map": "T_tot_f353_val16_n512.png",
+    "units": "muK",
+    "median": 136.17405622920154,
+    "sigma": 112.0173982142941,
+    "count": 4188,
+    "n_max": 2946,
+    "n_min": 1242,
+    "offset_pix": 941800,
+    "offset_h": 958552,
+    "h_unit_sigma": 0.01,
+    "max_abs_h": 118.55726260884232
+   },
+   {
+    "key": "real:dT_cmbunl",
+    "world": "real",
+    "field": "dT_cmbunl",
+    "component": "dT_cmbunl",
+    "band": null,
+    "value_map": null,
+    "units": "muK",
+    "median": -0.1046449689043315,
+    "sigma": 102.98550358555364,
+    "count": 2579,
+    "n_max": 1287,
+    "n_min": 1292,
+    "offset_pix": 966928,
+    "offset_h": 977244,
+    "h_unit_sigma": 0.01,
+    "max_abs_h": 4.978539135155898,
+    "derived": {
+     "rule": "T_unl = T_len - d",
+     "T_len": "dT_cmblens_val16_n512.png",
+     "d": "lens_d_val16_n512.png",
+     "entry": "lensing.meta.derived: dT_cmbunl"
+    }
+   },
+   {
+    "key": "real:lens_d",
+    "world": "real",
+    "field": "lens_d",
+    "component": "lens_d",
+    "band": null,
+    "value_map": "lens_d_val16_n512.png",
+    "units": "muK",
+    "median": 0.1038259898649963,
+    "sigma": 17.763812792631583,
+    "count": 25073,
+    "n_max": 12762,
+    "n_min": 12311,
+    "offset_pix": 982404,
+    "offset_h": 1082696,
+    "h_unit_sigma": 0.01,
+    "max_abs_h": 10.910741387118247
+   },
+   {
+    "key": "real:lens_r05",
+    "world": "real",
+    "field": "lens_r05",
+    "component": "lens_r05",
+    "band": null,
+    "value_map": "lens_r05_val16_n512.png",
+    "units": "muK",
+    "median": 0.052041203558694654,
+    "sigma": 9.154088940569554,
+    "count": 26166,
+    "n_max": 13363,
+    "n_min": 12803,
+    "offset_pix": 1132844,
+    "offset_h": 1237508,
+    "h_unit_sigma": 0.01,
+    "max_abs_h": 10.52831811678013
+   },
+   {
+    "key": "real:lens_r1",
+    "world": "real",
+    "field": "lens_r1",
+    "component": "lens_r1",
+    "band": null,
+    "value_map": "lens_r1_val16_n512.png",
+    "units": "muK",
+    "median": -0.0005600143737369279,
+    "sigma": 3.435035130123879,
+    "count": 20715,
+    "n_max": 10340,
+    "n_min": 10375,
+    "offset_pix": 1289840,
+    "offset_h": 1372700,
+    "h_unit_sigma": 0.01,
+    "max_abs_h": 12.11493285078853
+   },
+   {
+    "key": "real:kappa",
+    "world": "real",
+    "field": "kappa",
+    "component": "kappa",
+    "band": null,
+    "value_map": "kappa_val16_n512.png",
+    "units": "dimensionless",
+    "median": -0.0006842519227095367,
+    "sigma": 0.050841518572481516,
+    "count": 7952,
+    "n_max": 5978,
+    "n_min": 1974,
+    "offset_pix": 1414132,
+    "offset_h": 1445940,
+    "h_unit_sigma": 0.01,
+    "max_abs_h": 6.161612198494591
+   },
+   {
+    "key": "twin:dT_cmblens",
+    "world": "twin",
+    "field": "dT_cmblens",
+    "component": "dT_cmblens",
+    "band": null,
+    "value_map": "dT_cmblens_twin_val16_n512.png",
+    "units": "muK",
+    "median": -0.04633314890972984,
+    "sigma": 102.96938341686965,
+    "count": 2477,
+    "n_max": 1256,
+    "n_min": 1221,
+    "offset_pix": 1461844,
+    "offset_h": 1471752,
+    "h_unit_sigma": 0.01,
+    "max_abs_h": 5.041640508067086,
+    "pairs_with": "real:dT_cmblens",
+    "on_real_scale": {
+     "n_max": 1252,
+     "n_min": 1229,
+     "note": "counts with the paired real field's median and sigma (not stored)"
+    }
+   },
+   {
+    "key": "twin:dT_ksz",
+    "world": "twin",
+    "field": "dT_ksz",
+    "component": "dT_ksz",
+    "band": null,
+    "value_map": "dT_ksz_twin_val16_n512.png",
+    "units": "muK",
+    "median": -0.18450940781122793,
+    "sigma": 0.8215694912799251,
+    "count": 7413,
+    "n_max": 3810,
+    "n_min": 3603,
+    "offset_pix": 1476708,
+    "offset_h": 1506360,
+    "h_unit_sigma": 0.01,
+    "max_abs_h": 5.1742257225936905,
+    "pairs_with": "real:dT_ksz",
+    "on_real_scale": {
+     "n_max": 3365,
+     "n_min": 4052,
+     "note": "counts with the paired real field's median and sigma (not stored)"
+    }
+   },
+   {
+    "key": "twin:dT_tsz_inc",
+    "world": "twin",
+    "field": "dT_tsz_inc",
+    "component": "dT_tsz",
+    "band": null,
+    "value_map": "dT_tsz_inc_twin_val16_n512.png",
+    "units": "muK per unit g(x) (T_CMB y)",
+    "median": 2.8107156984630057,
+    "sigma": 2.8719380005819826,
+    "count": 7077,
+    "n_max": 3532,
+    "n_min": 3545,
+    "offset_pix": 1521188,
+    "offset_h": 1549496,
+    "h_unit_sigma": 0.01,
+    "max_abs_h": 5.104906072876072,
+    "bands": {
+     "225": {
+      "median_uK": 0.32332222495574015,
+      "sigma_uK": 0.33036474830623214,
+      "tsz_g": 0.11503199172102097
+     },
+     "280": {
+      "median_uK": 2.814577192138384,
+      "sigma_uK": 2.875883604340979,
+      "tsz_g": 1.0013738471228129
+     },
+     "353": {
+      "median_uK": 6.295140829265232,
+      "sigma_uK": 6.4322600028413905,
+      "tsz_g": 2.2396931972549297
+     }
+    },
+    "pairs_with": "real:dT_tsz_inc",
+    "on_real_scale": {
+     "n_max": 5482,
+     "n_min": 1470,
+     "note": "counts with the paired real field's median and sigma (not stored)"
+    },
+    "note": "one catalogue for every band whose tSZ is the +y map: in band nu the map is |g(nu)| times this field, so the pixels and h are the same and median / sigma scale by |g| (bands)"
+   },
+   {
+    "key": "twin:dT_tsz_dec",
+    "world": "twin",
+    "field": "dT_tsz_dec",
+    "component": "dT_tsz",
+    "band": null,
+    "value_map": null,
+    "units": "muK per unit g(x) (T_CMB y)",
+    "median": -2.8107156984630057,
+    "sigma": 2.8719380005819826,
+    "count": 7077,
+    "n_max": 3545,
+    "n_min": 3532,
+    "offset_pix": 1563652,
+    "offset_h": 1591960,
+    "h_unit_sigma": 0.01,
+    "max_abs_h": 5.104906072876072,
+    "derived": {
+     "rule": "u = 65535 - u_from",
+     "codes_from": "dT_tsz_inc_twin_val16_n512.png"
+    },
+    "bands": {
+     "93": {
+      "median_uK": -4.418344596375457,
+      "sigma_uK": 4.514583866641377,
+      "tsz_g": -1.571964250525785
+     },
+     "143": {
+      "median_uK": -2.925014923216261,
+      "sigma_uK": 2.988726862289141,
+      "tsz_g": -1.0406655233098667
+     },
+     "145": {
+      "median_uK": -2.8559166999536485,
+      "sigma_uK": 2.9181235589137366,
+      "tsz_g": -1.0160816697026172
+     },
+     "217": {
+      "median_uK": -0.023464473887698744,
+      "sigma_uK": 0.02397557115385095,
+      "tsz_g": -0.008348220312901056
+     }
+    },
+    "pairs_with": "real:dT_tsz_dec",
+    "on_real_scale": {
+     "n_max": 1470,
+     "n_min": 5482,
+     "note": "counts with the paired real field's median and sigma (not stored)"
+    },
+    "note": "one catalogue for every band whose tSZ is the -y map: in band nu the map is |g(nu)| times this field, so the pixels and h are the same and median / sigma scale by |g| (bands)"
+   },
+   {
+    "key": "twin:dT_cib_f93",
+    "world": "twin",
+    "field": "dT_cib_f93",
+    "component": "dT_cib",
+    "band": 93,
+    "value_map": "dT_cib_f93_twin_val16_n512.png",
+    "units": "muK",
+    "median": 2.9703551908313734,
+    "sigma": 0.8315480438394347,
+    "count": 8093,
+    "n_max": 4041,
+    "n_min": 4052,
+    "offset_pix": 1606116,
+    "offset_h": 1638488,
+    "h_unit_sigma": 0.01,
+    "max_abs_h": 5.167037455500304,
+    "pairs_with": "real:dT_cib_f93",
+    "on_real_scale": {
+     "n_max": 4970,
+     "n_min": 3006,
+     "note": "counts with the paired real field's median and sigma (not stored)"
+    }
+   },
+   {
+    "key": "twin:dT_cib_f143",
+    "world": "twin",
+    "field": "dT_cib_f143",
+    "component": "dT_cib",
+    "band": 143,
+    "value_map": "dT_cib_f143_twin_val16_n512.png",
+    "units": "muK",
+    "median": 6.925866752334645,
+    "sigma": 1.9646941344293571,
+    "count": 8164,
+    "n_max": 4099,
+    "n_min": 4065,
+    "offset_pix": 1654676,
+    "offset_h": 1687332,
+    "h_unit_sigma": 0.01,
+    "max_abs_h": 5.219017152499348,
+    "pairs_with": "real:dT_cib_f143",
+    "on_real_scale": {
+     "n_max": 4962,
+     "n_min": 2991,
+     "note": "counts with the paired real field's median and sigma (not stored)"
+    }
+   },
+   {
+    "key": "twin:dT_cib_f145",
+    "world": "twin",
+    "field": "dT_cib_f145",
+    "component": "dT_cib",
+    "band": 145,
+    "value_map": "dT_cib_f145_twin_val16_n512.png",
+    "units": "muK",
+    "median": 7.141104659592111,
+    "sigma": 2.026946133115287,
+    "count": 8174,
+    "n_max": 4106,
+    "n_min": 4068,
+    "offset_pix": 1703660,
+    "offset_h": 1736356,
+    "h_unit_sigma": 0.01,
+    "max_abs_h": 5.220960841346917,
+    "pairs_with": "real:dT_cib_f145",
+    "on_real_scale": {
+     "n_max": 4962,
+     "n_min": 2989,
+     "note": "counts with the paired real field's median and sigma (not stored)"
+    }
+   },
+   {
+    "key": "twin:dT_cib_f217",
+    "world": "twin",
+    "field": "dT_cib_f217",
+    "component": "dT_cib",
+    "band": 217,
+    "value_map": "dT_cib_f217_twin_val16_n512.png",
+    "units": "muK",
+    "median": 20.139251835720785,
+    "sigma": 5.857408164048809,
+    "count": 8159,
+    "n_max": 4114,
+    "n_min": 4045,
+    "offset_pix": 1752704,
+    "offset_h": 1785340,
+    "h_unit_sigma": 0.01,
+    "max_abs_h": 5.281519271332118,
+    "pairs_with": "real:dT_cib_f217",
+    "on_real_scale": {
+     "n_max": 4961,
+     "n_min": 2973,
+     "note": "counts with the paired real field's median and sigma (not stored)"
+    }
+   },
+   {
+    "key": "twin:dT_cib_f225",
+    "world": "twin",
+    "field": "dT_cib_f225",
+    "component": "dT_cib",
+    "band": 225,
+    "value_map": "dT_cib_f225_twin_val16_n512.png",
+    "units": "muK",
+    "median": 22.50426442829603,
+    "sigma": 6.565769694331957,
+    "count": 8157,
+    "n_max": 4120,
+    "n_min": 4037,
+    "offset_pix": 1801660,
+    "offset_h": 1834288,
+    "h_unit_sigma": 0.01,
+    "max_abs_h": 5.287067757699161,
+    "pairs_with": "real:dT_cib_f225",
+    "on_real_scale": {
+     "n_max": 4970,
+     "n_min": 2964,
+     "note": "counts with the paired real field's median and sigma (not stored)"
+    }
+   },
+   {
+    "key": "twin:dT_cib_f280",
+    "world": "twin",
+    "field": "dT_cib_f280",
+    "component": "dT_cib",
+    "band": 280,
+    "value_map": "dT_cib_f280_twin_val16_n512.png",
+    "units": "muK",
+    "median": 47.97336094015513,
+    "sigma": 14.336392048360393,
+    "count": 8183,
+    "n_max": 4145,
+    "n_min": 4038,
+    "offset_pix": 1850604,
+    "offset_h": 1883336,
+    "h_unit_sigma": 0.01,
+    "max_abs_h": 5.3180114736292605,
+    "pairs_with": "real:dT_cib_f280",
+    "on_real_scale": {
+     "n_max": 4993,
+     "n_min": 2934,
+     "note": "counts with the paired real field's median and sigma (not stored)"
+    }
+   },
+   {
+    "key": "twin:dT_cib_f353",
+    "world": "twin",
+    "field": "dT_cib_f353",
+    "component": "dT_cib",
+    "band": 353,
+    "value_map": "dT_cib_f353_twin_val16_n512.png",
+    "units": "muK",
+    "median": 130.6966356978542,
+    "sigma": 40.59000678476162,
+    "count": 8112,
+    "n_max": 4099,
+    "n_min": 4013,
+    "offset_pix": 1899704,
+    "offset_h": 1932152,
+    "h_unit_sigma": 0.01,
+    "max_abs_h": 5.3365372904716475,
+    "pairs_with": "real:dT_cib_f353",
+    "on_real_scale": {
+     "n_max": 5012,
+     "n_min": 2975,
+     "note": "counts with the paired real field's median and sigma (not stored)"
+    }
+   },
+   {
+    "key": "twin:T_tot_f93",
+    "world": "twin",
+    "field": "T_tot_f93",
+    "component": "T_tot",
+    "band": 93,
+    "value_map": null,
+    "units": "muK",
+    "median": -1.6756924842238616,
+    "sigma": 103.0359714655949,
+    "count": 2489,
+    "n_max": 1261,
+    "n_min": 1228,
+    "offset_pix": 1948376,
+    "offset_h": 1958332,
+    "h_unit_sigma": 0.01,
+    "max_abs_h": 5.069506200544881,
+    "derived": {
+     "rule": "T_tot_twin = sum of the decoded twin parts",
+     "parts": [
+      "dT_cmblens",
+      "dT_tsz",
+      "dT_cib",
+      "dT_ksz"
+     ]
+    },
+    "pairs_with": "real:T_tot_f93",
+    "on_real_scale": {
+     "n_max": 1257,
+     "n_min": 1231,
+     "note": "counts with the paired real field's median and sigma (not stored)"
+    }
+   },
+   {
+    "key": "twin:T_tot_f143",
+    "world": "twin",
+    "field": "T_tot_f143",
+    "component": "T_tot",
+    "band": 143,
+    "value_map": null,
+    "units": "muK",
+    "median": 3.7717474733651004,
+    "sigma": 103.00977403441938,
+    "count": 2486,
+    "n_max": 1262,
+    "n_min": 1224,
+    "offset_pix": 1963312,
+    "offset_h": 1973256,
+    "h_unit_sigma": 0.01,
+    "max_abs_h": 5.065466122726844,
+    "derived": {
+     "rule": "T_tot_twin = sum of the decoded twin parts",
+     "parts": [
+      "dT_cmblens",
+      "dT_tsz",
+      "dT_cib",
+      "dT_ksz"
+     ]
+    },
+    "pairs_with": "real:T_tot_f143",
+    "on_real_scale": {
+     "n_max": 1260,
+     "n_min": 1227,
+     "note": "counts with the paired real field's median and sigma (not stored)"
+    }
+   },
+   {
+    "key": "twin:T_tot_f145",
+    "world": "twin",
+    "field": "T_tot_f145",
+    "component": "T_tot",
+    "band": 145,
+    "value_map": null,
+    "units": "muK",
+    "median": 4.054922680307556,
+    "sigma": 103.0098493520267,
+    "count": 2485,
+    "n_max": 1262,
+    "n_min": 1223,
+    "offset_pix": 1978228,
+    "offset_h": 1988168,
+    "h_unit_sigma": 0.01,
+    "max_abs_h": 5.06524531434854,
+    "derived": {
+     "rule": "T_tot_twin = sum of the decoded twin parts",
+     "parts": [
+      "dT_cmblens",
+      "dT_tsz",
+      "dT_cib",
+      "dT_ksz"
+     ]
+    },
+    "pairs_with": "real:T_tot_f145",
+    "on_real_scale": {
+     "n_max": 1259,
+     "n_min": 1227,
+     "note": "counts with the paired real field's median and sigma (not stored)"
+    }
+   },
+   {
+    "key": "twin:T_tot_f217",
+    "world": "twin",
+    "field": "T_tot_f217",
+    "component": "T_tot",
+    "band": 217,
+    "value_map": null,
+    "units": "muK",
+    "median": 19.91769819376684,
+    "sigma": 103.18491723961219,
+    "count": 2503,
+    "n_max": 1295,
+    "n_min": 1208,
+    "offset_pix": 1993140,
+    "offset_h": 2003152,
+    "h_unit_sigma": 0.01,
+    "max_abs_h": 5.0495160461107025,
+    "derived": {
+     "rule": "T_tot_twin = sum of the decoded twin parts",
+     "parts": [
+      "dT_cmblens",
+      "dT_tsz",
+      "dT_cib",
+      "dT_ksz"
+     ]
+    },
+    "pairs_with": "real:T_tot_f217",
+    "on_real_scale": {
+     "n_max": 1294,
+     "n_min": 1209,
+     "note": "counts with the paired real field's median and sigma (not stored)"
+    }
+   },
+   {
+    "key": "twin:T_tot_f225",
+    "world": "twin",
+    "field": "T_tot_f225",
+    "component": "T_tot",
+    "band": 225,
+    "value_map": null,
+    "units": "muK",
+    "median": 22.633798702538527,
+    "sigma": 103.24350771446993,
+    "count": 2524,
+    "n_max": 1309,
+    "n_min": 1215,
+    "offset_pix": 2008160,
+    "offset_h": 2018256,
+    "h_unit_sigma": 0.01,
+    "max_abs_h": 5.046210178554351,
+    "derived": {
+     "rule": "T_tot_twin = sum of the decoded twin parts",
+     "parts": [
+      "dT_cmblens",
+      "dT_tsz",
+      "dT_cib",
+      "dT_ksz"
+     ]
+    },
+    "pairs_with": "real:T_tot_f225",
+    "on_real_scale": {
+     "n_max": 1307,
+     "n_min": 1215,
+     "note": "counts with the paired real field's median and sigma (not stored)"
+    }
+   },
+   {
+    "key": "twin:T_tot_f280",
+    "world": "twin",
+    "field": "T_tot_f280",
+    "component": "T_tot",
+    "band": 280,
+    "value_map": null,
+    "units": "muK",
+    "median": 50.57414065186396,
+    "sigma": 104.26695448344488,
+    "count": 2743,
+    "n_max": 1404,
+    "n_min": 1339,
+    "offset_pix": 2023304,
+    "offset_h": 2034276,
+    "h_unit_sigma": 0.01,
+    "max_abs_h": 4.997922407780594,
+    "derived": {
+     "rule": "T_tot_twin = sum of the decoded twin parts",
+     "parts": [
+      "dT_cmblens",
+      "dT_tsz",
+      "dT_cib",
+      "dT_ksz"
+     ]
+    },
+    "pairs_with": "real:T_tot_f280",
+    "on_real_scale": {
+     "n_max": 1400,
+     "n_min": 1339,
+     "note": "counts with the paired real field's median and sigma (not stored)"
+    }
+   },
+   {
+    "key": "twin:T_tot_f353",
+    "world": "twin",
+    "field": "T_tot_f353",
+    "component": "T_tot",
+    "band": 353,
+    "value_map": null,
+    "units": "muK",
+    "median": 136.76597010940807,
+    "sigma": 111.9682239192459,
+    "count": 4158,
+    "n_max": 2138,
+    "n_min": 2020,
+    "offset_pix": 2039764,
+    "offset_h": 2056396,
+    "h_unit_sigma": 0.01,
+    "max_abs_h": 4.983642334840152,
+    "derived": {
+     "rule": "T_tot_twin = sum of the decoded twin parts",
+     "parts": [
+      "dT_cmblens",
+      "dT_tsz",
+      "dT_cib",
+      "dT_ksz"
+     ]
+    },
+    "pairs_with": "real:T_tot_f353",
+    "on_real_scale": {
+     "n_max": 2167,
+     "n_min": 1967,
+     "note": "counts with the paired real field's median and sigma (not stored)"
+    }
+   },
+   {
+    "key": "twin:dT_cmbunl",
+    "world": "twin",
+    "field": "dT_cmbunl",
+    "component": "dT_cmbunl",
+    "band": null,
+    "value_map": null,
+    "units": "muK",
+    "median": -0.2656465601333058,
+    "sigma": 102.98434052116998,
+    "count": 2440,
+    "n_max": 1242,
+    "n_min": 1198,
+    "offset_pix": 2064712,
+    "offset_h": 2074472,
+    "h_unit_sigma": 0.01,
+    "max_abs_h": 4.902225524959144,
+    "derived": {
+     "rule": "T_unl = T_len - d",
+     "T_len": "dT_cmblens_twin_val16_n512.png",
+     "d": "lens_d_twin_val16_n512.png",
+     "entry": "lensing.meta.derived: dT_cmbunl_twin"
+    },
+    "pairs_with": "real:dT_cmbunl",
+    "on_real_scale": {
+     "n_max": 1235,
+     "n_min": 1202,
+     "note": "counts with the paired real field's median and sigma (not stored)"
+    }
+   },
+   {
+    "key": "twin:lens_d",
+    "world": "twin",
+    "field": "lens_d",
+    "component": "lens_d",
+    "band": null,
+    "value_map": "lens_d_twin_val16_n512.png",
+    "units": "muK",
+    "median": 0.1868524395310358,
+    "sigma": 17.74864930398341,
+    "count": 7580,
+    "n_max": 3774,
+    "n_min": 3806,
+    "offset_pix": 2079352,
+    "offset_h": 2109672,
+    "h_unit_sigma": 0.01,
+    "max_abs_h": 5.503697550930141,
+    "pairs_with": "real:lens_d",
+    "on_real_scale": {
+     "n_max": 3805,
+     "n_min": 3729,
+     "note": "counts with the paired real field's median and sigma (not stored)"
+    }
+   },
+   {
+    "key": "twin:lens_r05",
+    "world": "twin",
+    "field": "lens_r05",
+    "component": "lens_r05",
+    "band": null,
+    "value_map": "lens_r05_twin_val16_n512.png",
+    "units": "muK",
+    "median": 0.08959232828187391,
+    "sigma": 19.72489691849134,
+    "count": 9130,
+    "n_max": 4503,
+    "n_min": 4627,
+    "offset_pix": 2124832,
+    "offset_h": 2161352,
+    "h_unit_sigma": 0.01,
+    "max_abs_h": 7.68727094638696,
+    "pairs_with": "real:lens_r05",
+    "on_real_scale": {
+     "n_max": 120341,
+     "n_min": 119589,
+     "note": "counts with the paired real field's median and sigma (not stored)"
+    }
+   },
+   {
+    "key": "twin:lens_r1",
+    "world": "twin",
+    "field": "lens_r1",
+    "component": "lens_r1",
+    "band": null,
+    "value_map": "lens_r1_twin_val16_n512.png",
+    "units": "muK",
+    "median": 0.04133715995610188,
+    "sigma": 24.599911725394932,
+    "count": 13700,
+    "n_max": 6720,
+    "n_min": 6980,
+    "offset_pix": 2179612,
+    "offset_h": 2234412,
+    "h_unit_sigma": 0.01,
+    "max_abs_h": 9.275078703936531,
+    "pairs_with": "real:lens_r1",
+    "on_real_scale": {
+     "n_max": 225971,
+     "n_min": 225659,
+     "note": "counts with the paired real field's median and sigma (not stored)"
+    }
+   },
+   {
+    "key": "twin:kappa",
+    "world": "twin",
+    "field": "kappa",
+    "component": "kappa",
+    "band": null,
+    "value_map": "kappa_twin_val16_n512.png",
+    "units": "dimensionless",
+    "median": 0.0002382777052030759,
+    "sigma": 0.050830411440021664,
+    "count": 7092,
+    "n_max": 3590,
+    "n_min": 3502,
+    "offset_pix": 2261812,
+    "offset_h": 2290180,
+    "h_unit_sigma": 0.01,
+    "max_abs_h": 5.755657458190324,
+    "pairs_with": "real:kappa",
+    "on_real_scale": {
+     "n_max": 3775,
+     "n_min": 3311,
+     "note": "counts with the paired real field's median and sigma (not stored)"
+    }
+   }
+  ]
+ },
+ "sources": {
+  "dT_cmblens": {
+   "path": "/mnt/ceph/users/abayer/fastpm/halfdome/sonification/b16_v3/alm_dT_cmblens_s100_fwhm2.fits",
+   "bytes": 810276480,
+   "sha256": "9b4ab7d31deb581cbc7d325a7e9422184c3620c772dbf2650d8bc2c614cef04f",
+   "sha256_source": "SHA256SUMS (verified)"
+  },
+  "dT_ksz": {
+   "path": "/mnt/ceph/users/abayer/fastpm/halfdome/sonification/b16_v3/alm_dT_ksz_s100_fwhm2.fits",
+   "bytes": 810276480,
+   "sha256": "c64e646458b7636f8d2b2b2b56e09e4360ca8c9bbd630ff9f549e7eff05c0d7b",
+   "sha256_source": "SHA256SUMS (verified)"
+  },
+  "dT_tsz_f143": {
+   "path": "/mnt/ceph/users/abayer/fastpm/halfdome/sonification/b16_v3/alm_dT_tsz_s100_f143_fwhm2.fits",
+   "bytes": 810276480,
+   "sha256": "3d75d58b9042e4c9c58a8fcb4f23af0a9084c1d4632776bba8216140dc6aed43",
+   "sha256_source": "SHA256SUMS (verified)"
+  },
+  "dT_cib_f93": {
+   "path": "/mnt/ceph/users/abayer/fastpm/halfdome/sonification/b16_v3/alm_dT_cib_s100_f93_fwhm2.fits",
+   "bytes": 810276480,
+   "sha256": "2ee3b713fe3a086d70edfef91b318af6b946e8026d654d5425581619d1cc6cd9",
+   "sha256_source": "SHA256SUMS (verified)"
+  },
+  "dT_cib_f143": {
+   "path": "/mnt/ceph/users/abayer/fastpm/halfdome/sonification/b16_v3/alm_dT_cib_s100_f143_fwhm2.fits",
+   "bytes": 810276480,
+   "sha256": "4dd7bb8288036028974570bb5ab045251279d42fd3b8bc7eca431164683da463",
+   "sha256_source": "SHA256SUMS (verified)"
+  },
+  "dT_cib_f145": {
+   "path": "/mnt/ceph/users/abayer/fastpm/halfdome/sonification/b16_v3/alm_dT_cib_s100_f145_fwhm2.fits",
+   "bytes": 810276480,
+   "sha256": "d10fc8546fe3b055d9a816cfcc4c19f0ff278883d7d858edd48a7bc8691477ac",
+   "sha256_source": "SHA256SUMS (verified)"
+  },
+  "dT_cib_f217": {
+   "path": "/mnt/ceph/users/abayer/fastpm/halfdome/sonification/b16_v3/alm_dT_cib_s100_f217_fwhm2.fits",
+   "bytes": 810276480,
+   "sha256": "f11b0b51f63b23e136767e16e6e4cf49dbab810a39466d32ef50dae52d72431f",
+   "sha256_source": "SHA256SUMS (verified)"
+  },
+  "dT_cib_f225": {
+   "path": "/mnt/ceph/users/abayer/fastpm/halfdome/sonification/b16_v3/alm_dT_cib_s100_f225_fwhm2.fits",
+   "bytes": 810276480,
+   "sha256": "f61718f0290a81479144b4448f8ff857b6dcf4c0946db33d1deb054e288960b3",
+   "sha256_source": "SHA256SUMS (verified)"
+  },
+  "dT_cib_f280": {
+   "path": "/mnt/ceph/users/abayer/fastpm/halfdome/sonification/b16_v3/alm_dT_cib_s100_f280_fwhm2.fits",
+   "bytes": 810276480,
+   "sha256": "b97a9a1899797a6503392aa8ae0d1a2781114399b724ce8fdc84cbc5754346b7",
+   "sha256_source": "SHA256SUMS (verified)"
+  },
+  "dT_cib_f353": {
+   "path": "/mnt/ceph/users/abayer/fastpm/halfdome/sonification/b16_v3/alm_dT_cib_s100_f353_fwhm2.fits",
+   "bytes": 810276480,
+   "sha256": "83aa54459b9541ef8ee1f73b84c0eba33c3ccfc12ce751f9eaa8510988a05be8",
+   "sha256_source": "SHA256SUMS (verified)"
+  },
+  "dT_cmbunl": {
+   "path": "/mnt/ceph/users/abayer/fastpm/halfdome/sonification/unobserved/alm_dT_cmbunl_from_unlensed_CMB_TEB_maps_nside8192_lmax9000_s100_field0_fwhm2.fits",
+   "bytes": 810276480,
+   "sha256": "b6048f4fe54cde82a0eb2807aeb1ace5ad01a372b9bbd45aa4cf856a662bb5c3",
+   "sha256_source": "computed here (no SHA256SUMS in the folder)",
+   "sidecar": {
+    "name": "dT_cmbunl",
+    "label": "unlensed CMB",
+    "map_units": "muK",
+    "source_map": "/mnt/ceph/users/abayer/fastpm/halfdome/stampede2_3750Mpch_6144cube/final_res/lensedCMB/unlensed_CMB_TEB_maps_nside8192_lmax9000_s100.fits",
+    "field": 0,
+    "source_size": 19327360320,
+    "source_mtime_ns": 1776700461423774961,
+    "source_mtime_utc": "2026-04-20T15:54:21Z",
+    "nside": 8192,
+    "map_mean": 1.5707783835303742e-08,
+    "map_rms": 106.07530896163236,
+    "lmax": 9000,
+    "iter": 3,
+    "beam_fwhm_arcmin": 2.0,
+    "beam_fwhm_rad": 0.0005817764173314432,
+    "recipe": "healpy.read_map(field, dtype=float64) -> map2alm(lmax=9000, iter=3) -> almxfl(gauss_beam(fwhm=2.0 arcmin, lmax=9000))",
+    "alm_file": "alm_dT_cmbunl_from_unlensed_CMB_TEB_maps_nside8192_lmax9000_s100_field0_fwhm2.fits",
+    "alm_bytes": 810276480,
+    "healpy": "1.16.6",
+    "numpy": "1.26.2",
+    "python": "3.9.18",
+    "omp_num_threads": "40",
+    "host": "worker5023",
+    "timing_s": {
+     "read": 6.5,
+     "map2alm_beam": 50.8
+    },
+    "generated_by": "make_unobserved_alms.py",
+    "generated_utc": "2026-12-27T20:46:15Z"
+   }
+  },
+  "kappa": {
+   "path": "/mnt/ceph/users/abayer/fastpm/halfdome/sonification/unobserved/alm_kappa_from_kappa_zs_1100.0_s100_total_field0_fwhm2.fits",
+   "bytes": 810276480,
+   "sha256": "48c784fba2d255ea528348d2aa49670c1f9ba4b6e70dfbdd74a3852c9eb339b7",
+   "sha256_source": "computed here (no SHA256SUMS in the folder)",
+   "sidecar": {
+    "name": "kappa",
+    "label": "kappa",
+    "map_units": "dimensionless",
+    "source_map": "/mnt/ceph/users/abayer/fastpm/halfdome/stampede2_3750Mpch_6144cube/final_res/lensing/kappa_zs_1100.0_s100_total.fits",
+    "field": 0,
+    "source_size": 3221233920,
+    "source_mtime_ns": 1776699272891465014,
+    "source_mtime_utc": "2026-04-20T15:34:32Z",
+    "nside": 8192,
+    "map_mean": 0.0002781053045211014,
+    "map_rms": 0.0995395510349584,
+    "lmax": 9000,
+    "iter": 3,
+    "beam_fwhm_arcmin": 2.0,
+    "beam_fwhm_rad": 0.0005817764173314432,
+    "recipe": "healpy.read_map(field, dtype=float64) -> map2alm(lmax=9000, iter=3) -> almxfl(gauss_beam(fwhm=2.0 arcmin, lmax=9000))",
+    "alm_file": "alm_kappa_from_kappa_zs_1100.0_s100_total_field0_fwhm2.fits",
+    "alm_bytes": 810276480,
+    "healpy": "1.16.6",
+    "numpy": "1.26.2",
+    "python": "3.9.18",
+    "omp_num_threads": "40",
+    "host": "worker5023",
+    "timing_s": {
+     "read": 3.8,
+     "map2alm_beam": 52.0
+    },
+    "generated_by": "make_unobserved_alms.py",
+    "generated_utc": "2026-12-27T20:45:11Z"
+   }
+  }
+ },
+ "files": {
+  "lens_d_val16_n512.png": {
+   "bytes": 6089014,
+   "sha256": "c25aaedf384988a57090990bc4fafcc062f52ad78df2056fd05b1b705bbbb9be",
+   "kind": "value map"
+  },
+  "lens_d_md.jpg": {
+   "bytes": 746533,
+   "sha256": "81a458181a8df22d9a525caca619e2e72101aa13a0c07fb3fdcf7d1f0287254d",
+   "kind": "display md"
+  },
+  "lens_d_lo.jpg": {
+   "bytes": 132825,
+   "sha256": "139fe7b39d977b5d06cc443c95a0bd91fe68e9c665f8e1c9a0fbc8a1a1d4b47f",
+   "kind": "display lo"
+  },
+  "lens_r05_val16_n512.png": {
+   "bytes": 6082383,
+   "sha256": "8a4e1ee1d5095126d44190ea7928e18a511c7b641801997fee7c8dc989d4d2b6",
+   "kind": "value map"
+  },
+  "lens_r05_md.jpg": {
+   "bytes": 418947,
+   "sha256": "8de43bd274f824be35a5c90a058021bc4fdca6a62c05e13c4113d8522edbb32a",
+   "kind": "display md"
+  },
+  "lens_r05_lo.jpg": {
+   "bytes": 67797,
+   "sha256": "087b9c682968cd8e815d89b6a7970ecf3d079594fe1b5fbb6934b394e95b93aa",
+   "kind": "display lo"
+  },
+  "lens_r1_val16_n512.png": {
+   "bytes": 6147521,
+   "sha256": "8c728d8ed9a984fac21353bf2b6ab32190ddeaa3757bf9fdccd07d43f26dc2d9",
+   "kind": "value map"
+  },
+  "lens_r1_md.jpg": {
+   "bytes": 158675,
+   "sha256": "f2df8bc4797e4e0f22e72a39277511103e72477ea812efeb4feba233b5e74121",
+   "kind": "display md"
+  },
+  "lens_r1_lo.jpg": {
+   "bytes": 14145,
+   "sha256": "25e1177dbfa30e658e96f46df16aa5fb0931806a1f122f471bf27b5b9f80288e",
+   "kind": "display lo"
+  },
+  "kappa_val16_n512.png": {
+   "bytes": 6183892,
+   "sha256": "e080356b4991f647c2d3984814dc74ff16de3f632e73a6141922e5d42396903c",
+   "kind": "value map"
+  },
+  "kappa_md.jpg": {
+   "bytes": 952478,
+   "sha256": "e8e4dccad41fc82ef0cdf22595260ae8459551293dd095a495b55d96b2db8e40",
+   "kind": "display md"
+  },
+  "kappa_lo.jpg": {
+   "bytes": 163615,
+   "sha256": "9acb86ab60a6ab3d0addd99f31cb7a9c219e5308a5c7bfac1859acaf91d1f7b2",
+   "kind": "display lo"
+  },
+  "dT_cmbunl_md.jpg": {
+   "bytes": 1027577,
+   "sha256": "2d27ba8fb60066a5106a5342e936dfdcebee9ce5c65607d4f848842f6a576341",
+   "kind": "display md"
+  },
+  "dT_cmbunl_lo.jpg": {
+   "bytes": 244701,
+   "sha256": "7faaa50ce58be405edd8831421146527583e83a962a75d980c96c672d7a20893",
+   "kind": "display lo"
+  },
+  "dT_cmblens_twin_val16_n512.png": {
+   "bytes": 5983617,
+   "sha256": "0eea91792c30fcc38a030fe15f359dd26b15910d27fdb8e26db84967bff0fce0",
+   "kind": "value map"
+  },
+  "dT_cmblens_twin_md.jpg": {
+   "bytes": 1026906,
+   "sha256": "00520f56f52e0bb1aecd6e56481df479b3718df5a187f4abc83cca201d7299b8",
+   "kind": "display md"
+  },
+  "dT_cmblens_twin_lo.jpg": {
+   "bytes": 245024,
+   "sha256": "1b5e476216c36d58a2734c8a598254a7c92daa7bc620055df44117a563f36535",
+   "kind": "display lo"
+  },
+  "dT_cmblens_twin_dk_md.jpg": {
+   "bytes": 710032,
+   "sha256": "3e05870b12f12fc55e3a077c25e4fbcde7636a83b04ffa8b04ce8f7bc512a8e9",
+   "kind": "display md"
+  },
+  "dT_cmblens_twin_dk_lo.jpg": {
+   "bytes": 161672,
+   "sha256": "32660e1fbb200fbaf25aed790c0b174d2102be3e013bc644d24bf3f301b2c8e0",
+   "kind": "display lo"
+  },
+  "dT_ksz_twin_val16_n512.png": {
+   "bytes": 6203076,
+   "sha256": "bcc588334258c35c9302c9837044b96b21d8faefab6e32844325e25d586530e1",
+   "kind": "value map"
+  },
+  "dT_ksz_twin_md.jpg": {
+   "bytes": 709379,
+   "sha256": "be657559aef354237a053b815325500b7adbe61fbadd6281c65a5afb5b9deaac",
+   "kind": "display md"
+  },
+  "dT_ksz_twin_lo.jpg": {
+   "bytes": 107882,
+   "sha256": "8f236c59d4927eeb95ebcd377758836a1175a72b9df2a870e17d388b9ddcdf83",
+   "kind": "display lo"
+  },
+  "dT_ksz_twin_dk_md.jpg": {
+   "bytes": 561841,
+   "sha256": "c6b17b4fada075da884b190abbd712251b37d02b9bc7a02681527dd4b0977a1d",
+   "kind": "display md"
+  },
+  "dT_ksz_twin_dk_lo.jpg": {
+   "bytes": 78108,
+   "sha256": "e835267f02c1ab150ccddbeaf88ac6ac5e24e50b61e178b5138f566651d75605",
+   "kind": "display lo"
+  },
+  "dT_tsz_twin_md.jpg": {
+   "bytes": 689352,
+   "sha256": "f6f989b75bd66f013a7dd77805892e6dc292e2e69cd85fe9cac9039f48d48e17",
+   "kind": "display md"
+  },
+  "dT_tsz_twin_lo.jpg": {
+   "bytes": 120985,
+   "sha256": "4977da4b18eea11d8820a4d5d5c80a376923e09012b64781e5fdad6eab147745",
+   "kind": "display lo"
+  },
+  "dT_tsz_inc_twin_val16_n512.png": {
+   "bytes": 6192063,
+   "sha256": "279d1a8e99664152a854e90ae9fd33be2b3cc52aa533720ebbdaf01e4d31bda1",
+   "kind": "value map"
+  },
+  "dT_cib_f93_twin_val16_n512.png": {
+   "bytes": 6239250,
+   "sha256": "31a2be4e30fbf569ac980c98ce1882f9cf4514712d246f223868227d824db412",
+   "kind": "value map"
+  },
+  "dT_cib_f93_twin_md.jpg": {
+   "bytes": 923066,
+   "sha256": "fbeaaef9763c717f41292a33dcb5f581f3477520336d91ab92933d7f0cc50366",
+   "kind": "display md"
+  },
+  "dT_cib_f93_twin_lo.jpg": {
+   "bytes": 155276,
+   "sha256": "5562d5be957a18360b4a5a0fbd27e60cd271282c64426b3b60b0c6091966090f",
+   "kind": "display lo"
+  },
+  "dT_cib_f143_twin_val16_n512.png": {
+   "bytes": 6239679,
+   "sha256": "273867ac211921ecbf43265967e907373f531366aab409e5c91d0d744bab816b",
+   "kind": "value map"
+  },
+  "dT_cib_f143_twin_md.jpg": {
+   "bytes": 926722,
+   "sha256": "5a656b9fa8132b9c1fe1faa978827f6eafa3ddb7814a9677bb770b688f1ade27",
+   "kind": "display md"
+  },
+  "dT_cib_f143_twin_lo.jpg": {
+   "bytes": 155892,
+   "sha256": "4e8666e00db87ca110e0b8a64ce41c3eb19799a43b25a5da5fd7c7d7e5484439",
+   "kind": "display lo"
+  },
+  "dT_cib_f145_twin_val16_n512.png": {
+   "bytes": 6239707,
+   "sha256": "77b1dd8bd2f3694881f39cbd1e407b6ce7e695bd79e826288adf71a2e55e42f7",
+   "kind": "value map"
+  },
+  "dT_cib_f145_twin_md.jpg": {
+   "bytes": 926999,
+   "sha256": "081cb4c8e284474efa188327653a6138df8cfea156c775fcd8dd04f401cb1025",
+   "kind": "display md"
+  },
+  "dT_cib_f145_twin_lo.jpg": {
+   "bytes": 155925,
+   "sha256": "491b6d146de9b0a27696ce2344b817f87829e2a69edec9ffb34d2914e5b2e82c",
+   "kind": "display lo"
+  },
+  "dT_cib_f217_twin_val16_n512.png": {
+   "bytes": 6240569,
+   "sha256": "4acb0f57fd5f2e7639afc724098208c70418de33e1ff1b7305460cd691532c49",
+   "kind": "value map"
+  },
+  "dT_cib_f217_twin_md.jpg": {
+   "bytes": 932330,
+   "sha256": "3311d9e060626a5ce8c9cc135174f051410b32b8b8f206cf89e65dbcc279c3a0",
+   "kind": "display md"
+  },
+  "dT_cib_f217_twin_lo.jpg": {
+   "bytes": 156900,
+   "sha256": "6cb9fabac247885cbcf56c10c0ffb77ab89f26e173a4f918ee59177f1d254e88",
+   "kind": "display lo"
+  },
+  "dT_cib_f225_twin_val16_n512.png": {
+   "bytes": 6240793,
+   "sha256": "a92ce8d00c4a165d4a9c5b677b3ac55c9194e3fba9371cc35390c79eff5b31b1",
+   "kind": "value map"
+  },
+  "dT_cib_f225_twin_md.jpg": {
+   "bytes": 932933,
+   "sha256": "e575152e726be4b6f21727bbebad18b8e12b5eb3198233538ff2c643670182bc",
+   "kind": "display md"
+  },
+  "dT_cib_f225_twin_lo.jpg": {
+   "bytes": 156961,
+   "sha256": "8f8a2439e2e3506a89bd33884a7a1647a59ca9460c754c8e0d6d4c59c80345b0",
+   "kind": "display lo"
+  },
+  "dT_cib_f280_twin_val16_n512.png": {
+   "bytes": 6241653,
+   "sha256": "06d91968a7b34f3ad204555d2eb3a2f512dbaef750bdc11ce330442a766a0c82",
+   "kind": "value map"
+  },
+  "dT_cib_f280_twin_md.jpg": {
+   "bytes": 937677,
+   "sha256": "168df73c8ea32eccfb2684eec89d0c49ab52fb7e5edd6ed94b659be5b615cc45",
+   "kind": "display md"
+  },
+  "dT_cib_f280_twin_lo.jpg": {
+   "bytes": 157606,
+   "sha256": "27ac4941cfa6e2ae60e251d7ffdc85a2ed7b335cb439f5619ede5b683c2aae9b",
+   "kind": "display lo"
+  },
+  "dT_cib_f353_twin_val16_n512.png": {
+   "bytes": 6242993,
+   "sha256": "6cacf4b80c9cde671e9d791d33aadeff234603575634e2b7a838be487500e371",
+   "kind": "value map"
+  },
+  "dT_cib_f353_twin_md.jpg": {
+   "bytes": 943948,
+   "sha256": "b79010b5cf0ba8cc6648a1a5ebcd19009080c8f55d267a10733a4886aa70bf9b",
+   "kind": "display md"
+  },
+  "dT_cib_f353_twin_lo.jpg": {
+   "bytes": 158406,
+   "sha256": "180498f5658b4557ec3e59adc3204a0ccd294e2ee07362dcc51e2315dcbb2a04",
+   "kind": "display lo"
+  },
+  "lens_d_twin_val16_n512.png": {
+   "bytes": 6215254,
+   "sha256": "c28a5773e6340ebf24c23b22a5928edde48bcafe3ae5a7031bbb28406f2f8848",
+   "kind": "value map"
+  },
+  "lens_d_twin_md.jpg": {
+   "bytes": 812720,
+   "sha256": "84d5c8e4cffc6da13802274b1ce77c79d32b4fdc42fe9f203721fbf6b57b3d50",
+   "kind": "display md"
+  },
+  "lens_d_twin_lo.jpg": {
+   "bytes": 119068,
+   "sha256": "e73afc786d131b45861e85fd1e049de6c0424650523b15df57b38164860b89a8",
+   "kind": "display lo"
+  },
+  "lens_r05_twin_val16_n512.png": {
+   "bytes": 6202185,
+   "sha256": "85614884c952e6e3d671799c0ca9a4fd2a21ed94e807256dfe704198a1f78f16",
+   "kind": "value map"
+  },
+  "lens_r05_twin_md.jpg": {
+   "bytes": 875569,
+   "sha256": "399f87f17e36533852cb66850fd3c5d577eb1982b1752995a87debd46e7838fc",
+   "kind": "display md"
+  },
+  "lens_r05_twin_lo.jpg": {
+   "bytes": 135419,
+   "sha256": "1145f5457a443b8a2c85903f778045a02c2290b6a58ec7ecdc9d945889d5dd94",
+   "kind": "display lo"
+  },
+  "lens_r1_twin_val16_n512.png": {
+   "bytes": 6159661,
+   "sha256": "39d34024b828d8d209dd7de4da9e5a1b6dd876cfeb7ec885c4db32ab6df9a42f",
+   "kind": "value map"
+  },
+  "lens_r1_twin_md.jpg": {
+   "bytes": 978439,
+   "sha256": "f0d0a636f51009d03d820d048204c99cfe9d0e390b20508fa2ef176d7fd7d1e9",
+   "kind": "display md"
+  },
+  "lens_r1_twin_lo.jpg": {
+   "bytes": 165319,
+   "sha256": "03ffe9cd7ac5aa0d850ff40f9a94a781db82c27b04df7677dc458b4f199f57ce",
+   "kind": "display lo"
+  },
+  "kappa_twin_val16_n512.png": {
+   "bytes": 6187651,
+   "sha256": "24deaaaa8cacd5c6f21177f4d9bd19991f9f29a3674b2e13b999c8c874f11e4c",
+   "kind": "value map"
+  },
+  "kappa_twin_md.jpg": {
+   "bytes": 951961,
+   "sha256": "ea51b64670261ac3fedb00e36b82b258393f2d57d20845df0a876b9380fb6150",
+   "kind": "display md"
+  },
+  "kappa_twin_lo.jpg": {
+   "bytes": 163582,
+   "sha256": "4b8cb35d5543431f676eae8740a48cfd9aad6e65b132f711b778b878a9e5c288",
+   "kind": "display lo"
+  },
+  "field_level_peaks.bin": {
+   "bytes": 2304364,
+   "sha256": "f7494f0cc60465b88ab1c61140d4928a3f8580c4790ffef707e638e956fc53d1",
+   "kind": "peaks"
+  }
+ },
+ "sizes": {
+  "total_bytes": 133796517,
+  "by_kind_bytes": {
+   "value": 111330961,
+   "display": 20161192,
+   "peaks": 2304364
+  },
+  "n_files": 61,
+  "budget_MB": 135.0,
+  "budget_applies": true,
+  "budget_note": "the new files plus this index (index_bytes; total_with_index_bytes), for the default run; --display-hi and --ttot-display add images beyond it",
+  "index_bytes": 139257,
+  "total_with_index_bytes": 133935774,
+  "total_line": "61 new files, 133.8 MB (value maps 111.3, display images 20.2, peaks 2.30 MB), plus this index (139 kB): 133.9 MB of 135"
+ },
+ "existing_sky_img_sha256": {
+  "T_tot_f143.jpg": "9294dbe83fe13e31380cb70ee6cd34c4f466a0ec1cba123fca0348008f21ed99",
+  "T_tot_f143_dk.jpg": "6234eb5bea77c7a51c7965bf71539ebdb19d7b1d5ca17e595869268f5dbecc0c",
+  "T_tot_f143_dk_lo.jpg": "48542a6b95beb0fbba5781851465417847a6ca69c0ff1e080c9dab921d6d0d4a",
+  "T_tot_f143_dk_md.jpg": "cad76878819c6d6ab08e8e79d6ef1aeac6081297c543e025ce56d94a9f4f5de9",
+  "T_tot_f143_lo.jpg": "b7dc9779c696ab251bedce9e7238267c49f17f4ed5f06c026cd8e80ae8860462",
+  "T_tot_f143_md.jpg": "85e7ce988966f0aaadddf8c13f6e89c84b9f5ded891510a39cd35b6b51b89b1f",
+  "T_tot_f143_val16_n512.png": "7e43f9153da8578686aa98b368251d040aefb1877b3eae0c01c3f80c547e39b4",
+  "T_tot_f145.jpg": "984b75beb096accc9a26db6a8196649a38eefe83eb83dcc8fdf5ea40c389c8a8",
+  "T_tot_f145_dk.jpg": "32767248b7a571f9ef2ac0514253791941a3bfca0d4ff7be1996644a1c82c850",
+  "T_tot_f145_dk_lo.jpg": "1b6d49f719675161de0ba830dd97aee2d47eae9fb2a882b7bc617555907484d8",
+  "T_tot_f145_dk_md.jpg": "e9203a49e7d5371f1e40ed16c420681c97607419d3200e94fc5b4a1af98c46f4",
+  "T_tot_f145_lo.jpg": "9c8597be29bfb6cbfc11c34ffc7265b94d06de4399dbec86aa0edccb1f7c734d",
+  "T_tot_f145_md.jpg": "89b058adc3788d801078845af0f2d368e4db919448f3c615866c105491f4ff67",
+  "T_tot_f145_val16_n512.png": "49fea8f6b55402105e752aa808352106b4ac94d38fde4508022126310bbbf330",
+  "T_tot_f217.jpg": "0b77701a34258b34d485abf77c7acb577cda5de5a26f447ecfcbb12e2d202ca8",
+  "T_tot_f217_dk.jpg": "dbe7ae5d59078161d77803110402283f3a69f1164da0b05a6142fe570dae61d1",
+  "T_tot_f217_dk_lo.jpg": "833ae57bb311993f028b613f94cc3428c7674367595e6cda97570d3e583fd1ff",
+  "T_tot_f217_dk_md.jpg": "7f0483482b9febb58f0303f11235a7f4ddda5cdc18cdb034f0ab43f01987c134",
+  "T_tot_f217_lo.jpg": "12db25e3c87ed7f55a365063007ad7be268c5ff28f853e308fc9e3ff3fca8d07",
+  "T_tot_f217_md.jpg": "191258f95dcaa3a8400dc8a5175ba51a205d4c911c513331a561a1727a0ffaac",
+  "T_tot_f217_val16_n512.png": "b6971fd12d90d729f82ef1e02af130d568b7364eddf457cd85322da44c6b0b59",
+  "T_tot_f225.jpg": "a59b83f6d9b54b9bd8a725c2900f514fe4b609e6133334ca6174e96151180224",
+  "T_tot_f225_dk.jpg": "80753be157628b6b61bb9a3f8f1d0a43c1f5d585daad05d0cbfee07ee967e5a1",
+  "T_tot_f225_dk_lo.jpg": "f33575daf2fdfe14016e0e62c662ce4ac85a05afd8a88857bc37887f4293bc9f",
+  "T_tot_f225_dk_md.jpg": "e4b37bed117d6e32ced48873b6f2cdbf808e12850e70b6b1530d2a5472117f8e",
+  "T_tot_f225_lo.jpg": "43e8346d0169d99f68627b4d7e6201617c8869088a6dd40b10f50cbcc10f1476",
+  "T_tot_f225_md.jpg": "cd68de20dbb9d677822746d5d9ec88cd2eaac1e6d8856d050becc09356d79f34",
+  "T_tot_f225_val16_n512.png": "97d1bab9ab26afd1ded4c27f999dcb541f94c8b7a5f1487da533931d2e682d6a",
+  "T_tot_f280.jpg": "1468716b87d28e7a0a8d645c2b3b56ca382af9bb4e6e197c7db00a7e3f68454c",
+  "T_tot_f280_dk.jpg": "428f4f1f5c0ae4d87604b028e03a00a9b0926885ef919b134e9fc0511d0d5fa8",
+  "T_tot_f280_dk_lo.jpg": "36893fa5502e3ae6e54e6d384ab2c02383b49978496baa96b0b33c0be34c83e3",
+  "T_tot_f280_dk_md.jpg": "b82c0a055628a03570952c5084f00fb2aa1f9379a6f3a9d565cec09eef6e7f15",
+  "T_tot_f280_lo.jpg": "ec2ce994f6c0045dd65ed88595f5ddeeaae395a17fc608d55caa72da0697fb86",
+  "T_tot_f280_md.jpg": "aefc183d587a805e147673be57587af5e12a5fba6e5d0ca8720526b096b9ef72",
+  "T_tot_f280_val16_n512.png": "882e835b54814f6727b1ec0a74f40745bf2edf4bcdbf42d8967c96cf95bff848",
+  "T_tot_f353.jpg": "9e74b7fd874f70b568680c2603793bc35a22a004e445558543f25d84a94a2d4b",
+  "T_tot_f353_dk.jpg": "4afe720baf79fdd4b00a453a07fee7bbac47ba06d7f13f6b8c6c962a764ecc4c",
+  "T_tot_f353_dk_lo.jpg": "5dd995bebc4b2259f4ed837467eaabc6a779d94c5d31213809734d556a420e65",
+  "T_tot_f353_dk_md.jpg": "9d3b0941cb91edf8d13d6f8d9bd51014343d032ff3073a7ade651c202c2d8270",
+  "T_tot_f353_lo.jpg": "1e2d24406ba66ec69b0d0c1af34a30d3b34902f36dc683a1feb911c875a77779",
+  "T_tot_f353_md.jpg": "f8b6defc48e81444d0e25540e7fc0882712cfd509de25fe1a57a1012ee0e1d5f",
+  "T_tot_f353_val16_n512.png": "f56bb32479219e8334f86e0aae1bac5a13d2a02f0e169daa510ae5b1394fde0c",
+  "T_tot_f93.jpg": "e0107619790c79eb2622132fba05dd84c639d58de3c94fd2f1621048114726fa",
+  "T_tot_f93_dk.jpg": "21065ba4e3cc5fbe6769763cf4cced6b6add3e050fb053e179f1b6f00ae65679",
+  "T_tot_f93_dk_lo.jpg": "f208a6de10f4d8fc4590032a9698adff28fb0ecd6874514af2cb667eecac32fd",
+  "T_tot_f93_dk_md.jpg": "142f6a9f46649445140fd5fbe6b5db358f5da71c5f69e496c76d92cd777a93c3",
+  "T_tot_f93_lo.jpg": "4792c2a505bd5a538ee199278fa829552285f4c1bdab55b8c07ba9eca8cbfccc",
+  "T_tot_f93_md.jpg": "e6afa094b2087eda7d6607894265c97a0672031b4b6c5051135d6bc0f629ddb1",
+  "T_tot_f93_val16_n512.png": "f8bc21eade61c8ffe847b21bfa7d574c829f0f06c00ef05862df96307cea32d3",
+  "dT_cib_f143.jpg": "64e211725b313789165697aa95dbae5882d49ec651d131441cf60ae72f65eb2b",
+  "dT_cib_f143_lo.jpg": "341bbd91ee2082997f639c51b39647a1509d8557d3dfd426165d4e22e5ba5a99",
+  "dT_cib_f143_md.jpg": "b09cae3f1f36758e884d4172ea1e3a2e13de7b4f6b66c4013f47ae8c85e09679",
+  "dT_cib_f143_val16_n512.png": "e09fb53d7ac8cd7f7bb986ae63fa6f61cacc2c6082ba0a4cb0ef19ca3112b33e",
+  "dT_cib_f145.jpg": "26f1402372fdc01aa968899cac2e115dae958fb8c20a2bbcae208eafdff804e7",
+  "dT_cib_f145_lo.jpg": "cd8d15ef83ae526e32d89dc5b48b8bd9f7315ed33e2ed43b94979756c660a470",
+  "dT_cib_f145_md.jpg": "6662dc2888d974edb29145e85de74f3f70e8a5c756469de795a303ca837374ff",
+  "dT_cib_f145_val16_n512.png": "32833bac876e5cf416387f1a58fa739a0d1b4d4fe9d9604bd86d0d04c99ccd90",
+  "dT_cib_f217.jpg": "06fd64aee1f5a1d29cb9ada3aa839c30e0d6e61991d355862c37c27b0c0e8212",
+  "dT_cib_f217_lo.jpg": "5974ec0ccb402a05a4b2a1f651c2848d1338dad7e2ca1fdd797a47db419c9701",
+  "dT_cib_f217_md.jpg": "3b19d99ade856fd1d632fccacc6318405dddaf1a5fedd300006234dc8bccb6d9",
+  "dT_cib_f217_val16_n512.png": "2ba377945fba89d65dde2d51d89d21d3436ec30bf92d5f56976ea315f7c6673a",
+  "dT_cib_f225.jpg": "c6f4ab1678199509ab1a7be0fa47340df47af7eea81a48b32e8a874ffb9b22ca",
+  "dT_cib_f225_lo.jpg": "9cf7af1d6e764d24ac05a0d5960f0dac3d85a683e2409139ca831ad48599abc3",
+  "dT_cib_f225_md.jpg": "bb3c50423d3dc97d96ace2d92529019d107dce3f693ae3db1a10f9796eed2bbb",
+  "dT_cib_f225_val16_n512.png": "67a4ce7c05a19b3773838713a82e93a692dbcf8159d1bdbcc1eecd49e3480f03",
+  "dT_cib_f280.jpg": "95b688c155b68a2e3da1391bbbf8c437b60cc57a6f921630ee0b69090facd5b2",
+  "dT_cib_f280_lo.jpg": "721d34470a2e52cc960c93d2243e514a7fcf81cab57f06c37d7b0c0f4356f52e",
+  "dT_cib_f280_md.jpg": "bd8ecba004f9589fed85baaa53bb8b367d2d7410d2a5b25cbe304037c76ce5d2",
+  "dT_cib_f280_val16_n512.png": "e3461037964933b9bd669f2f992cae5024fab5eca90942c877731b71463bbf36",
+  "dT_cib_f353.jpg": "689c22f1362926d34b471353cb62a32ef0e0002fec3c8d28d2b921b097a428f8",
+  "dT_cib_f353_lo.jpg": "51d840f3269372241eac9269a77a31e5947e0c3c37eaddee473685931d6c5316",
+  "dT_cib_f353_md.jpg": "9e0e231f3e0998f245d916fc79ee012822cc86506fac1e4a828755ef75895b07",
+  "dT_cib_f353_val16_n512.png": "847789f421c59eab6109b595df4e8856758e3ef6314a7393aac5a21b57ee0337",
+  "dT_cib_f93.jpg": "9d3e91c3bff7d3a258d656e7e8e3589fff4d91dfd433bd3ddcd688fbb7940107",
+  "dT_cib_f93_lo.jpg": "cfaaeb41f7ba164776e15d3c9136ea1ac2236d7e0471ade1d4d34af73d043d82",
+  "dT_cib_f93_md.jpg": "ea1d0ba31b5938693e70d6bdd53d24439f8adb8f5337929fa3f5a40815917903",
+  "dT_cib_f93_val16_n512.png": "b69c6d2c599693386c77621bbb05c7f068d3f505c18fcc7aa57ee6b55f515b31",
+  "dT_cmblens.jpg": "b28c95af17a15988c7d894ab68cbafd86b89ca9c196ac4eda03c0c1173a4edec",
+  "dT_cmblens_dk.jpg": "ee64faa7a4b2fa52745bb15724aef8c8ce4fa075c66f60ca747a4836e5f00b42",
+  "dT_cmblens_dk_lo.jpg": "e29ee03ca5471a10f50bc2b0fe34be3f866fe870efe8722ce6226fc42dc7815f",
+  "dT_cmblens_dk_md.jpg": "f11d31dc9a249c46a88ed01e55fe7772d2ce30f50279922e31d3dbb621f9d4b9",
+  "dT_cmblens_lo.jpg": "c985df42fe0e20e8a40c97223e3b5035d012923dc33ccb3294467beb3a44a652",
+  "dT_cmblens_md.jpg": "ebd27e67c31987a63baa333725bdd11d338a825facc753dfa306c0d4894b8d0a",
+  "dT_cmblens_val16_n512.png": "99cf8df0bb79a559aea32d51ddcd29b2f16c7c8113e0f5c1f3fd629d090e88f1",
+  "dT_ksz.jpg": "7a63b3bde622d114b94f3f5be6bb3a6ce7ad889703211ba5454f617217722a06",
+  "dT_ksz_dk.jpg": "46e508366252f8c5709d2a888e9888a3e6ffc188f2c23e45a7107134fbd911c3",
+  "dT_ksz_dk_lo.jpg": "6fd6a9c78767db8144c2cb3a279afc293a8c103e3fd3331ba2691ec350871065",
+  "dT_ksz_dk_md.jpg": "2060a041196a2926e37976dc1ca2a3abc0742d8b67b0f21868666452a2a9be1e",
+  "dT_ksz_lo.jpg": "fee430e1144c0ff43ca2a160405ac955e561ad4a64112f182978caafd63ff951",
+  "dT_ksz_md.jpg": "a6c8cceaccd2a0bdc2278bb8528f1bbdc586e6ad85755157f861e95f72d6af76",
+  "dT_ksz_val16_n512.png": "a16e3c3fedfa5af883eeabc84d62a3286fab9a061679164d1bc8b090bd6bccb8",
+  "dT_tsz.jpg": "51d8b62d265e950024709ec576979fe8abdb1837aed4227711d03a7f598b68ee",
+  "dT_tsz_dec_val16_n512.png": "6ec9100abe14faffe92586a0c43751fd5fd5a876813a314579ae0895db2346e7",
+  "dT_tsz_inc_val16_n512.png": "421785d39c44a8cd84d3dc3af92221aa75c5d9a56c9f1a46263fae565305d762",
+  "dT_tsz_lo.jpg": "3d70eb4130dbe2cb25d96f17e71fe70b9c99161a798b216b7298f82e3fd5d046",
+  "dT_tsz_md.jpg": "0a9db4ad6c84a89274166a40f9336af1e4cd7c29c453a70201c52ea641cd46e9",
+  "sky_img.json": "a48c3ab0b2ca818ab313fcbe8a492c6bef5deeed937b1d885e36e29c50a2fc59"
+ },
+ "existing_unchanged": true
+}

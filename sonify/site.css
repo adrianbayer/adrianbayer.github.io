@@ -3,8 +3,8 @@
    Every page links it right after the soft password gate, before its own <style>, which holds the page's
    layout and anything page-specific. Base element rules use :where() (zero specificity), so a page rule
    always wins over them.
-   Colour means data: hue is reserved for the components (--cmb, --tsz, --cib, --ksz, --tot; and the Duet's
-   --kappa, --cmbunl). Selection,
+   Colour means data: hue is reserved for the components (--cmb, --tsz, --cib, --ksz, --tot; the Duet's and the sky
+   views' Lensing panel's --kappa, --cmbunl; the Lensing panel's --lens). Selection,
    links, slider fills and meters are neutral; the focus ring is gold. */
 
 /* ------------------------------------------------------------------ tokens */
@@ -42,6 +42,10 @@
      dataviz validator against the plot surface #0d1220: each is >= 23 Delta-E (CVD) from the hue it plays beside */
   --kappa: #b48cff;
   --cmbunl: #f2e35b;
+  /* the sky views' Lensing panel: the lensing signal d and the delensing residual r(alpha) (one voice, the knob between
+     them). Checked with the dataviz validator against #0d1220: >= 12 Delta-E (CVD) and >= 19 (normal vision) from every
+     component colour, the kappa and the unlensed CMB beside it included */
+  --lens: #7fe0ff;
   /* type */
   --font-sans: ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
   --font-mono: ui-monospace, SFMono-Regular, Menlo, Consolas, "Liberation Mono", monospace;
