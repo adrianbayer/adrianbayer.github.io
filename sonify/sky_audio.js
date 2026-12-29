@@ -14,8 +14,9 @@
  *    setTargetAtTime, timed on the audio clock;
  *  - halo sounds (a bell): mass -> pitch (heavier = lower), comoving distance -> level ~ 1/chi, low-pass
  *    and a constant reverb send (falling direct-to-reverberant ratio); optional HRTF position;
- *  - crossfade: when the data under the ear changes (the Real/Twin swap), every voice still sounding (scan
- *    oscillators, click notes) crossfades in XFADE s to the new data at the same ear, so the A/B is instant;
+ *  - crossfade: when the data under the ear changes (the Real/Twin swap; the delensing knob, for the residual's voice
+ *    only), every voice still sounding (scan oscillators, click notes) crossfades in XFADE s to the new data at the same
+ *    ear, so the A/B is instant;
  *  - rain grains (Rain, during a scan or a sweep): fns.grains(sample) names the extrema the ear passes at that sample
  *    (SkyCore.createRainTracker, grainParams); each is a short note in its voice's timbre (GRAIN: 2 ms rise, 25 ms
  *    exponential decay, 120 ms) on the scan bus, at the sample's audio-clock time, so the grains of one place start
@@ -255,7 +256,7 @@
       o.connect(env); env.connect(dest);
       o.start(t); o.stop(t + p.dur);
       o.onended = () => { try { env.disconnect(); } catch (e) { /* gone */ } };
-      if (list) list.push({ o, env, t, end: t + p.dur });
+      if (list) list.push({ o, env, t, end: t + p.dur, comp });
       return lv;
     }
     /** Strike at a click: chords (SkyCore.strikeChord, in voice order) from 20 ms from now, voice k STAGGER k s later, all
@@ -328,12 +329,13 @@
       return true;
     }
     /** The voices' frequencies and gains for the sample at s from time t (gain time constant tau; jump: the frequency
-     *  set at t, not glided: a crossfade's new voices). Returns {samples, params}. */
-    function setVoices(s, t, tau, jump) {
+     *  set at t, not glided: a crossfade's new voices; voices: only these, by component, e.g. a crossfade's new ones;
+     *  default every voice). Returns {samples, params}. */
+    function setVoices(s, t, tau, jump, voices) {
       const samples = scan.fns.sample ? scan.fns.sample(s.theta, s.phi, s) : [];
       const params = {};
       order(samples).forEach((smp, k) => {
-        const v = scan.voices[smp.comp]; if (!v) return;
+        const v = (voices || scan.voices)[smp.comp]; if (!v) return;
         const p = sampleParams(smp);
         const tg = v.fresh ? t + k * STAGGER : t;     // staggered onsets when a voice starts
         v.fresh = false;
@@ -360,7 +362,7 @@
       o.connect(env); env.connect(scan.bus);
       o.start(t); o.stop(t + g.dur);
       o.onended = () => { try { env.disconnect(); } catch (e) { /* gone */ } };
-      scan.grains.push({ o, env, t, end: t + g.dur });
+      scan.grains.push({ o, env, t, end: t + g.dur, comp: g.comp });
       return lv;
     }
     function applySample(s, t) {
@@ -412,30 +414,37 @@
       if (fns && fns.onStop) fns.onStop();
     }
 
-    // ------------------------------------------------------------------ crossfade (the Real/Twin swap)
-    /** The scan: every voice fades out (time constant fade / 3) while a new oscillator at the new data fades in at the
-     *  same ear: the samples already scheduled (the sounding one from now, the lookahead at their times) are read
-     *  again through fns.sample, which now reads the new sky. The drones (the register centres) do not change.
+    // ------------------------------------------------------------------ crossfade (the Real/Twin swap, the knob)
+    /** The scan: every voice (only: those of these components, e.g. the residual when the knob moves; default all)
+     *  fades out (time constant fade / 3) while a new oscillator at the new data fades in at the same ear: the samples
+     *  already scheduled (the sounding one from now, the lookahead at their times) are read again through fns.sample,
+     *  which now reads the new data. The drones (the register centres) and the other voices do not change.
      *  Returns the number of voices crossfaded. */
-    function scanCrossfade(fade) {
+    function scanCrossfade(fade, only) {
       if (!scan.active) return 0;
-      const now = E.ctx.currentTime, old = scan.voices;
+      const now = E.ctx.currentTime, old = scan.voices, mine = (c) => !only || only.indexOf(c) >= 0, fresh = {};
       scan.voices = {}; scan.epoch++;
-      // rain grains of the old data not yet started never sound (the rain goes on from the new data's catalogues)
-      for (const g of scan.grains) if (g.t > now) { g.env.gain.cancelScheduledValues(now); setParam(g.env.gain, 0, now); g.o.stop(g.t); }
-      scan.grains = scan.grains.filter((g) => g.t <= now && g.end > now);
-      for (const c in old) { fadeOut(old[c], now, fade); scan.voices[c] = makeVoice(c, now); }
+      // rain grains (and strikes) of the old data not yet started never sound (the rain goes on from the new data's catalogues)
+      const drop = (g) => g.t > now && mine(g.comp);
+      for (const g of scan.grains) if (drop(g)) { g.env.gain.cancelScheduledValues(now); setParam(g.env.gain, 0, now); g.o.stop(g.t); }
+      scan.grains = scan.grains.filter((g) => !drop(g) && g.end > now);
+      for (const c in old) {
+        if (!mine(c)) { scan.voices[c] = old[c]; continue; }
+        fadeOut(old[c], now, fade); scan.voices[c] = fresh[c] = makeVoice(c, now);
+      }
       pruneHist(now);
-      scan.hist.forEach((h, k) => setVoices(h.s, k ? Math.max(now, h.t) : now, k ? GLIDE_TAU : fade / 3, !k));
-      return Object.keys(old).length;
+      scan.hist.forEach((h, k) => setVoices(h.s, k ? Math.max(now, h.t) : now, k ? GLIDE_TAU : fade / 3, !k, only ? fresh : null));
+      return Object.keys(fresh).length;
     }
-    /** The click notes still before their release: each fades out (its xf gain, a linear ramp over fade) and a note at
-     *  the new data (samples: the new values at the point they played; SkyCore.voiceSample) takes over with the same
-     *  onset (a note not started yet) or a rise over fade from now, and the same release. Returns the count. */
-    function notesCrossfade(samples, fade) {
+    /** The click notes still before their release (only: those of these components; default all): each fades out (its xf
+     *  gain, a linear ramp over fade) and a note at the new data (samples: the new values at the point they played;
+     *  SkyCore.voiceSample) takes over with the same onset (a note not started yet) or a rise over fade from now, and the
+     *  same release. Returns the count. */
+    function notesCrossfade(samples, fade, only) {
       const now = E.ctx.currentTime, keep = [];
       let n = 0;
       for (const x of E.notes) {
+        if (only && only.indexOf(x.comp) < 0) { keep.push(x); continue; }   // another voice: it plays on as it is
         if (x.rel <= now + fade) continue;           // released (or about to be): it ends as it is
         setParam(x.xf.gain, 1, now); x.xf.gain.linearRampToValueAtTime(0, now + fade);
         x.o.stop(Math.max(now, x.t) + fade + 0.02);
@@ -449,14 +458,16 @@
       E.notes = keep;
       return n;
     }
-    /** The data under the ear changed (the Real/Twin swap: the same point, the other sky): every voice still sounding
-     *  crossfades to it in fade s (default XFADE, 20 ms). pointSamples: the new samples at the point of the last click
-     *  notes (SkyCore.voiceSample); the scan reads its own (fns.sample). Nothing sounding: nothing happens.
-     *  Returns {scan, notes}: how many voices of each crossfaded. */
-    function crossfade(pointSamples, fade) {
+    /** The data under the ear changed (the Real/Twin swap: the same point, the other sky; the delensing knob: the residual's
+     *  data): every voice still sounding (only: those of these components; default all) crossfades to it in fade s
+     *  (default XFADE, 20 ms). pointSamples: the new samples at the point of the last click notes (SkyCore.voiceSample);
+     *  the scan reads its own (fns.sample). Nothing sounding: nothing happens. Returns {scan, notes}: how many voices of
+     *  each crossfaded. */
+    function crossfade(pointSamples, fade, only) {
       if (!E.ctx) return { scan: 0, notes: 0 };
       fade = fade > 0 ? fade : XFADE;
-      return { scan: scanCrossfade(fade), notes: notesCrossfade(pointSamples || [], fade) };
+      only = only && only.length ? only : null;
+      return { scan: scanCrossfade(fade, only), notes: notesCrossfade(pointSamples || [], fade, only) };
     }
 
     // ------------------------------------------------------------------ halo sounds

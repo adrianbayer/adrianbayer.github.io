@@ -620,7 +620,8 @@
   // Sonification mappings (sky views)
   // ======================================================================================
   // Registers: one per component, non-overlapping, ordered by the component's power-weighted
-  // mean multipole <ln l> (CMB 103 < tSZ 932 < kSZ 1032 < CIB 2488 at 143 GHz), i.e. the same
+  // mean multipole exp<ln l> (CMB 117 < tSZ 932 < kSZ 1035 < CIB 2272 at 143 GHz; cl_data.json, every l, weights
+  // D_l dln l; the ledger's N3.mean_multipole_143), i.e. the same
   // direction as the sonifier's l -> pitch map (larger angular scale = lower). Centres are
   // 13 semitones apart (a minor ninth: not an octave, so the voices do not fuse), each register
   // spans +-5 semitones, leaving 3-semitone gaps. T_tot shares the CMB register (the two are
@@ -1354,6 +1355,14 @@
   const HIST_FIELDS = Object.freeze(['dT_cmblens', 'dT_tsz', 'dT_cib', 'dT_ksz', 'T_tot', 'dT_cmbunl', 'lens_d', 'lens_r', 'kappa']);
   const HIST_BANDED = Object.freeze(['dT_tsz', 'dT_cib', 'T_tot']);
   const GAUSS_PEAK = 1 / Math.sqrt(2 * Math.PI);          // phi(0): a Gaussian's peak density per unit sigma
+  // The value maps' band limit (sky_img.json value_maps.pixel_value: l <= 3000, a cosine taper from 2500). Its kernel rings
+  // (the stacks' ripples, about.html #stack), and around the brightest CIB sources the ringing dips far below the empty sky:
+  // the real CIB's negative tail, down to -24.6 sigma at 353 GHz, and the real CIB's Rain minima are that ringing, not sky
+  // (paper/analysis/cib_ringing.py: every pixel below -6.5 sigma lies within 20' of a source above 20 sigma, as do 77 of
+  // the 80 Rain minima at 353 GHz, and the same a_lm with every multipole of the file has no pixel below -2.8 sigma). The
+  // texts where it is heard say so (CIB_RING): the histogram's note and the CIB tour's Rain and histogram steps.
+  const LMAX_SITE = 3000;
+  const CIB_RING = 'ringing of the ℓ\u00a0≤\u00a0' + LMAX_SITE + ' band limit around bright sources, not sky';   // (ℓ ≤ 3000 kept on one line)
   /** The conditional sweeps (field_level_hist.json conditional, real: and twin: of each key): the target t, the
    *  conditioning field (given: the tSZ of the band, or a lensing gradient), the statistic played (mean or spread) and the
    *  walk's words. */
@@ -1601,8 +1610,20 @@
     }
     return VOICE_LABELS[comp] + (HIST_BANDED.indexOf(comp) >= 0 ? ' ' + band + ' GHz' : '');
   }
-  /** The histogram sweep's note in the Field tools: the field, the moments of the real and the twin sky, the sigma the
-   *  sweep is in (and the SO-like pixel noise of the band, never in the sweep), the pitch scales and the level reference.
+  // The twins that are not a field with random phases (so not Gaussian): the residual's computed steps r(0.5) and r(1), the
+  // twin CMB delensed with the twin kappa, which did not lens it (field_level.json lensing.method; their histograms' excess
+  // kurtosis is 0.12 and 0.64, every other twin's within 0.03 of 0). Keys as histKey.
+  const TWIN_NOT_GAUSSIAN = Object.freeze(['lens_r05', 'lens_r1']);
+  /** The histogram sweep's opening note in the Field tools, before field_level_hist.json is in: the sweep, then what the
+   *  field's twin is (a Gaussian, or for r(0.5) and r(1) not: TWIN_NOT_GAUSSIAN). The markup holds the CMB's. */
+  function histOpenText(comp, alpha) {
+    return "5 s from the field's lowest value to its highest: pitch follows the value, loudness the fraction of sky there. " +
+      (TWIN_NOT_GAUSSIAN.indexOf(histKey(comp, '143', alpha)) >= 0 ? 'Then its twin, not a Gaussian: the twin CMB delensed with a κ that did not lens it.'
+        : 'Then its twin, a Gaussian.');
+  }
+  /** The histogram sweep's note in the Field tools: the field, the moments of the real and the twin sky (for the CIB, that
+   *  the real sky's low end is the band limit's ringing: CIB_RING), the sigma the sweep is in (and the SO-like pixel noise
+   *  of the band, never in the sweep), the pitch scales and the level reference.
    *  s = {comp, band, alpha, real, twin (fields of field_level_hist.json), noise: the SO-like pixel noise [muK] of the band
    *  (pixelNoise), playing: 'real', 'twin', 'noise' or null, noiseField (noiseHist, while it plays)}. */
   function histSweepText(s) {
@@ -1611,8 +1632,10 @@
     const mom = (f) => 'skew ' + statText(f.skew) + ', excess kurtosis ' + statText(f.excess_kurtosis);
     const H = (f) => statText(Math.max(Math.abs(f.h_min), Math.abs(f.h_max)));
     const noisy = LENS_ONLY.indexOf(s.comp) < 0 && s.noise > 0;
+    // the CIB: its real low tail is the band limit's ringing (CIB_RING), said where the sweep plays it
+    const ring = s.comp === 'dT_cib' && r.h_min < -3 ? '; its low end, to ' + statText(r.h_min) + 'σ, is ' + CIB_RING : '';
     let x = (s.playing ? 'Now: ' + (s.playing === 'noise' ? 'white noise' : 'the ' + s.playing + ' sky') + '. ' : '') +
-      histFieldName(s.comp, s.band, s.alpha) + '. Real: ' + mom(r) + '. Twin: ' + mom(t) + '. ' +
+      histFieldName(s.comp, s.band, s.alpha) + '. Real: ' + mom(r) + ring + '. Twin: ' + mom(t) + '. ' +
       'σ = ' + sg(r.sigma) + ', the rms about the median of the noise-free map' +
       (noisy ? ' (SO-like pixel noise ' + unsignedMicroK(s.noise) + ' = ' + statText(s.noise / r.sigma) + 'σ, not in the sweep). '
         : LENS_ONLY.indexOf(s.comp) >= 0 ? ' (observed in no band: no map noise). ' : '. ') +
@@ -2264,7 +2287,9 @@
   // rate: samples per second (SkyAudio.CONTROL_RATE); gap: s between the parts of a step; hop, rest: s per hop point and
   // of silence at its end; radius: the ear's radius [arcmin] for Rain and the halo sound during a step (any zoom); maxDur:
   // the longest step [s]
-  const TOUR = Object.freeze({ rate: 40, gap: 0.6, hop: 0.5, rest: 0.05, radius: 15, maxDur: 11, file: 'field_level_tours.json' });
+  // below: on a phone, the px kept under the whole sky during a tour for the legend, the readout and the map controls
+  // (tourStripView; their tallest at 844 x 390 px, the map controls 130 px with their margin, the legend and readout 168 px)
+  const TOUR = Object.freeze({ rate: 40, gap: 0.6, hop: 0.5, rest: 0.05, radius: 15, maxDur: 11, file: 'field_level_tours.json', below: 170 });
   /** A step's preset before its own settings: the real sky at 143 GHz, scaled per map with the SO-like map noise, Rain off,
    *  the clusters shown (silent on the twin), the knob at 0, the ear's radius TOUR.radius. */
   const TOUR_PRESET = Object.freeze({ world: 'real', band: '143', scale: 'map', noise: 'so_baseline', rain: false, halos: true,
@@ -2419,8 +2444,8 @@
         cap: (D) => {
           const r = findPeakCatalogue(D.fl, 'real', 'dT_cib', '353'), t = findPeakCatalogue(D.fl, 'twin', 'dT_cib', '353');
           return 'The same arc with Rain on (radius 60′, the clusters hidden): each extremum beyond 3σ that the ear passes plays a short grain, high for a maximum, low for a ' +
-            'minimum, then the same on the twin. Of the CIB’s ' + r.count + ' such extrema at 353 GHz on the real sky, ' + r.n_max + ' are maxima, the bright dusty galaxies; the twin has ' +
-            t.n_max + ' maxima and ' + t.n_min + ' minima.';
+            'minimum, then the same on the twin. Of the CIB’s ' + r.count + ' such extrema at 353 GHz on the real sky, ' + r.n_max + ' are maxima, the bright dusty galaxies; ' +
+            'the other ' + (r.count - r.n_max) + ', the low grains, are ' + CIB_RING + '. The twin has ' + t.n_max + ' maxima and ' + t.n_min + ' minima.';
         } },
       { title: 'The histogram at 353 GHz', set: { comps: ['dT_cib'], band: '353' }, needs: ['hist'],
         play: { kind: 'hist', field: 'dT_cib' },
@@ -2429,7 +2454,7 @@
           let j = 0; for (let i = 1; i < pl.db.length; i++) if (pl.db[i] > pl.db[j]) j = i;
           return 'How much of the sky has each CIB value at 353 GHz, then the twin’s. Real: ' + tourMoments(r) + ', from ' + statText(r.h_min) + 'σ to ' + statText(r.h_max, true) +
             'σ: the swell of the bulk peaks ' + (HIST_SWEEP.dur * j / (pl.db.length - 1)).toFixed(1) + ' s in, then the glide goes on, high and quiet, through the tail of bright sources. ' +
-            'Twin: ' + tourMoments(t) + ', a symmetric swell.';
+            'Its quiet start, the values below −3σ, is ' + CIB_RING + '. Twin: ' + tourMoments(t) + ', a symmetric swell.';
         } },
       { title: 'The CIB mean given the tSZ', set: { comps: ['dT_cib'], band: '353' }, needs: ['hist'],
         play: { kind: 'cond', pair: 'cib_tsz353' },
@@ -2593,6 +2618,14 @@
     });
     return { preset, kind: 'scan', parts, dur: parts.reduce((a, p) => a + p.dur, 0) + TOUR.gap * (parts.length - 1) };
   }
+  /** The Field tools' menus a tour step sets (field_tools.js select; the page gives the others their defaults, so a step
+   *  is the same whatever came before): a stack sweep its field, all the haloes and theta200c; a conditional sweep its
+   *  pair; a histogram or white-noise sweep its field; a scan none. */
+  function tourMenus(step) {
+    const p = (step && step.play) || {}, k = p.kind;
+    return k === 'stack' || k === 'stackNoise' ? { stack: p.field, mbin: 'all', units: 'theta200' } : k === 'cond' ? { pair: p.pair }
+      : k === 'hist' || k === 'noise' ? { field: p.field } : {};
+  }
   /** The data files a step needs before it plays: its caption's (step.needs) and its sound's (a scan: the tour paths; a
    *  histogram or conditional sweep: field_level_hist.json; a stack: field_level_stacks.json; the twin, Rain or the lensing
    *  voices: field_level.json). */
@@ -2650,6 +2683,59 @@
       if (p.x >= box.w - box.dw) r++;
     }
     return r < l ? 'right' : 'left';
+  }
+  /** The dock's corner and the whole sky's turn in longitude for one part of a tour step on a desktop, so that no point of
+   *  the part's path lies under the dock or under the other boxes on the map (the map controls, the colour bar, the
+   *  readout, the notes above it): display only. The whole sky is one copy of the map (x0, y0, w x h px in the view); turned
+   *  by rot (a fraction of its width) it is drawn rot of its width to the right, wrapping at its edges, so a point at the
+   *  map fraction (fx, fy) sits at x0 + frac(fx + rot) w, y0 + fy h. The turn is in whole degrees of longitude: none if the
+   *  preferred corner, or else the other one, leaves every point clear; else the smallest turn, either way (the preferred
+   *  corner first), that does (with keep, every turn at the preferred corner before the other corner: a later part of a
+   *  step keeps the dock where it was); if none does, the first of those that covers the fewest points. pts: [{fx, fy}];
+   *  box = {x0, y0, w, h, vw (the view's width), dock: {x0, y0, x1, y1} at the top left (at the top right it is mirrored
+   *  across the view), boxes: [{x0, y0, x1, y1}], pad (px kept clear around each box; default 8), side (the preferred
+   *  corner: 'left' or 'right'), keep}, every box in the view's px. Returns {side, rot, hidden: the points still covered}. */
+  function tourDockFit(pts, box) {
+    const pad = box.pad === undefined ? 8 : box.pad, d = box.dock, P = pts || [];
+    const docks = { left: d, right: { x0: box.vw - d.x1, y0: d.y0, x1: box.vw - d.x0, y1: d.y1 } };
+    const order = box.side === 'right' ? ['right', 'left'] : ['left', 'right'];
+    const under = (x, y, b) => x >= b.x0 - pad && x <= b.x1 + pad && y >= b.y0 - pad && y <= b.y1 + pad;
+    const hidden = (side, rot) => {
+      let n = 0;
+      for (const p of P) {
+        let f = p.fx + rot; f -= Math.floor(f);
+        const x = box.x0 + f * box.w, y = box.y0 + p.fy * box.h;
+        if (under(x, y, docks[side]) || (box.boxes || []).some((b) => under(x, y, b))) n++;
+      }
+      return n;
+    };
+    let best = null;
+    for (const sides of box.keep ? [[order[0]], [order[1]]] : [order]) {
+      for (let k = 0; k <= 180; k++) {
+        for (const deg of k === 0 || k === 180 ? [k] : [k, -k]) {
+          const rot = ((deg % 360) + 360) % 360 / 360;
+          for (const side of sides) {
+            const n = hidden(side, rot);
+            if (!n) return { side, rot, hidden: 0 };
+            if (!best || n < best.hidden) best = { side, rot, hidden: n };
+          }
+        }
+      }
+    }
+    return best || { side: order[0], rot: 0, hidden: 0 };
+  }
+  /** Where the Sky Explorer's tour dock goes on a phone or a short screen (display only): 'top' in a portrait window (a strip
+   *  above the map, the view growing by it), 'left' in a landscape one (a column beside the map), so it never covers the
+   *  map; null on a desktop (box.phone false), where it floats on the map at the corner tourDockSide picks. box = {phone:
+   *  sky.css's phone layout (max-width 720 px or max-height 500 px), w, h: the window's size}. */
+  function tourStripSide(box) { return box && box.phone ? (box.w > box.h ? 'left' : 'top') : null; }
+  /** The whole sky during a tour on a phone (tourStripSide not null), in the map's area beside the dock (cw x ch px): as
+   *  wide as the area, or as tall as its height less TOUR.below px (never less than a third of it), centred across and at
+   *  the area's top, so the legend, the readout and the map controls sit below it. dispW x dispH: the map's display px.
+   *  Returns {scale, panX, panY}. */
+  function tourStripView(cw, ch, dispW, dispH) {
+    const scale = Math.min(cw / dispW, Math.max(ch / 3, ch - TOUR.below) / dispH);
+    return { scale, panX: (cw - dispW * scale) / 2, panY: 0 };
   }
   /** A step's sound as the scan engine's path (SkyCore.ScanPath's interface: take, pending, inputDone, end): its samples, one
    *  per tick, then the end. */
@@ -2952,9 +3038,10 @@
   /** The Sound settings summary of the sky views: a badge for every setting that differs from its default (the
    *  scale, Solo, Mute, Ref tone, Equal loudness off, the artistic halo sound, Vol, the sweep speed). One shows in full;
    *  with several, the first and a count ('+2'), so the toolbar keeps one row, and the others in words for screen
-   *  readers; the title lists them all. s = {scaleMode (omit: no scale setting), noise (omit: no noise setting), solo,
-   *  mute (Sets of components), ref, eq, artistic, vol, vol0, sweep and sweep0 (deg/s; omit: no sweep)}. Returns {html,
-   *  title, n}. */
+   *  readers; the title lists them all. n, the number of settings changed, is what the sky views' summary shows instead
+   *  of the words where they would wrap the toolbar ('Sound settings 2': #moreCount, sky.css). s = {scaleMode (omit: no
+   *  scale setting), noise (omit: no noise setting), solo, mute (Sets of components), ref, eq, artistic, vol, vol0, sweep
+   *  and sweep0 (deg/s; omit: no sweep)}. Returns {html, title, n}. */
   function settingsSummary(s) {
     const b = [], names = (set) => VOICE_ORDER.filter((c) => set.has(c)).map((c) => VOICE_LABELS[c]).join(', ');
     if (s.scaleMode && s.scaleMode !== DEFAULT_SCALE_MODE) b.push({ t: SCALE_BADGE[s.scaleMode], full: 'Scale: ' + SCALE_LABELS[s.scaleMode] });
@@ -3223,9 +3310,9 @@
     lensStepText, lensIndexComp, checkLensing, lensEntries, lensMeta, lensVoiceScales, lensScaleTable, createLensStore, lensGram,
     lensResidualDb, lensRainComp, dbText, lensKnobText, lensSummary, lensKeyHTML,
     // the Field tools (histogram sweeps)
-    HIST_SWEEP, HIST_FIELDS, COND_SWEEPS, checkHist, histKey, findHist, histLevels, hash32, noiseNormal, selectKth, medianOf,
+    HIST_SWEEP, HIST_FIELDS, COND_SWEEPS, LMAX_SITE, CIB_RING, checkHist, histKey, findHist, histLevels, hash32, noiseNormal, selectKth, medianOf,
     histogramOf, noiseHist, histSweepPlan, histSweepSchedule, findCond, condOrder, condScales, condSweepPlan, condSweepSchedule,
-    bandNoiseGain, histFieldFor, statText, histFieldName, histSweepText, condSweepText, fieldSweepSay,
+    bandNoiseGain, histFieldFor, statText, histFieldName, histSweepText, histOpenText, TWIN_NOT_GAUSSIAN, condSweepText, fieldSweepSay,
     // the Field tools (the scale-split chord, Strike)
     CHORD, ringTable, discScan, discPixels, pixelReader, noiseMap, strikeNoiseMap, discMeans, scaleBands, chordSample, symEig3, invSqrtSym3,
     createChordCalibration, chordCalibrate, chordLevels, strikeVoices, strikeChord, strikeAt, pearson, envelopeCorrelations, strikeSource,
@@ -3237,7 +3324,7 @@
     stackInfoText, stackText, stackSay, niceTicks, stackSeries, stackPlotLayout, stackBinAt, stackPlotHTML, stackReadText, stackTableHTML,
     // the Field tools (guided tours)
     TOUR, TOUR_PRESET, TOUR_KINDS, TOURS, tourById, tourPreset, tourCirclePoint, tourArcSamples, tourHopSamples, tourSweepDur, tourPlan,
-    tourNeeds, tourCaption, tourStepText, tourSay, tourFromHash, hashWithTour, tourDockSide, TourPath,
+    tourNeeds, tourMenus, tourCaption, tourStepText, tourSay, tourFromHash, hashWithTour, tourDockSide, tourDockFit, tourStripSide, tourStripView, TourPath,
     ISO226, iso226SPL, equalLoudnessGain, EQ_PHON, EQ_REF_HZ, EQ_CAP_DB,
     HALO_PITCH, massToFreq, HALO_EQ_REF_HZ, haloLoudnessGain, DIST_CUE, distanceCue, EARCON, DEMO_HALO_THETA_DEG, demoHaloIndex,
     // cosmology

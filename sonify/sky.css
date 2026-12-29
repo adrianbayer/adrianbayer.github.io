@@ -319,17 +319,16 @@ body { display: flex; flex-direction: column; min-height: 100vh; min-height: 100
 @media (pointer: coarse) {
   .controls #sweepBtn, .controls #rainBtn, .controls #sweepSel { min-height: 44px; min-width: 44px; }
 }
-/* 1280-1599 px: with Scan, Sweep and Rain the toolbar keeps its one row: each survey's name is a caption under its band
-   pair, as on phones (the row grows by the caption, the groups align at the top), and up to 1365 px the band label
-   reads 'GHz' (the group keeps its full name for screen readers) */
+/* 1280-1599 px: with Scan, Sweep and Rain the toolbar keeps its one row at the height it had without them (40 px): each
+   survey's name is a caption under its band pair, set into the pair's bottom border as a fieldset's legend is (on the
+   toolbar's colour, over the border), so it takes no room of its own; up to 1365 px the band label reads 'GHz' (the
+   group keeps its full name for screen readers) */
 @media (min-width: 1280px) and (max-width: 1599px) {
-  .controls { align-items: flex-start; }
-  .controls .freq-group { display: inline-grid; grid-auto-flow: column; grid-template-rows: auto auto; align-items: start; }
-  .controls .freq-group-label { grid-row: 2; grid-column: 1 / span 2; margin: 2px 0 0; text-align: center; letter-spacing: .02em; }
-  .controls .freq-group:has(> .freq-btn:nth-of-type(3)) .freq-group-label { grid-column: 1 / span 3; }
-  .controls .freq-group:has(> .freq-btn:nth-of-type(4)) .freq-group-label { grid-column: 1 / span 4; }
-  #bandGroup { align-items: flex-start; }
-  #bandGroup > .band-label, #bandGroup > .band-unit, .controls .sky-label { align-self: flex-start; line-height: 26px; }
+  .controls .freq-group { position: relative; }
+  .controls .freq-group-label {
+    position: absolute; left: 50%; top: 100%; z-index: 2; transform: translate(-50%, -50%); margin: 0; padding: 0 4px;
+    line-height: 12px; letter-spacing: .02em; background: var(--bg); pointer-events: none;
+  }
 }
 @media (min-width: 1280px) and (max-width: 1365px) {
   #bandGroup > .band-label { display: none; }
@@ -368,12 +367,19 @@ body { display: flex; flex-direction: column; min-height: 100vh; min-height: 100
   .controls { column-gap: 9px; }
   #compGroup .chip { padding-left: 8px; padding-right: 8px; }
 }
-/* 1280-1699 px: with the sky's controls a Sound settings badge in words would wrap the toolbar, so its badges show as
-   one dot, as the Lensing button's marks (the words stay in the button's title and, as text, for screen readers);
-   wider, they show in full */
+/* the number of settings changed (#moreCount: SkyCore settingsSummary n): not shown, but where the words would wrap the toolbar */
+.more__count { display: none; }
+/* 1280-1699 px: with the sky's controls a Sound settings badge in words would wrap the toolbar, so the button shows how
+   many settings differ from the defaults instead, as a count set on its top edge (it takes no room in the row: 'Sound
+   settings' with a '2'); the words stay in the button's title and, as text, for screen readers; wider (with Field tools
+   from 1800 px), they show in full */
 @media (min-width: 1280px) and (max-width: 1699px) {
-  .controls:has(#skyGroup) #moreChips .badge { font-size: 0; width: 8px; height: 8px; padding: 0; border-color: currentColor; background: currentColor; }
-  .controls:has(#skyGroup) #moreChips .badge + .badge { display: none; }
+  .controls:has(#skyGroup) #moreChips { position: absolute; width: 1px; height: 1px; margin: -1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+  .controls:has(#skyGroup) #moreCount {
+    display: block; position: absolute; top: 0; right: 14px; z-index: 1; transform: translateY(-50%);
+    min-width: 16px; padding: 0 4px; line-height: 12px; font-weight: 600; text-align: center; font-variant-numeric: tabular-nums;
+    color: var(--select-fg); background: var(--text-2); border-color: var(--text-2); pointer-events: none;
+  }
 }
 /* 1280-1439 px: Sweep and Rain a little tighter, so the Lensing button's two marks (kappa and a CMB voice) fit too */
 @media (min-width: 1280px) and (max-width: 1439px) {
@@ -453,14 +459,27 @@ body { display: flex; flex-direction: column; min-height: 100vh; min-height: 100
 /* the top right when the step's path lies under the top left (tourDockPlace in sky.html), the status hint then at the top left */
 .viewport.is-tour-right .tour-dock { left: auto; right: 10px; }
 .viewport.is-tour-right .hint { right: auto; left: 10px; text-align: left; }
-.tour-dock__head { display: flex; align-items: center; gap: var(--sp-2); }
+.tour-dock__head { display: flex; flex-wrap: wrap; align-items: center; gap: 4px var(--sp-2); }   /* (a narrow dock: 'Twin sky' on a line of its own) */
 .tour-dock__step { font-weight: 600; color: var(--text-2); white-space: nowrap; font-variant-numeric: tabular-nums; }
-.tour-dock__bar { display: flex; gap: 3px; flex: 1 1 60px; max-width: 200px; }
+.tour-dock__bar { display: flex; gap: 3px; flex: 1 1 32px; max-width: 200px; }   /* (32 px: on a 360 px phone the head keeps one line, the twin's mark too) */
 .tour-dock__bar > span { flex: 1 1 0; height: 4px; border-radius: 2px; background: var(--surface-3); }
 .tour-dock__bar > span.is-done { background: var(--muted); }
 .tour-dock__bar > span.is-on { background: var(--text); }
 .tour-dock__title { margin: 6px 0 2px; font-weight: 600; }
 .tour-dock__cap { margin: 0; max-height: 9em; overflow-y: auto; overscroll-behavior: contain; color: var(--text-2); }
+/* the caption's cue (tourCapCue in sky.html): while the caption continues below its box (it scrolls within itself), its last
+   line fades and 'more' with a down arrow sits at its bottom right on the dock's colour; scrolled to its end, both go.
+   Neither takes pointer events, so a swipe on the cue scrolls the caption */
+.tour-dock__cap.is-more {
+  -webkit-mask-image: linear-gradient(to bottom, #000 calc(100% - 1.6em), rgba(0, 0, 0, .3));
+  mask-image: linear-gradient(to bottom, #000 calc(100% - 1.6em), rgba(0, 0, 0, .3));
+}
+.tour-dock__more {
+  position: absolute; right: var(--sp-3); z-index: 1; pointer-events: none;
+  padding-left: 1.6em; font-size: var(--fs-12); font-weight: 600; line-height: 1.6; color: var(--text);
+  background: linear-gradient(to right, rgba(17, 22, 42, 0), rgb(17, 22, 42) 1.4em);
+}
+.tour-dock__more[hidden] { display: none; }
 .tour-dock__nav { display: flex; flex-wrap: wrap; gap: 6px; margin-top: var(--sp-2); }
 .tour-dock__nav .btn { min-height: 32px; }
 .tour-dock__nav #tourPlay { font-weight: 600; }
@@ -475,11 +494,42 @@ body { display: flex; flex-direction: column; min-height: 100vh; min-height: 100
 @media (max-width: 480px) {
   .tour-dock__cap { max-height: 6em; }
 }
+/* a desktop whose step's path the dock would cover at every corner and turn of the sky (a short window; tourDockPlace in
+   sky.html): the caption is held to 6em, as on a phone's strip, and scrolls with its cue */
+.viewport.is-tour-compact .tour-dock__cap { max-height: 6em; }
+/* phones and short screens: during a tour the dock leaves the map (tourStrip in sky.html, SkyCore tourStripSide), so it
+   never covers a step's path. In a portrait window it sits in a strip at the top of the view (--tour-strip: the dock's
+   height and its margins, set by the script; the caption is 6em tall there and scrolls within itself, so the strip keeps
+   its height from step to step), with the map's canvases below it, as tall as the whole sky and the 170 px under it
+   (SkyCore TOUR.below); in a landscape window it is
+   a column at the left (--tour-col), the canvases, the legend and the readout to its right, the status line under it
+   (sky.html), and the view the window's height. The whole sky sits at the top of the map's area (SkyCore tourStripView), so the
+   legend, the readout and the map controls are below it. */
+.viewport { --tour-col: min(320px, 40%); }
+.tour-dock__sky {
+  flex: none; margin-left: auto; padding: 0 6px; border-radius: var(--r-pill);
+  font-size: var(--fs-12); font-weight: 600; color: var(--select-fg); background: var(--text-2);
+}
+.viewport.is-tour-top { min-height: calc(var(--tour-strip, 0px) + max(260px, 50vw + 170px)); }   /* the map's area: the whole sky (half the width tall) and TOUR.below under it */
+.viewport.is-tour-top > canvas { top: var(--tour-strip, 0px); height: calc(100% - var(--tour-strip, 0px)); }
+.viewport.is-tour-top .tour-dock__cap { height: 6em; max-height: none; }
+.viewport.is-tour-top .tour-dock__sky[hidden] { display: inline-block !important; visibility: hidden; }   /* its room kept, so the twin's part does not move the map */
+.viewport.is-tour-top .empty { top: calc(50% + var(--tour-strip, 0px) / 2); }
+.viewport.is-tour-left { min-height: max(260px, 100vh); min-height: max(260px, 100svh); }
+.viewport.is-tour-left > canvas { left: calc(var(--tour-col) + 20px); width: calc(100% - var(--tour-col) - 20px); }
+.viewport.is-tour-left .tour-dock { width: var(--tour-col); max-height: calc(100% - 64px); display: flex; flex-direction: column; }
+.viewport.is-tour-left .tour-dock__cap { flex: 0 1 auto; min-height: 3em; max-height: none; }
+.viewport.is-tour-left .mapinfo { left: calc(var(--tour-col) + 30px); max-width: calc(100% - 50px - var(--tour-col) - var(--mapctl-w, 120px)); }
+.viewport.is-tour-left .empty { left: calc(50% + (var(--tour-col) + 20px) / 2); max-width: calc(100% - 60px - var(--tour-col)); }
+/* during a tour (any size) the twin's note gives way to the dock's 'Twin sky' (the step's caption says what the twin is, the
+   readout marks its values 'Twin' and the legend its clusters silent), so it never covers a step's path either */
+.viewport.is-tour .twin-note { display: none; }
 /* 1280-1899 px: with Field tools the toolbar keeps its one row (measured on the Sky Explorer and the Globe with two
    Lensing marks and a Sound settings badge): the band buttons are 32 px wide (their numbers need no more) and the
    buttons at the toolbar's end sit a little tighter; up to 1599 px the band label reads 'GHz', as up to 1365 px; up to
    1365 px the component chips, the sky pair, Scan, Sweep and Rain are tighter still and the groups 7 px apart; at
-   1600-1699 px the groups sit 10 px apart; and to 1799 px the Sound settings badges show as one dot, as up to 1699 px */
+   1600-1699 px the groups sit 10 px apart; and to 1799 px the Sound settings button shows the number of settings
+   changed, as up to 1699 px */
 @media (min-width: 1280px) and (max-width: 1899px) {
   .controls:has(#ftSet) .cgroup--end { gap: var(--sp-1) 4px; }
   .controls:has(#ftSet) .cgroup--end > .btn, .controls:has(#ftSet) .cgroup--end .more > summary { padding-left: 7px; padding-right: 7px; }
@@ -498,7 +548,24 @@ body { display: flex; flex-direction: column; min-height: 100vh; min-height: 100
 @media (min-width: 1600px) and (max-width: 1699px) {
   .controls:has(#ftSet) { column-gap: 10px; }
 }
+/* 1700-1799 px with Field tools: the count, as up to 1699 px (a badge in words, a Mute or Solo of a few voices, would wrap
+   the toolbar with the Lensing marks; the words stay for screen readers and in the title) */
 @media (min-width: 1700px) and (max-width: 1799px) {
-  .controls:has(#ftSet) #moreChips .badge { font-size: 0; width: 8px; height: 8px; padding: 0; border-color: currentColor; background: currentColor; }
-  .controls:has(#ftSet) #moreChips .badge + .badge { display: none; }
+  .controls:has(#ftSet) #moreChips { position: absolute; width: 1px; height: 1px; margin: -1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+  .controls:has(#ftSet) #moreCount {
+    display: block; position: absolute; top: 0; right: 14px; z-index: 1; transform: translateY(-50%);
+    min-width: 16px; padding: 0 4px; line-height: 12px; font-weight: 600; text-align: center; font-variant-numeric: tabular-nums;
+    color: var(--select-fg); background: var(--text-2); border-color: var(--text-2); pointer-events: none;
+  }
 }
+/* from 1800 px with Field tools the button shows its first badge in words: a long one (a Mute or Solo of many voices) is cut
+   short with an ellipsis, so the toolbar keeps its one row with the Lensing marks and a '+N'; the words stay in the
+   button's tooltip and, as text, for screen readers. The room is what the row leaves at its tightest (measured on the Sky
+   Explorer and the Globe: 180 px at 1800 px, 190 px at 1900 px, where the tighter spacing above ends), less 20 px */
+@media (min-width: 1800px) {
+  .controls:has(#ftSet) #moreChips > .badge:first-child { overflow: hidden; text-overflow: ellipsis; max-width: calc(100vw - 1640px); }
+}
+@media (min-width: 1900px) {
+  .controls:has(#ftSet) #moreChips > .badge:first-child { max-width: calc(100vw - 1730px); }
+}
+

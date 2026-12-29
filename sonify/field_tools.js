@@ -22,14 +22,16 @@
    *  its other popovers), onStrike(mode) (Strike turned on or off: the page's scan drops or takes back its voices),
    *  controlRate (the scan's samples per second, SkyAudio.CONTROL_RATE), onTour(id) (optional: Tours' Start; the page runs
    *  the tour)}. Returns {open, close(refocus), isOpen, stop, play(kind, opts), select(o), playing, refresh, state, strikeMode,
-   *  setStrikeMode(mode), strike(sky, opts), scanStrikes(sample), resetStrikes, loadHist, loadStacks, tourMenu(id)}. */
+   *  setStrikeMode(mode), strike(sky, opts), scanStrikes(sample), resetStrikes, loadHist, loadStacks, tourMenu(id), defaults
+   *  (the menus as the page opens, select's form)}. */
   function create(host) {
     const C = host.C, $ = host.$;
     // hist: field_level_hist.json once in; load: its request; busy: the sweep waiting for it; playing: the sweep that
     // sounds ('hist', 'noise' or 'cond'); part: the sky of the part that sounds; picked: the field chosen in the menu (until
     // then the menu follows the first voice on); noise: the white-noise reference per band (SkyCore.noiseHist); sel: the
     // selection the histogram or conditional sweep that sounds plays (sweepSel; another stops it)
-    const st = { hist: null, load: null, busy: null, playing: null, part: null, picked: null, noise: {}, sel: null };
+    // openSet: the histogram's opening note was written (histOpenText) and follows the field until the data are in
+    const st = { hist: null, load: null, busy: null, playing: null, part: null, picked: null, noise: {}, sel: null, openSet: false };
     const BTN = { hist: 'ftHist', noise: 'ftNoise', cond: 'ftCond', stack: 'ftStack', stackNoise: 'ftStackNoise' };
     // the scale chord (Strike): strike: null, 'sky' or 'noise'; cals: each map's calibration (SkyCore.createChordCalibration;
     // a WeakMap by map, so a map the page no longer holds is forgotten); noiseMaps: the white noise per band and voice slot;
@@ -43,6 +45,8 @@
     // plot last drawn)
     Object.assign(st, { stacks: null, stackLoad: null, stackPicked: null, cursor: null, sweep: null, anim: 0, html: null });
     const isStack = (kind) => kind === 'stack' || kind === 'stackNoise';
+    // the menus as the page opens (select's form): the Field menu follows the voices, the stack is the tSZ's
+    const DEFAULTS = Object.freeze({ field: null, pair: $('ftPair').value, stack: null, mbin: $('ftStackMass').value || 'all', units: $('ftStackUnits').value || 'theta200' });
     const frame = typeof requestAnimationFrame === 'function' ? (f) => requestAnimationFrame(f) : (f) => setTimeout(f, 40);
 
     function load() {
@@ -145,7 +149,8 @@
     }
     /** Set the menus (a tour's step, and back at its end): o = {field (the histogram sweep's; null: follow the voices again),
      *  pair (the conditional sweep's), stack (the stack's field; null: the tSZ), mbin, units}, each only if given; a stack
-     *  sweep of another selection stops. Returns the menus as they were (to give back to select). */
+     *  sweep of another selection stops. Returns the menus as they were (to give back to select). A tour's step gives all
+     *  of them: its own over the defaults (DEFAULTS, the menus as the page opens). */
     function select(o) {
       const was = { field: st.picked, pair: $('ftPair').value, stack: st.stackPicked, mbin: $('ftStackMass').value, units: $('ftStackUnits').value };
       if ('field' in o) st.picked = o.field || null;
@@ -303,7 +308,13 @@
       for (const k in SBTN) { const b = $(SBTN[k]), on = st.strike === k; b.classList.toggle('active', on); b.setAttribute('aria-pressed', on); }
       const sn = C.strikeNote({ mode: st.strike, comps: s.comps, world: s.world, band: s.band, last: st.last, loading: st.calBusy > 0 });
       if ($('ftStrikeNote').textContent !== sn) $('ftStrikeNote').textContent = sn;
-      if (!st.hist || !s.meta) return;                       // the notes keep their opening text until the data are in
+      // the notes keep their opening text until the data are in; the histogram's says what the field's twin is (the markup
+      // holds the CMB's, so it is written only for a field whose twin differs, and once written it follows the field)
+      if (!st.hist) {
+        const o = C.histOpenText(f, s.alpha);
+        if (st.openSet || o !== C.histOpenText('dT_cmblens', 0)) { st.openSet = true; if ($('ftHistNote').textContent !== o) $('ftHistNote').textContent = o; }
+      }
+      if (!st.hist || !s.meta) return;
       const r = C.findHist(st.hist, 'real', f, s.band, s.alpha), t = C.findHist(st.hist, 'twin', f, s.band, s.alpha);
       const hp = st.playing === 'hist' || st.playing === 'noise' ? st.part : null;
       const ht = r && t ? C.histSweepText({ comp: f, band: s.band, alpha: s.alpha, real: r, twin: t, noise: C.pixelNoise(s.meta, s.band, C.HIST_SWEEP.noise),
@@ -363,7 +374,7 @@
       if (st.strike) for (const [, m] of strikeMaps()) if (m) calFor(m, false);
       sweepChanged(); stackChanged();
     }
-    return { open, close, isOpen, stop, play, select, refresh, playing: () => st.playing || st.busy, state: st,
+    return { open, close, isOpen, stop, play, select, defaults: DEFAULTS, refresh, playing: () => st.playing || st.busy, state: st,
       strikeMode: () => st.strike, setStrikeMode, strike, scanStrikes, resetStrikes: () => { st.tick = 0; },
       loadHist: load, loadStacks, tourMenu };
   }

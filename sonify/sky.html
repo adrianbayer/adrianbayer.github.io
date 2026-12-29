@@ -42,6 +42,21 @@
 .demo-banner__close { flex: none; min-width: 26px; min-height: 26px; padding: 0; font-size: 17px; line-height: 1; color: var(--text); }
 @media (pointer: coarse) { .demo-banner__close { min-width: 32px; min-height: 32px; } }
 @media (max-width: 740px) { #wrap.is-demo .hint, #wrap.is-tour .hint { top: auto; bottom: calc(var(--mapctl-h) + 20px); } }
+/* the demo on the twin on phones and short screens: the demo's note says what the ring marks and that its sound is off, so
+   the twin's note (above the colour bar) shrinks to its Hear clusters button, its words left to screen readers, and the
+   ringed cluster in the middle of the view stays in sight and under the finger; on a landscape phone the demo's note is
+   wider (three lines), clear of it. Dismissing the demo's note gives the twin's note its words back */
+@media (max-width: 720px), (max-height: 500px) {
+  #wrap.is-demo .twin-note:has(#twinHalo:not([hidden])) > p:first-child,
+  #wrap.is-demo .twin-note:has(#twinHalo:not([hidden])) #twinHaloText {
+    position: absolute; width: 1px; height: 1px; margin: -1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap;
+  }
+  #wrap.is-demo .twin-note:has(#twinHalo:not([hidden])) { padding: 3px; }
+  #wrap.is-demo .twin-note:has(#twinHalo:not([hidden])) .twin-note__row { margin-top: 0; }
+}
+@media (max-height: 500px) and (min-width: 600px) { .demo-banner { max-width: min(560px, calc(100% - 20px)); } }
+/* a tour on a landscape phone (the dock in a column at the left: sky.css .is-tour-left): the status hint under the dock */
+#wrap.is-tour-left .hint { left: 10px; right: auto; top: auto; bottom: 10px; max-width: var(--tour-col); text-align: left; }
 /* the demo's cue: the light ring of the deep links (.cue-ring, site.css), not gold, so it is not one more cluster marker:
    around the cluster to click, then on the band button to press next (the script sizes and places it) */
 .map-cue { position: absolute; left: 0; top: 0; z-index: 2; width: 44px; height: 44px; border-radius: 50%; pointer-events: none; }
@@ -99,9 +114,11 @@
   <!-- the guided tours (Field tools: Tours; sky.html#tour=<id>&step=<n>): the step, its caption, Play step, Back, Next and
        Close (TOUR in the script); hidden until a tour starts. One announcement per step, in #live, after its sound -->
   <div class="tour-dock" id="tourDock" role="region" aria-label="Tour" hidden>
-    <div class="tour-dock__head"><span class="tour-dock__step" id="tourStep">Tour</span><span class="tour-dock__bar" id="tourBar" aria-hidden="true"></span></div>
+    <div class="tour-dock__head"><span class="tour-dock__step" id="tourStep">Tour</span><span class="tour-dock__bar" id="tourBar" aria-hidden="true"></span><span class="tour-dock__sky" id="tourSky" hidden>Twin sky</span></div>
     <p class="tour-dock__title" id="tourTitle"></p>
     <p class="tour-dock__cap" id="tourCaption" tabindex="0"></p>
+    <!-- the caption's cue while it continues below its box (it scrolls within itself): tourCapCue in the script -->
+    <span class="tour-dock__more" id="tourMore" aria-hidden="true" hidden>more &#9662;</span>
     <div class="tour-dock__nav">
       <button class="btn" id="tourPlay" aria-pressed="false" aria-describedby="tourTitle tourCaption" title="Play this step's sound; press again to stop">Play step</button>
       <button class="btn" id="tourBack" aria-keyshortcuts="ArrowLeft" title="The previous step (Left arrow)">Back</button>
@@ -130,7 +147,7 @@
   <div class="cgroup cgroup--end">
     <button class="btn" id="keyBtn" aria-expanded="false" aria-controls="key">Sound key</button>
     <details class="more" id="moreSet">
-      <summary class="btn" id="moreSum">Sound settings <span class="more__chips" id="moreChips"></span></summary>
+      <summary class="btn" id="moreSum">Sound settings <span class="more__chips" id="moreChips"></span><span class="badge more__count" id="moreCount" aria-hidden="true" hidden></span></summary>
       <div class="more__panel" role="group" aria-label="Sound settings">
         <div class="more__head"><span>Sound settings</span><button class="btn" id="moreDone">Done</button></div>
         <span class="clabel" id="voiceLabel">Voices</span>
@@ -333,6 +350,8 @@ const V = {
   meta: null, halos: null, hidx: null, store: null, scales: null,
   dispW: 4096, dispH: 2048,
   scale: 1, minScale: 1, maxScale: 2, panX: 0, panY: 0, cw: 0, ch: 0,
+  // the whole sky's turn in longitude (a fraction of the map's width; a tour step's on a desktop: tourDockPlace), 0 otherwise
+  rot: 0,
   comps: ['dT_cmblens'], band: '143', scaleMode: C.DEFAULT_SCALE_MODE, mapNoise: C.DEFAULT_NOISE,
   layers: {}, mute: new Set(), solo: new Set(),
   dragging: false, moved: false, lastX: 0, lastY: 0, downX: 0, downY: 0, touch: false,
@@ -345,6 +364,7 @@ const V = {
   // tw = {meta, store} of the twin once field_level.json is in; twinHalos: the twin's clusters sound (off by default);
   // lastPoint: the point of the last click notes (a swap crossfades them)
   world: C.DEFAULT_SKY_WORLD, worldWant: C.DEFAULT_SKY_WORLD, tw: null, twLoad: null, twinHalos: false, lastPoint: null,
+  twinFail: null,       // why the twin could not be loaded (the status keeps it until the next choice of a sky), or null
   flLoad: null,         // field_level.json (the twin and the rain read it), fetched once when first needed
   // the sky rain (Rain, off by default): peaks = the peak store once field_level_peaks.bin is in (fetched the first time
   // Rain is turned on); tracker = the rain of the moving ear; rates = its last rates per voice; thinned = the voices the
@@ -357,6 +377,8 @@ const V = {
   // once field_level.json is in (fetched the first time one of its voices is turned on); alpha = the delensing knob;
   // lensBusy = the voice waiting for the index
   lens: null, lensLoad: null, alpha: C.DEFAULT_ALPHA, lensBusy: null,
+  // a tour on a phone: the dock's strip ('top' or 'left': tourStrip), the map beside it; null otherwise
+  strip: null,
 };
 // Field tools (closed, nothing fetched by default): the popover's controller (field_tools.js), once the page is wired
 let FT = null;
@@ -364,9 +386,9 @@ let FT = null;
 // the steps' visits: an older visit's continuation stops), snd (counts the sounds: an older sound's end is ignored), ready
 // (the step's data are in and its preset is set), plan (SkyCore tourPlan), playing ('scan', 'ft' or false), said (the
 // step's one announcement is made), saved (the settings before the tour, given back at its end), data (the files read),
-// draw (the path shown on the map), mark (the hop the ear is at), timer (the gap between parts)
+// draw (the path shown on the map), mark (the hop the ear is at), timer (the gap between parts), part (the part shown)
 const TOUR = { on: false, tour: null, i: 0, seq: 0, snd: 0, ready: false, plan: null, playing: false, said: false, saved: null,
-  data: {}, loads: {}, draw: null, mark: -1, timer: null };
+  data: {}, loads: {}, draw: null, mark: -1, timer: null, part: 0 };
 const canvas = document.getElementById('map'), ctx = canvas.getContext('2d');
 const ov = document.getElementById('overlay'), octx = ov.getContext('2d');
 const $ = (id) => document.getElementById(id);
@@ -374,11 +396,13 @@ const $ = (id) => document.getElementById(id);
 // ============================== geometry / view ==============================
 function pxPerRad() { return V.dispH * V.scale / Math.PI; }
 function recomputeScaleLimits() {
-  V.minScale = Math.min(V.cw / V.dispW, V.ch / V.dispH);   // zoomed out = whole sky fits
+  // zoomed out = whole sky fits (during a tour on a phone: the sky above the legend, the readout and the map controls)
+  V.minScale = V.strip ? C.tourStripView(V.cw, V.ch, V.dispW, V.dispH).scale : Math.min(V.cw / V.dispW, V.ch / V.dispH);
   V.maxScale = Math.max(V.minScale, 2);                    // 2 CSS px per display pixel
 }
 function resize() {
-  const r = $('wrap').getBoundingClientRect(), dpr = window.devicePixelRatio || 1;
+  // the map's box: the view's, or during a tour on a phone the canvases' own, beside the dock's strip (sky.css .is-tour-top, .is-tour-left)
+  const r = V.strip ? canvas.getBoundingClientRect() : $('wrap').getBoundingClientRect(), dpr = window.devicePixelRatio || 1;
   for (const c of [canvas, ov]) { c.width = Math.round(r.width * dpr); c.height = Math.round(r.height * dpr); }
   ctx.setTransform(dpr, 0, 0, dpr, 0, 0); octx.setTransform(dpr, 0, 0, dpr, 0, 0);
   const first = !V.cw;
@@ -394,13 +418,17 @@ function openView(whole) {
   V.scale = !whole && V.cw < V.ch ? Math.min(V.maxScale, V.ch / V.dispH) : V.minScale;
   V.panX = (V.cw - V.dispW * V.scale) / 2;
 }
-/** The map is no wider than the view (the whole sky in a wide box): one copy, centred, no wrap in longitude. */
+/** The map is no wider than the view (the whole sky in a wide box): one copy, centred, no wrap in longitude (but for a
+ *  tour step's turn, V.rot: the copy drawn V.rot of its width to the right, wrapping at its edges). */
 function single() { return V.dispW * V.scale <= V.cw + 0.5; }
+/** The single copy's turn [CSS px]: 0 unless a tour step turns the whole sky (V.rot). */
+function rotPx() { return V.rot && single() ? V.rot * V.dispW * V.scale : 0; }
 function clampView() {
   V.scale = Math.min(V.maxScale, Math.max(V.minScale, V.scale));
   const sW = V.dispW * V.scale, sH = V.dispH * V.scale;
+  if (V.rot && !single()) { V.panX += V.rot * sW; V.rot = 0; }   // zoomed in: the turn becomes a pan (longitude wraps)
   if (single()) V.panX = (V.cw - sW) / 2;
-  if (sH <= V.ch) V.panY = (V.ch - sH) / 2;
+  if (sH <= V.ch) V.panY = V.strip ? 0 : (V.ch - sH) / 2;   // (a tour on a phone: at the top, the legend and controls below)
   else V.panY = Math.min(0, Math.max(V.ch - sH, V.panY));
 }
 /** Screen (CSS px) -> sky. Longitude wraps (one copy: outside it -> null); outside the map in latitude -> null. */
@@ -408,12 +436,13 @@ function screenToSky(sx, sy) {
   const fx = (sx - V.panX) / (V.dispW * V.scale), fy = (sy - V.panY) / (V.dispH * V.scale);
   if (fy < 0 || fy > 1) return null;
   if (single() && (fx < 0 || fx > 1)) return null;
-  return C.imgFracToSky(fx - Math.floor(fx), fy);
+  const f = fx - rotPx() / (V.dispW * V.scale);
+  return C.imgFracToSky(f - Math.floor(f), fy);
 }
 /** Sky -> screen x positions (all wrapped copies on screen; one in the single-copy view) and y. */
 function skyToScreen(theta, phi) {
   const f = C.skyToImgFrac(theta, phi), sW = V.dispW * V.scale, y = V.panY + f.fy * V.dispH * V.scale;
-  if (single()) return { xs: [V.panX + f.fx * sW], y };
+  if (single()) { let x = f.fx * sW + rotPx(); if (x >= sW) x -= sW; return { xs: [V.panX + x], y }; }
   let x = V.panX + f.fx * sW; x -= Math.ceil(x / sW) * sW;
   const xs = []; for (; x < V.cw + sW; x += sW) if (x > -sW) xs.push(x);
   return { xs, y };
@@ -421,7 +450,7 @@ function skyToScreen(theta, phi) {
 /** The left edges [CSS px] of the map copies drawn: one in the single-copy view, else the wrapped copies on screen. */
 function tileXs() {
   const sW = V.dispW * V.scale;
-  if (single()) return [V.panX];
+  if (single()) return rotPx() ? [V.panX + rotPx() - sW, V.panX + rotPx()] : [V.panX];
   let x = V.panX % sW; if (x > 0) x -= sW;
   const out = []; for (; x < V.cw; x += sW) out.push(x);
   return out;
@@ -469,8 +498,8 @@ function updateHint() {
   const missing = V.comps.some((c) => { const f = displayFiles(c); return f && !layerImg(f); });   // (the twin Total has no image)
   const failed = V.comps.map((c) => st.error(c, V.band)).find(Boolean);
   const vm = V.comps.some((c) => !st.isReady(c, V.band));
-  setHint(failed ? 'sky values unavailable: ' + failed.message : V.worldWant !== V.world ? 'loading the ' + V.worldWant + ' sky…'
-    : missing ? 'loading images…' : vm ? 'loading sky values…' : '');
+  setHint(failed ? 'sky values unavailable: ' + failed.message : V.twinFail ? 'twin sky unavailable: ' + V.twinFail   // kept until a sky is chosen again
+    : V.worldWant !== V.world ? 'loading the ' + V.worldWant + ' sky…' : missing ? 'loading images…' : vm ? 'loading sky values…' : '');
 }
 
 // ============================== draw ==============================
@@ -486,7 +515,8 @@ function draw() {
   ctx.imageSmoothingEnabled = true;
   // one component: its classic colour map; overlaid: the dark-centred variants, each in its component's colour,
   // combined by per-channel max ('lighten'), so the composite never washes to white and colour still means data
-  const multi = V.comps.length >= 2, used = new Set();
+  const multi = V.comps.length >= 2, used = new Set(), clip = rotPx() > 0;
+  if (clip) { ctx.save(); ctx.beginPath(); ctx.rect(V.panX, 0, sW, V.ch); ctx.clip(); }   // a turned whole sky: its two parts in its box
   for (const c of DRAW_ORDER) {
     if (V.comps.indexOf(c) < 0) continue;
     const f = displayFiles(c), img = layerImg(f); if (!img) continue;
@@ -498,6 +528,7 @@ function draw() {
   for (const k in V.layers) if (V.layers[k].tint && !used.has(V.layers[k])) V.layers[k].tint = null;   // free unused copies
   ctx.globalCompositeOperation = 'source-over';
   drawHalos(tiles, sW, sH);
+  if (clip) ctx.restore();
   drawOverlay();
   placeDemoCue();
 }
@@ -588,7 +619,7 @@ function niceStep(pxPerDeg) {
 /** The top of the legend and readout box [CSS px in the view], which the theta labels keep clear of (Infinity when
  *  it cannot be measured). */
 function mapinfoTop() {
-  const m = $('mapinfo'), w = $('wrap');
+  const m = $('mapinfo'), w = V.strip ? canvas : $('wrap');     // (the map's box: beside a tour's strip on a phone)
   if (!m || !m.getBoundingClientRect) return Infinity;
   const r = m.getBoundingClientRect(), rw = w.getBoundingClientRect();
   return r.height > 0 && r.height < V.ch * 0.8 ? r.top - rw.top : Infinity;
@@ -659,6 +690,7 @@ function drawSweepPath(pts) {
     }
   };
   octx.save();
+  if (rotPx()) { octx.beginPath(); octx.rect(V.panX, 0, sW, V.ch); octx.clip(); }   // a turned whole sky: in its box
   octx.setLineDash([]); octx.lineWidth = 3; octx.strokeStyle = 'rgba(4, 6, 12, 0.55)'; trace();
   octx.setLineDash([5, 4]); octx.lineWidth = 1.5; octx.strokeStyle = 'rgba(255, 255, 255, 0.8)'; trace();
   octx.restore();
@@ -1085,6 +1117,7 @@ function updateSettingsSummary() {
   const r = C.settingsSummary({ scaleMode: V.scaleMode, mapNoise: V.mapNoise, solo: V.solo, mute: V.mute, ref: audio.state.ref, eq: audio.state.eq,
     artistic: audio.state.artistic, vol: $('vol').value, vol0: V.vol0, sweep: V.sweepDeg, sweep0: C.DEFAULT_SWEEP_DEG });
   $('moreChips').innerHTML = r.html; $('moreSum').title = r.title;
+  $('moreCount').textContent = r.n ? String(r.n) : ''; $('moreCount').hidden = !r.n;   // shown instead of the words at 1280-1699 px (sky.css)
 }
 window.addEventListener('resize', resize);
 
@@ -1174,21 +1207,23 @@ function loadTwin() {
  *  promise, settled once that is done (or another sky was chosen meanwhile, or it failed: V.world says which). */
 function chooseWorld(w) {
   if (C.SKY_WORLDS.indexOf(w) < 0) return Promise.resolve();
-  V.worldWant = w; showWorld();
-  if (w === V.world) return Promise.resolve();
+  V.worldWant = w; V.twinFail = null; showWorld();
+  // the sky shown already (a link's #sky=twin overruled while the twin loads, as by a tour's real-sky step): the address says so
+  if (w === V.world) { fixWorldHash(); return Promise.resolve(); }
   return (w === 'twin' ? loadTwin() : Promise.resolve()).then(() => {
     const st = skyStore(w);
     return Promise.all(V.comps.map((c) => st.request(c, V.band).catch(() => null)));   // a failed map: the status says so
   }).then(() => { if (V.worldWant === w && V.world !== w) applyWorld(w); }, (err) => {
     if (V.worldWant !== w) return;
-    V.worldWant = V.world; showWorld(); setHint('twin sky unavailable: ' + err.message);
+    V.worldWant = V.world; V.twinFail = err.message; showWorld(); setHint('twin sky unavailable: ' + err.message);   // (updateHint keeps it)
+    fixWorldHash();                              // the real sky stays: a #sky=twin link loses its parameter
   });
 }
 function applyWorld(w) {
   V.world = w; updateScales();
   audio.crossfade(V.lastPoint ? samplesAt(V.lastPoint.theta, V.lastPoint.phi) : []);   // the voices sounding: the new sky, before the redraw
   ensureLayers(); draw(); updateNote(); renderKey(); renderLegend(); refreshReadout(); showWorld(); showRain(); showLens(); ftRefresh();
-  writeWorldHash();
+  writeWorldHash(); updateDemoNote();
   if (!TOUR.on) $('live').textContent = w === 'twin' ? 'Twin sky' : 'Real sky';   // (a tour's step says itself, once)
 }
 /** The Sky buttons (the chosen one pressed; busy while it loads), the twin's note and the Total's missing image. */
@@ -1211,6 +1246,7 @@ function showWorld() {
     $('twinNoImg').textContent = noImg[0] === 'dT_cmbunl' ? 'No twin image of the unlensed CMB. You hear the twin CMB minus the twin d.'
       : 'No twin image of the Total. You hear the sum of the twin parts.';
   }
+  $('tourSky').hidden = !(TOUR.on && twin);    // a tour: the dock says it, the twin's note gives way (sky.css)
   if (V.store) updateHint();
 }
 /** The address: #sky=twin on the twin (the other parameters kept), nothing for the real sky; no new history entry. */
@@ -1220,8 +1256,10 @@ function writeWorldHash() {
     window.history.replaceState(null, '', location.pathname + location.search + C.hashWithSkyWorld(location.hash, V.world));
   } catch (e) { /* the address stays as it was */ }
 }
+/** The address, only when it names another sky than the one shown (so an address that is right is not written again). */
+function fixWorldHash() { if (C.hashWithSkyWorld(location.hash, V.world) !== (location.hash || '')) writeWorldHash(); }
 document.querySelectorAll('.sky-btn').forEach((b) => b.addEventListener('click', () => chooseWorld(b.dataset.sky)));
-$('twinHaloBtn').addEventListener('click', () => { V.twinHalos = !V.twinHalos; showWorld(); renderLegend(); renderKey(); refreshReadout(); });
+$('twinHaloBtn').addEventListener('click', () => { V.twinHalos = !V.twinHalos; showWorld(); renderLegend(); renderKey(); refreshReadout(); updateDemoNote(); });
 
 // ============================== the sky rain (Rain) and the sweep ==============================
 // Rain (the toolbar; off by default): while the ear moves (Scan or Sweep), every extremum beyond 3 sigma of the maps on
@@ -1357,7 +1395,10 @@ function lensDb() {
 /** The knob (alpha [0, 1], in steps of 0.05): r(alpha), its scales, image, legend, key, readout and rain follow. */
 function setAlpha(a) {
   if (!(a >= 0 && a <= 1)) return;
+  const was = V.alpha;
   V.alpha = a; lensRebuild(); updateScales();
+  // a sounding residual crossfades to r at the new alpha (XFADE, as at a Real/Twin swap); the other voices play on
+  if (a !== was && V.comps.indexOf('lens_r') >= 0) audio.crossfade(V.lastPoint ? samplesAt(V.lastPoint.theta, V.lastPoint.phi) : [], 0, ['lens_r']);
   ensureLayers(); draw(); renderLegend(); renderKey(); refreshReadout(); showLens(); showRain();
   ftRefresh();
 }
@@ -1420,7 +1461,8 @@ else {
 
 // ============================== the guided tours (Field tools: Tours) ==============================
 // Tours (Field tools: Tours, Start; sky.html#tour=<id>&step=<n>): one per field and one of controls (SkyCore TOURS). A dock
-// at the top left of the map (the top right when the step's path lies under it: tourDockPlace) shows the step (n of N), its
+// at the top left of the map (the top right when the step's path lies under it, and the whole sky turned in longitude when
+// a point of the path would still be covered: tourDockPlace; beside the map on a phone) shows the step (n of N), its
 // title and its caption, Play step, Back, Next (Finish on the last)
 // and Close. A step sets its preset (SkyCore tourPreset: the voices, the band, the sky, the scale and the map noise, Rain,
 // the clusters, the knob, and the settings its sound depends on: no Mute or Solo, no reference tone, equal loudness, the
@@ -1496,6 +1538,9 @@ function tourPreload(plan) {
   return lens.then(() => Promise.all(need.map(([w, cs, b]) => (w === 'twin' ? loadTwin() : Promise.resolve()).then(() => Promise.all(cs.map((c) => skyStore(w).request(c, b)))))))
     .then(() => (plan.preset.rain ? loadPeaks().catch(() => null) : null));
 }
+/** Every Field tools menu as a step has it: its own (SkyCore tourMenus) over the menus' defaults, so Back and Next give the
+ *  same menus whatever step came before. */
+function tourMenusOf(step) { return Object.assign({}, FT.defaults, C.tourMenus(step)); }
 /** The path a part shows on the map. */
 function tourDraw(q) {
   if (!q) return null;
@@ -1518,17 +1563,91 @@ function renderTour(note) {
   $('tourBack').setAttribute('aria-disabled', i === 0 ? 'true' : 'false');
   $('tourNext').textContent = i === n - 1 ? 'Finish' : 'Next';
   $('tourNext').title = i === n - 1 ? 'End the tour and restore your settings' : 'The next step (Right arrow)';
+  tourCapCue();
 }
-/** The dock's corner: the top right (with the status hint moved to the top left) when the step's path, in the whole-sky
- *  view its preset sets, lies under it at the top left (SkyCore tourDockSide); display only. */
-function tourDockPlace() {
-  const w = $('wrap'), pts = [];
-  w.classList.remove('is-tour-right');
-  if (!TOUR.on || !TOUR.plan || TOUR.plan.kind !== 'scan') return;
-  for (const q of TOUR.plan.parts) for (const m of q.draw) { const s = skyToScreen(m.theta, m.phi); for (const x of s.xs) pts.push({ x, y: s.y }); }
-  const d = $('tourDock').getBoundingClientRect(), c = canvas.getBoundingClientRect();
-  w.classList.toggle('is-tour-right', C.tourDockSide(pts, { w: c.width, dw: d.right - c.left, dh: d.bottom - c.top }) === 'right');
+/** The caption's cue (display only): while the caption is longer than its box (it scrolls within itself; on a phone's strip
+ *  it keeps 6em) and not scrolled to its end, its last line fades (sky.css .is-more) and 'more' with a down arrow sits at
+ *  its bottom right; scrolled to the end, both go. The whole caption is in the page for screen readers either way. */
+function tourCapCue() {
+  const c = $('tourCaption'), cue = $('tourMore');
+  if (!c || !cue) return;
+  const more = TOUR.on && typeof c.scrollHeight === 'number' && c.scrollHeight - c.clientHeight - (c.scrollTop || 0) > 2;
+  c.classList.toggle('is-more', more);
+  if (cue.hidden === more) cue.hidden = !more;
+  if (more) cue.style.top = Math.round((c.offsetTop || 0) + c.clientHeight - (cue.offsetHeight || 0)) + 'px';   // shown, then on the caption's last line
 }
+$('tourCaption').addEventListener('scroll', () => tourCapCue(), { passive: true });
+/** The dock's corner and the whole sky's turn for part k of a scan step (display only; a desktop: on a phone the dock is
+ *  off the map). The corner: the top right (with the status hint moved to the top left) when the step's path, in the
+ *  whole-sky view its preset sets, lies under the dock at the top left (SkyCore tourDockSide; a later part keeps the corner
+ *  of the one before). Then, if a point of the part's path (the one the map shows) still lies under the dock, the map
+ *  controls, the colour bar, the readout or a note above it, the other corner, or else the smallest turn of the whole sky
+ *  in longitude that clears them all (SkyCore tourDockFit; V.rot), so every hop and every arc point is in view; if no turn
+ *  does (a short window), the dock's caption is held to 6em (it scrolls, with its cue: sky.css .is-tour-compact) and the
+ *  fit is made again with the shorter dock. */
+function tourDockPlace(k) {
+  const w = $('wrap'), was = { right: w.classList.contains('is-tour-right'), rot: V.rot };
+  w.classList.remove('is-tour-right', 'is-tour-compact'); V.rot = 0;
+  k = k || 0;
+  if (TOUR.on && !V.strip && TOUR.plan && TOUR.plan.kind === 'scan' && TOUR.plan.parts[k]) {
+    const pts = [], c = canvas.getBoundingClientRect();
+    for (const q of TOUR.plan.parts) for (const m of q.draw) { const s = skyToScreen(m.theta, m.phi); for (const x of s.xs) pts.push({ x, y: s.y }); }
+    const dockBox = () => { const d = $('tourDock').getBoundingClientRect(); return { x0: d.left - c.left, y0: d.top - c.top, x1: d.right - c.left, y1: d.bottom - c.top }; };
+    let d = dockBox(), side = k > 0 ? (was.right ? 'right' : 'left') : C.tourDockSide(pts, { w: c.width, dw: d.x1, dh: d.y1 });
+    if (single()) {
+      const fx = TOUR.plan.parts[k].draw.map((m) => C.skyToImgFrac(m.theta, m.phi)), boxes = tourBoxes(c);
+      const fitWith = (dock) => C.tourDockFit(fx, { x0: V.panX, y0: V.panY, w: V.dispW * V.scale, h: V.dispH * V.scale, vw: V.cw, side, keep: k > 0, boxes, dock });
+      let fit = fitWith(d);
+      if (fit.hidden) {
+        w.classList.add('is-tour-compact'); d = dockBox();
+        const f2 = fitWith(d);
+        if (f2.hidden < fit.hidden) fit = f2; else w.classList.remove('is-tour-compact');
+      }
+      side = fit.side; V.rot = fit.rot;
+    }
+    w.classList.toggle('is-tour-right', side === 'right');
+  }
+  if (V.rot !== was.rot) draw();
+}
+/** The boxes on the map a tour's path keeps clear of (tourDockPlace), in the map's px: the map controls, the colour bar, the
+ *  readout and the notes above it, as they are shown (a hidden one, or one with no box, is none). */
+function tourBoxes(c) {
+  const els = [document.querySelector ? document.querySelector('.mapctl') : null].concat(['legend', 'readout', 'rainNote', 'strikeMapNote', 'twinNoImg'].map($));
+  const out = [];
+  for (const el of els) {
+    if (!el || el.hidden) continue;
+    const r = el.getBoundingClientRect();
+    if (r.width > 0 && r.height > 0) out.push({ x0: r.left - c.left, y0: r.top - c.top, x1: r.right - c.left, y1: r.bottom - c.top });
+  }
+  return out;
+}
+// phones and short screens (sky.css's phone layout): during a tour the dock leaves the map (SkyCore tourStripSide)
+const PHONE_LAYOUT = window.matchMedia ? window.matchMedia('(max-width: 720px), (max-height: 500px)') : null;
+/** The dock's strip on a phone: 'top' in a portrait window (the dock above the map; the view grows by --tour-strip, the
+ *  dock's height and its margins), 'left' in a landscape one (a column beside the map), none on a desktop or when no tour
+ *  is on; the whole sky then sits at the top of the map's area (V.strip: SkyCore tourStripView), so nothing covers a
+ *  step's path. Display only; the map follows its new box. */
+function tourStrip() {
+  const w = $('wrap'), was = V.strip;
+  const side = TOUR.on ? C.tourStripSide({ phone: !!(PHONE_LAYOUT && PHONE_LAYOUT.matches), w: window.innerWidth, h: window.innerHeight }) : null;
+  w.classList.toggle('is-tour-top', side === 'top'); w.classList.toggle('is-tour-left', side === 'left');
+  if (side) { w.classList.remove('is-tour-right', 'is-tour-compact'); V.rot = 0; }   // (a phone: the dock is off the map, the sky not turned)
+  tourStripSize(side);
+  V.strip = side;
+  if (side !== was) { if (V.viewMode !== 'user') V.viewMode = 'whole'; resize(); if (side) showMap(); }
+  showWorld();                                   // the dock's 'Twin sky' (a tour on the twin) or none
+}
+/** The top strip's height: the dock's, with its margins (10 px above it, 10 px to the map). */
+function tourStripSize(side) {
+  const w = $('wrap');
+  if (!w.style || !w.style.setProperty) return;
+  if (side !== 'top') { w.style.removeProperty('--tour-strip'); return; }
+  const h = Math.ceil($('tourDock').getBoundingClientRect().height + 20) + 'px';
+  if (w.style.getPropertyValue('--tour-strip') !== h) w.style.setProperty('--tour-strip', h);
+}
+if (PHONE_LAYOUT && PHONE_LAYOUT.addEventListener) PHONE_LAYOUT.addEventListener('change', () => { if (TOUR.on) tourStrip(); });
+window.addEventListener('resize', () => { if (TOUR.on) { tourStrip(); if (TOUR.ready) tourDockPlace(TOUR.part); } });   // a phone turned: the other strip; a desktop: the path in view
+if (typeof ResizeObserver === 'function') new ResizeObserver(() => { if (V.strip === 'top') tourStripSize('top'); tourCapCue(); }).observe($('tourDock'));
 /** The address of the step (or none: id null), the other parameters kept. */
 function writeTourHash(id, step) {
   try {
@@ -1553,7 +1672,8 @@ function tourStart(id, i, play) {
   $('tourDock').hidden = false; $('wrap').classList.add('is-tour');
   if (play) audio.ensure();                      // the press starts the audio
   tourGo(i, play);
-  if (play) $('tourPlay').focus();
+  tourStrip();                                   // a phone: the dock beside the map, the map in view
+  if (play) $('tourPlay').focus(V.strip ? { preventScroll: true } : undefined);
 }
 /** Go to step i: its address, its preset, its data; then its sound (play) or, from a link, its announcement. */
 function tourGo(i, play) {
@@ -1567,9 +1687,10 @@ function tourGo(i, play) {
   Promise.all(C.tourNeeds(step).map(tourLoad)).then(() => {
     if (seq !== TOUR.seq) return null;
     TOUR.plan = C.tourPlan(step, TOUR.data.tours, SkyAudio.CONTROL_RATE);
+    FT.select(tourMenusOf(step));                  // the step's menus, as Play step sets them
     return tourApply(TOUR.plan.preset).then(() => tourPreload(TOUR.plan)).then(() => {
       if (seq !== TOUR.seq) return;
-      TOUR.ready = true; TOUR.draw = tourDraw(TOUR.plan.parts[0]); drawOverlay(); renderTour(); tourDockPlace();
+      TOUR.ready = true; TOUR.part = 0; TOUR.draw = tourDraw(TOUR.plan.parts[0]); drawOverlay(); renderTour(); tourDockPlace(0);
       if (play) tourPlay(); else tourSayOnce(false);
     });
   }).catch((err) => {
@@ -1589,9 +1710,8 @@ function tourPlay() {
     if (seq !== TOUR.seq || snd !== TOUR.snd) return;
     V.earRadius = plan.preset.radius / 60 * C.DEG;
     if (plan.kind === 'scan') { tourPart(seq, snd, 0); return; }
-    const k = plan.kind, sel = k === 'stack' || k === 'stackNoise' ? { stack: step.play.field, mbin: 'all', units: 'theta200' }
-      : k === 'cond' ? { pair: step.play.pair } : { field: step.play.field };
-    FT.select(sel);
+    const k = plan.kind;
+    FT.select(tourMenusOf(step));
     FT.play(k, { toggle: false, quiet: true, onEnd: () => tourSoundEnded(snd, true), onStop: () => tourSoundEnded(snd, false) });
   }).catch((err) => { if (snd === TOUR.snd) { tourSoundEnded(snd, false); setHint('tour unavailable: ' + err.message); } });
 }
@@ -1606,7 +1726,8 @@ function tourPart(seq, snd, k) {
     if (V.path) { V.path.queue.length = 0; V.path.end(); }
     const path = new C.TourPath(q.samples);
     V.sweep = path; V.tracker.reset(); V.rates = {}; V.target = null; V.ear = q.samples[0];
-    TOUR.draw = tourDraw(q); TOUR.mark = q.kind === 'hops' ? 0 : -1;
+    TOUR.draw = tourDraw(q); TOUR.mark = q.kind === 'hops' ? 0 : -1; TOUR.part = k;
+    tourDockPlace(k);                              // this part's path in view (the dock's corner, the sky's turn)
     if (FT) FT.resetStrikes();
     const hold = q.kind === 'hops' ? q.samples.length / q.draw.length : 0;
     let n = 0;
@@ -1655,7 +1776,8 @@ function tourClose(refocus) {
   if (!TOUR.on) return;
   tourStopSound();
   TOUR.seq++; TOUR.on = false; TOUR.ready = false; TOUR.plan = null; TOUR.draw = null;
-  $('tourDock').hidden = true; $('wrap').classList.remove('is-tour', 'is-tour-right');
+  $('tourDock').hidden = true; $('wrap').classList.remove('is-tour', 'is-tour-right', 'is-tour-compact'); V.rot = 0;   // the sky as it was, not turned
+  tourStrip();                                   // (a phone: the map has the whole view again)
   writeTourHash(null);
   const s = TOUR.saved; TOUR.saved = null; TOUR.tour = null;
   if (s) tourRestore(s);
@@ -1687,6 +1809,12 @@ const DEMO = (() => {
   return v === 'cluster' ? v : null;
 })();
 const DEMO_NOTE = "The paper's cluster demo: click the ringed cluster, then try 217 and 353 GHz.";
+// on the twin (sky.html#demo=cluster&sky=twin) the note adds that the ring marks the real sky's cluster
+const DEMO_TWIN = " On the twin the ringed cluster is the real sky's: its sound is off, and the tSZ under it is the twin's.";
+const DEMO_TWIN_HEARD = " On the twin the ringed cluster is the real sky's, and the tSZ under it is the twin's.";
+function demoNoteText() { return V.world !== 'twin' ? DEMO_NOTE : DEMO_NOTE + (clustersSilent() ? DEMO_TWIN : DEMO_TWIN_HEARD); }
+/** The demo's note follows the sky (and Hear clusters on the twin). */
+function updateDemoNote() { if (V.demoOn && $('demoNoteText').textContent !== demoNoteText()) $('demoNoteText').textContent = demoNoteText(); }
 function demoView() {
   const H = V.halos, i = V.demoHalo;
   V.scale = V.maxScale;
@@ -1695,7 +1823,7 @@ function demoView() {
 }
 function setDemoNote(on) {
   $('demoNote').hidden = !on; $('wrap').classList.toggle('is-demo', on);
-  $('demoNoteText').textContent = on ? DEMO_NOTE : '';     // a status region: announced when it appears
+  $('demoNoteText').textContent = on ? demoNoteText() : '';     // a status region: announced when it appears
   V.demoOn = on; updateDemoCue();                           // dismissing the note ends the cues too
 }
 $('demoNoteClose').addEventListener('click', () => { setDemoNote(false); canvas.focus({ preventScroll: true }); });

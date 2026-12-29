@@ -95,7 +95,7 @@
   <div class="cgroup cgroup--end">
     <button class="btn" id="keyBtn" aria-expanded="false" aria-controls="key">Sound key</button>
     <details class="more" id="moreSet">
-      <summary class="btn" id="moreSum">Sound settings <span class="more__chips" id="moreChips"></span></summary>
+      <summary class="btn" id="moreSum">Sound settings <span class="more__chips" id="moreChips"></span><span class="badge more__count" id="moreCount" aria-hidden="true" hidden></span></summary>
       <div class="more__panel" role="group" aria-label="Sound settings">
         <div class="more__head"><span>Sound settings</span><button class="btn" id="moreDone">Done</button></div>
         <span class="clabel" id="voiceLabel">Voices</span>
@@ -308,6 +308,7 @@ const V = {
   // tw = {meta, store} of the twin once field_level.json is in; twinHalos: the twin's clusters sound (off by default);
   // lastPoint: the point of the last click notes (a swap crossfades them)
   world: C.DEFAULT_SKY_WORLD, worldWant: C.DEFAULT_SKY_WORLD, tw: null, twLoad: null, twinHalos: false, lastPoint: null,
+  twinFail: null,       // why the twin could not be loaded (the status keeps it until the next choice of a sky), or null
   flLoad: null,         // field_level.json (the twin and the rain read it), fetched once when first needed
   // the sky rain (Rain, off by default): peaks = the peak store once field_level_peaks.bin is in (fetched the first time
   // Rain is turned on); tracker = the rain of the moving ear; rates = its last rates per voice; thinned = the voices the
@@ -358,8 +359,8 @@ function updateHint() {
   const missing = V.comps.some((c) => { const f = displayFiles(c); return f && !layerImg(f); });   // (the twin Total has no image)
   const failed = V.comps.map((c) => st.error(c, V.band)).find(Boolean);
   const vm = V.comps.some((c) => !st.isReady(c, V.band));
-  setHint(failed ? 'sky values unavailable: ' + failed.message : V.worldWant !== V.world ? 'loading the ' + V.worldWant + ' sky…'
-    : missing ? 'loading images…' : vm ? 'loading sky values…' : '');
+  setHint(failed ? 'sky values unavailable: ' + failed.message : V.twinFail ? 'twin sky unavailable: ' + V.twinFail   // kept until a sky is chosen again
+    : V.worldWant !== V.world ? 'loading the ' + V.worldWant + ' sky…' : missing ? 'loading images…' : vm ? 'loading sky values…' : '');
 }
 let texCanvas, texCtx, skyTexture, tintCanvas;
 /** The globe's texture: one component in its classic colour map; overlaid, the dark-centred variants, each in its
@@ -859,6 +860,7 @@ function updateSettingsSummary() {
   const r = C.settingsSummary({ scaleMode: V.scaleMode, mapNoise: V.mapNoise, solo: V.solo, mute: V.mute, ref: audio.state.ref, eq: audio.state.eq,
     artistic: audio.state.artistic, vol: $('vol').value, vol0: V.vol0, sweep: V.sweepDeg, sweep0: C.DEFAULT_SWEEP_DEG });
   $('moreChips').innerHTML = r.html; $('moreSum').title = r.title;
+  $('moreCount').textContent = r.n ? String(r.n) : ''; $('moreCount').hidden = !r.n;   // shown instead of the words at 1280-1699 px (sky.css)
 }
 function buildBandButtons() {
   const g = $('bandGroup'), groups = {};
@@ -1055,14 +1057,15 @@ function loadTwin() {
 /** Choose a sky: it is shown and heard once its index and the value maps of the voices on are in (or failed). */
 function chooseWorld(w) {
   if (C.SKY_WORLDS.indexOf(w) < 0) return;
-  V.worldWant = w; showWorld();
-  if (w === V.world) return;
+  V.worldWant = w; V.twinFail = null; showWorld();
+  if (w === V.world) { fixWorldHash(); return; }     // the sky shown already: the address says so
   (w === 'twin' ? loadTwin() : Promise.resolve()).then(() => {
     const st = skyStore(w);
     return Promise.all(V.comps.map((c) => st.request(c, V.band).catch(() => null)));   // a failed map: the status says so
   }).then(() => { if (V.worldWant === w && V.world !== w) applyWorld(w); }, (err) => {
     if (V.worldWant !== w) return;
-    V.worldWant = V.world; showWorld(); setHint('twin sky unavailable: ' + err.message);
+    V.worldWant = V.world; V.twinFail = err.message; showWorld(); setHint('twin sky unavailable: ' + err.message);   // (updateHint keeps it)
+    fixWorldHash();                              // the real sky stays: a #sky=twin link loses its parameter
   });
 }
 function applyWorld(w) {
@@ -1101,6 +1104,8 @@ function writeWorldHash() {
     window.history.replaceState(null, '', location.pathname + location.search + C.hashWithSkyWorld(location.hash, V.world));
   } catch (e) { /* the address stays as it was */ }
 }
+/** The address, only when it names another sky than the one shown (so an address that is right is not written again). */
+function fixWorldHash() { if (C.hashWithSkyWorld(location.hash, V.world) !== (location.hash || '')) writeWorldHash(); }
 // ============================== the sky rain (Rain) and the sweep ==============================
 // Rain (the toolbar; off by default): while the ear moves (Scan or Sweep), every extremum beyond 3 sigma of the maps on
 // that the path passes within the rain radius (the cluster pick radius, PICK_PX, at the globe's centre at this zoom) plays
@@ -1271,7 +1276,10 @@ function lensDb() {
 /** The knob (alpha [0, 1], in steps of 0.05): r(alpha), its scales, image, legend, key, readout and rain follow. */
 function setAlpha(a) {
   if (!(a >= 0 && a <= 1)) return;
+  const was = V.alpha;
   V.alpha = a; lensRebuild(); updateScales();
+  // a sounding residual crossfades to r at the new alpha (XFADE, as at a Real/Twin swap); the other voices play on
+  if (a !== was && V.comps.indexOf('lens_r') >= 0) audio.crossfade(V.lastPoint ? samplesAt(V.lastPoint.theta, V.lastPoint.phi) : [], 0, ['lens_r']);
   ensureLayers(); composite(); renderLegend(); renderKey(); refreshReadout(); showLens(); showRain();
   ftRefresh();
 }
