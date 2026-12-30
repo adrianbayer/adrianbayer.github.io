@@ -315,7 +315,7 @@ function refreshLayers() {
   const rows = shell && V.meta ? C.legendRows(V.meta, [V.voice], null) : [];
   let html = C.legendHTML(rows, { dim: V.shell === 'dim', icon: 'dot',
     clusters: halos ? (narrow() ? (TW ? 'clusters (FoF)' : 'clusters') : TW ? 'clusters: FoF haloes, about 200 times fewer than a full simulation (bigger = heavier, dimmer = farther)' : 'clusters (bigger = heavier, dimmer = farther)') : '' });   // phones: short (the Sound key says it)
-  if (lrgs) html += '<div class="legend__row legend__row--note"><span class="dot-ico" aria-hidden="true"></span>LRGs: observed positions; the digital twin\'s velocities, red approaching, blue receding</div>';
+  if (lrgs) html += '<div class="legend__row legend__row--note"><span class="dot-ico" aria-hidden="true"></span>LRGs: observed positions; the digital twin\'s velocities, blue approaching, red receding</div>';
   $('legend').innerHTML = html; $('legend').hidden = !html;
   $('empty').hidden = shell || halos || lrgs || !haloGroup;
 }
@@ -374,7 +374,7 @@ function recolourHalos() {
 
 // ============================== the DESI digital twin's LRGs (the LRGs button; TW only) ==============================
 /** galaxies.json and galaxies.bin, once: decoded (SkyCore decodeGalaxies) and drawn as one Points object at the chi of their
- *  observed redshifts (red approaching, blue receding: the kSZ map's colours). */
+ *  observed redshifts (blue approaching, red receding: the usual Doppler colours). */
 function loadLrgs() {
   if (!V.lrgLoad) {
     V.lrgLoad = fetch(BASE + 'galaxies.json').then((r) => { if (!r.ok) throw new Error('galaxies.json HTTP ' + r.status); return r.json(); })
@@ -391,7 +391,7 @@ function buildLrgs() {
   let lo = Infinity, hi = 0;
   for (let i = 0; i < G.n; i++) {
     V.galLocal.set(C.skyToVec(G.theta[i] * C.DEG, G.phi[i] * C.DEG, G.chi[i] / UNIT_MPC), 3 * i);
-    col.set(G.vr[i] < 0 ? [1.0, 0.43, 0.35] : [0.43, 0.67, 1.0], 3 * i);
+    col.set(G.vr[i] < 0 ? [0.43, 0.67, 1.0] : [1.0, 0.43, 0.35], 3 * i);
     lo = Math.min(lo, G.chi[i]); hi = Math.max(hi, G.chi[i]);
   }
   pos.set(V.galLocal); V.galChi = { chiMin: lo, chiMax: hi };

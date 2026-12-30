@@ -872,8 +872,8 @@ function loadLrgs() {
   }
   return V.lrgLoad;
 }
-/** The LRG layer: one dot per galaxy on a 2048 x 1024 equirectangular canvas, red approaching and blue receding (the kSZ
- *  map's colours: an approaching galaxy's gas is a kSZ increment). Display only. */
+/** The LRG layer: one dot per galaxy on a 2048 x 1024 equirectangular canvas, blue approaching and red receding (the usual
+ *  Doppler colours). Display only. */
 function lrgLayer(G) {
   const c = document.createElement('canvas'), w = 2048, h = 1024; c.width = w; c.height = h;
   const x = c.getContext('2d');
@@ -881,7 +881,7 @@ function lrgLayer(G) {
   const px = (i) => [Math.floor(G.phi[i] / 360 * w), Math.floor(G.theta[i] / 180 * h)];
   x.fillStyle = 'rgba(4, 6, 12, 0.7)';                       // a dark edge first, so a dot reads over any colour map
   for (let i = 0; i < G.n; i++) { const p = px(i); x.fillRect(p[0], p[1], 2, 2); }
-  for (const [col, sel] of [['#ff6e5a', (v) => v < 0], ['#6eaaff', (v) => v >= 0]]) {
+  for (const [col, sel] of [['#6eaaff', (v) => v < 0], ['#ff6e5a', (v) => v >= 0]]) {
     x.fillStyle = col;
     for (let i = 0; i < G.n; i++) if (sel(G.vr[i])) { const p = px(i); x.fillRect(p[0], p[1], 1, 1); }
   }
@@ -1355,7 +1355,7 @@ function renderLegend() {
     : V.surrogateHalos ? 'original-sky clusters' : 'original-sky clusters (silent)')
     : TW ? (PHONE && PHONE.matches ? 'clusters (FoF)' : 'clusters: FoF haloes, about 200 times fewer than a full simulation') : PHONE && PHONE.matches ? 'clusters' : 'clusters (bigger = heavier)';
   let html = V.meta ? C.legendHTML(C.legendRows(skyMeta(), V.comps, V.band), { clusters: cl }) : '';
-  if (TW && V.showLrg && V.gal) html += '<div class="legend__row legend__row--note"><span class="dot-ico" aria-hidden="true"></span>LRGs (the ACT overlap): observed positions; the digital twin\'s velocities, red approaching, blue receding</div>';
+  if (TW && V.showLrg && V.gal) html += '<div class="legend__row legend__row--note"><span class="dot-ico" aria-hidden="true"></span>LRGs (the ACT overlap): observed positions; the digital twin\'s velocities, blue approaching, red receding</div>';
   $('legend').innerHTML = html; $('legend').hidden = !html;
 }
 const KEY_CLOSE = '<button class="btn key__close" id="keyClose" aria-label="Close the Sound key" title="Close (Esc)">&times;</button>';

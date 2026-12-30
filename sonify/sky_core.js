@@ -3773,7 +3773,7 @@
       (lc ? 'A click near one plays a ' : 'A click near one, or the moving ear passing one (at most one every ' + LRG.minGapMs + ' ms), plays a ') +
       Math.round(LRG.dur * 1000) + ' ms glide from the kSZ register\'s centre, by the kSZ\'s sign: <b>up</b> for an approaching galaxy, <b>down</b> for a receding ' +
       'one, ' + LRG.glideSt + ' semitones at ' + K_SIGMA + ' times the rms' + (t.lrg.vrms ? ' (' + Math.round(K_SIGMA * t.lrg.vrms) + ' km/s)' : '') +
-      '; one level' + (lc ? ', from its direction (HRTF)' : '') + '. Red dots approach, blue recede (the kSZ map\'s colours).</p>' : '';
+      '; one level' + (lc ? ', from its direction (HRTF)' : '') + '. Blue dots approach, red recede (the usual Doppler colours).</p>' : '';
     const f = '<h3>Coordinates and data</h3><p>Equatorial ICRS (RA, Dec): ' + (t.view === 'globe' ? 'north is up; seen from outside, RA increases to the right. '
       : lc ? 'seen from inside, the sky is the mirror image of the globe view, as the sky seen from Earth is (with north up, RA increases to the left; the map and the globe, seen from outside, have it increase to the right). '
         : 'Dec = +90° at the top, RA increases to the right (the mirror of the usual sky chart, as everywhere on this site). ') +

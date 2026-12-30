@@ -743,8 +743,8 @@ function announce(sky, samples, halo, strikes, lrg) {
 }
 // ------------------------------ the DESI digital twin's LRGs (the LRGs button; TW only) ------------------------------
 let lrgPts = null;
-/** galaxies.json and galaxies.bin, once: decoded (SkyCore decodeGalaxies), indexed and drawn as one Points object (red
- *  approaching, blue receding: the kSZ map's colours). */
+/** galaxies.json and galaxies.bin, once: decoded (SkyCore decodeGalaxies), indexed and drawn as one Points object (blue
+ *  approaching, red receding: the usual Doppler colours). */
 function loadLrgs() {
   if (!V.lrgLoad) {
     V.lrgLoad = fetch(BASE + 'galaxies.json').then((r) => { if (!r.ok) throw new Error('galaxies.json HTTP ' + r.status); return r.json(); })
@@ -759,7 +759,7 @@ function buildLrgs() {
   const G = V.gal, pos = new Float32Array(3 * G.n), col = new Float32Array(3 * G.n);
   for (let i = 0; i < G.n; i++) {
     pos.set(C.skyToVec(G.theta[i] * C.DEG, G.phi[i] * C.DEG, 1.002), 3 * i);
-    col.set(G.vr[i] < 0 ? [1.0, 0.43, 0.35] : [0.43, 0.67, 1.0], 3 * i);
+    col.set(G.vr[i] < 0 ? [0.43, 0.67, 1.0] : [1.0, 0.43, 0.35], 3 * i);
   }
   const g = new THREE.BufferGeometry();
   g.setAttribute('position', new THREE.BufferAttribute(pos, 3)); g.setAttribute('color', new THREE.BufferAttribute(col, 3));
@@ -1065,7 +1065,7 @@ function renderLegend() {
     : V.surrogateHalos ? 'original-sky clusters' : 'original-sky clusters (silent)')
     : TW ? (PHONE && PHONE.matches ? 'clusters (FoF)' : 'clusters: FoF haloes, about 200 times fewer than a full simulation') : PHONE && PHONE.matches ? 'clusters' : 'clusters (bigger = heavier)';
   let html = V.meta ? C.legendHTML(C.legendRows(skyMeta(), V.comps, V.band), { clusters: cl }) : '';
-  if (TW && V.showLrg && V.gal) html += '<div class="legend__row legend__row--note"><span class="dot-ico" aria-hidden="true"></span>LRGs (the ACT overlap): observed positions; the digital twin\'s velocities, red approaching, blue receding</div>';
+  if (TW && V.showLrg && V.gal) html += '<div class="legend__row legend__row--note"><span class="dot-ico" aria-hidden="true"></span>LRGs (the ACT overlap): observed positions; the digital twin\'s velocities, blue approaching, red receding</div>';
   $('legend').innerHTML = html; $('legend').hidden = !html;
 }
 function updateSettingsSummary() {
