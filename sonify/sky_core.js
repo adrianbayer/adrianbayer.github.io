@@ -2363,8 +2363,9 @@
   // lensing) and one of controls (the CMB and white noise), 3 to 6 steps each. A step sets a preset (the voices, the band,
   // the sky, the scale, Rain, the knob, the clusters and the ear's radius: tourPreset) and plays one sound of at most about
   // 10 s (TOUR.maxDur): a rule-made path of field_level_tours.json played as a scan (an arc of one of its great circles, or
-  // hops from point to point), on one sky or more in turn, or one of the Field tools' sweeps (tourPlan). Its caption says
-  // what plays, by its rule, what to listen for and what the sound measures, with numbers only from the site's data files
+  // hops from point to point), on one sky or more in turn, or one of the Field tools' sweeps (tourPlan). Its caption starts
+  // with one plain sentence on what to listen for (its lead), then says what plays, by its rule; what the sound measures,
+  // the step's numbers, comes after, under the dock's 'more' (tourCaptionParts), with numbers only from the site's data files
   // (tourCaption: sky_img.json, field_level.json, field_level_hist.json, field_level_stacks.json, field_level_tours.json).
   // Every tour has a step where the contrast is absent, and its caption says so (null: true, 'No contrast'). The tours add
   // no statistic of their own: their sounds are the voices, Rain and the Field tools' sweeps. Time along an arc is the angle
@@ -2414,234 +2415,276 @@
    *  ({kind: 'scan', parts: [{path (an id of field_level_tours.json), from, to [deg along a great circle], speed [deg/s]
    *  or n (the first n hop points), hop [s], world, band, comps, alpha}]} or a Field tools sweep {kind: 'hist', 'noise',
    *  'cond', 'stack' or 'stackNoise', field, pair}), null (the contrast is absent), needs (the data files of its caption:
-   *  'tours', 'hist', 'stacks', 'fl'), cap(D) (D = {meta, fl, hist, stacks, tours}: the caption)}]}. */
+   *  'tours', 'hist', 'stacks', 'fl'), lead (the caption's first sentence: what to listen for, in words, no numbers),
+   *  cap(D) (D = {meta, fl, hist, stacks, tours}: {text: what plays, by its rule; more: the step's numbers, the dock's
+   *  'more'})}]}. */
   const TOURS = Object.freeze([
     { id: 'tsz', name: 'tSZ', title: 'tSZ tour', steps: [
       { title: 'Clusters, then the surrogate', set: { comps: ['dT_tsz'], band: '143' }, needs: ['tours'],
         play: { kind: 'scan', parts: [{ path: 'hops_top_haloes', n: 8, world: 'real' }, { path: 'hops_top_haloes', n: 8, world: 'surrogate' }] },
+        lead: 'Listen for the lowest note at full loudness at each cluster, then for the surrogate’s own notes at the same places.',
         cap: (D) => {
           const p = tourPathById(D.tours, 'hops_top_haloes').points.slice(0, 8), e = findMap(D.meta, 'dT_tsz', '143');
-          return 'The 8 most massive clusters (log M ' + p[0].log_mass.toFixed(2) + ' to ' + p[7].log_mass.toFixed(2) + ', by descending mass), ' +
-            TOUR.hop + ' s each, then the same 8 places on the surrogate. At 143 GHz each is a deep tSZ decrement: all 8 sit at the value map’s lower clip, ' +
-            signedFix(e.vmin, 2) + ' µK, so each plays the lowest note at full loudness, and the halo sound rings. The surrogate has the same spectra but no clusters at these places: ' +
-            'there its notes are the surrogate’s own fluctuations, and the halo sound is off.';
+          return { text: 'The 8 most massive clusters at 143 GHz, ' + TOUR.hop + ' s each, then the same 8 places on the surrogate. Each is a deep tSZ decrement, with the halo sound. ' +
+              'The surrogate has the same spectra but no clusters there, and no halo sound.',
+            more: 'Their masses, in descending order: log M ' + p[0].log_mass.toFixed(2) + ' to ' + p[7].log_mass.toFixed(2) + '. All 8 sit at the value map’s lower clip, ' + signedFix(e.vmin, 2) + ' µK.' };
         } },
       { title: 'The histogram, original then surrogate', set: { comps: ['dT_tsz'], band: '143' }, needs: ['hist'],
         play: { kind: 'hist', field: 'dT_tsz' },
+        lead: 'Listen for a glide that stays near the floor for most of its length, then for the surrogate’s symmetric swell.',
         cap: (D) => {
           const r = tourHist(D, 'real', 'dT_tsz', '143'), t = tourHist(D, 'surrogate', 'dT_tsz', '143'), nb = r.counts.length;
           const k = Math.max(0, Math.min(nb - 1, Math.floor((0 - r.h_min) / r.dh))), pl = histSweepPlan(r, 'dT_tsz');
           const j = pl.db.findIndex((x) => x > -40), t40 = (HIST_SWEEP.dur * j / (pl.db.length - 1)).toFixed(1);
-          return 'How much of the sky has each tSZ value at 143 GHz: ' + HIST_SWEEP.dur + ' s from the lowest value to the highest, loudness the sky’s share, ' +
-            'then the surrogate’s. Original: ' + tourMoments(r) + ', ' + (r.frac_above_plus3 > 0 ? tourPct(r.frac_above_plus3) : 'nothing') + ' above +3σ. The glide starts at the ' +
-            'deepest decrement, ' + statText(r.h_min) + 'σ, and stays below −40 dB for ' + t40 + ' s; the bin of the empty sky, ' + tourPct(r.counts[k] / r.n) + ' of it, is its last ' +
-            Math.round(1000 * HIST_SWEEP.dur * (nb - k) / nb) + ' ms. Surrogate: ' + tourMoments(t) + ', a symmetric swell.';
+          return { text: 'How much of the sky has each tSZ value at 143 GHz: ' + HIST_SWEEP.dur + ' s from the lowest value to the highest, loudness the sky’s share, ' +
+              'then the surrogate’s. The original starts at the deepest decrement and ends at the empty sky.',
+            more: 'Original: ' + tourMoments(r) + ', ' + (r.frac_above_plus3 > 0 ? tourPct(r.frac_above_plus3) : 'nothing') + ' above +3σ. The glide starts at ' + statText(r.h_min) +
+              'σ and stays below −40 dB for ' + t40 + ' s; the bin of the empty sky, ' + tourPct(r.counts[k] / r.n) + ' of it, is its last ' +
+              Math.round(1000 * HIST_SWEEP.dur * (nb - k) / nb) + ' ms. Surrogate: ' + tourMoments(t) + ', a symmetric swell.' };
         } },
       { title: 'At 217 GHz: the tSZ null', set: { comps: ['dT_tsz'], band: '217' }, needs: ['tours'],
         play: { kind: 'scan', parts: [{ path: 'hops_top_haloes', n: 8, world: 'real' }] },
+        lead: 'Listen for a much quieter tSZ voice at the same clusters, while the halo sound still rings.',
         cap: (D) => {
           const e = findMap(D.meta, 'dT_tsz', '217'), sn = pixelNoise(D.meta, '217', 'so_baseline'), sc = voiceScales(D.meta, 'dT_tsz', '217', 'map', 'so_baseline');
           const a = voiceAmp(e.vmin - sc.centre, e.median_uK - sc.centre, sc.sigmaRef);
-          return 'The same 8 clusters at 217 GHz, where g(ν) is near zero. The tSZ’s σ there is ' + tourMicroK(e.sigma_uK) + ', against ' + tourMicroK(sn) +
-            ' of SO-like noise in one pixel, which sets the voice’s loudness: even at the map’s lower clip, ' + signedFix(e.vmin, 3) + ' µK, where all 8 sit, the voice plays ' +
-            Math.abs(20 * Math.log10(a)).toFixed(1) + ' dB under full loudness. The halo sound still rings at each.';
+          return { text: 'The same 8 clusters at 217 GHz, where g(ν) is near zero. The SO-like noise of one pixel sets the voice’s loudness, ' +
+              'and here the tSZ lies far below it.',
+            more: 'The tSZ’s σ there is ' + tourMicroK(e.sigma_uK) + ', against ' + tourMicroK(sn) + ' of SO-like noise in one pixel. Even at the map’s lower clip, ' +
+              signedFix(e.vmin, 3) + ' µK, where all 8 sit, the voice plays ' + Math.abs(20 * Math.log10(a)).toFixed(1) + ' dB under full loudness.' };
         } },
       { title: 'At 353 GHz: increments', set: { comps: ['dT_tsz'], band: '353' }, needs: ['tours'],
         play: { kind: 'scan', parts: [{ path: 'hops_top_haloes', n: 8, world: 'real' }] },
+        lead: 'Listen for the highest note at full loudness at each cluster, the opposite of the first step.',
         cap: (D) => {
           const e = findMap(D.meta, 'dT_tsz', '353');
-          return 'The same 8 clusters at 353 GHz, above the null: g(ν) > 0, so each cluster is an increment. All 8 sit at the value map’s upper clip, ' + signedFix(e.vmax, 2) +
-            ' µK, so each plays the highest note at full loudness. The tSZ’s σ is ' + tourMicroK(e.sigma_uK) + ' here and ' + tourMicroK(tourSigma(D.meta, 'dT_tsz', '143')) +
-            ' at 143 GHz; each map plays on its own σ.';
+          return { text: 'The same 8 clusters at 353 GHz, above the null: g(ν) > 0, so each cluster is an increment. Each map plays on its own σ.',
+            more: 'All 8 sit at the value map’s upper clip, ' + signedFix(e.vmax, 2) + ' µK. The tSZ’s σ is ' + tourMicroK(e.sigma_uK) + ' here and ' +
+              tourMicroK(tourSigma(D.meta, 'dT_tsz', '143')) + ' at 143 GHz.' };
         } },
       { title: 'Stacked at the haloes, then at random', set: { comps: ['dT_tsz'], band: '143' }, needs: ['stacks'],
         play: { kind: 'stack', field: 'dT_tsz' },
+        lead: 'Listen for a loud low note that rises as the rings move outwards, then for a quiet one at random positions.',
         cap: (D) => {
           const h = tourStack(D, 'dT_tsz', '143', 'real', 'haloes'), r = tourStack(D, 'dT_tsz', '143', 'real', 'randoms');
-          return 'The tSZ at 143 GHz averaged in rings around all 3000 haloes, ' + STACK.dur + ' s from the centre to 5 θ200c, then around 3000 random positions: ' +
-            'pitch is the profile, loudness its S/N. Inner bin: ' + tourInner(D, 'dT_tsz', h) + ' at the haloes, ' + tourInner(D, 'dT_tsz', r) +
-            ' at the random positions, the reference (' + tourPte(r) + ').';
+          return { text: 'The tSZ at 143 GHz averaged in rings around all 3000 haloes, ' + STACK.dur + ' s from the centre to 5 θ200c, then around 3000 random positions, the reference. ' +
+              'Pitch is the profile, loudness its signal-to-noise ratio.',
+            more: 'Inner bin: ' + tourInner(D, 'dT_tsz', h) + ' at the haloes, ' + tourInner(D, 'dT_tsz', r) + ' at the random positions (' + tourPte(r) + ').' };
         } },
       { title: 'The same stack on the surrogate', null: true, set: { comps: ['dT_tsz'], band: '143', world: 'surrogate' }, needs: ['stacks'],
         play: { kind: 'stack', field: 'dT_tsz' },
+        lead: 'No contrast here: listen for the same quiet notes at the haloes and at the random positions.',
         cap: (D) => {
           const h = tourStack(D, 'dT_tsz', '143', 'surrogate', 'haloes'), r = tourStack(D, 'dT_tsz', '143', 'surrogate', 'randoms');
-          return 'No contrast here: the same stack on the surrogate, whose tSZ has the same spectrum but no clusters at the haloes: ' + pmText(h.inner[0], h.inner[1], ' µK') +
-            ' at the haloes (' + tourPte(h) + ') and ' + pmText(r.inner[0], r.inner[1], ' µK') + ' at the random positions (' + tourPte(r) + '), both consistent with zero.';
+          return { text: 'The same stack on the surrogate, whose tSZ has the same spectrum but no clusters at the haloes. Both stacks are consistent with zero.',
+            more: 'Inner bin: ' + pmText(h.inner[0], h.inner[1], ' µK') + ' at the haloes (' + tourPte(h) + ') and ' + pmText(r.inner[0], r.inner[1], ' µK') + ' at the random positions (' + tourPte(r) + ').' };
         } },
     ] },
     { id: 'ksz', name: 'kSZ', title: 'kSZ tour', steps: [
       { title: 'Two fast clusters, then the surrogate', set: { comps: ['dT_ksz'] }, needs: ['tours'],
         play: { kind: 'scan', parts: [{ path: 'hops_ksz_pair', hop: 1.5, world: 'real' }, { path: 'hops_ksz_pair', hop: 1.5, world: 'surrogate' }] },
+        lead: 'Listen for the highest note, then the lowest, then for the surrogate’s own notes at the same places.',
         cap: (D) => {
           const [a, b] = tourPathById(D.tours, 'hops_ksz_pair').points, e = findMap(D.meta, 'dT_ksz', null);
-          return 'Of the 300 most massive clusters, the fastest approaching (v_los ' + signedFix(a.v_los_kms, 1) + ' km/s) and the fastest receding (' +
-            signedFix(b.v_los_kms, 1) + ' km/s; the catalogue’s velocities, simulation only), 1.5 s each, then the same places on the surrogate. Approaching is hot, receding cold: ' +
-            'both sit at the value map’s clips, ' + signedFix(e.vmax, 2) + ' µK and ' + signedFix(e.vmin, 2) + ' µK, its highest and lowest notes (within 0.25 θ200c of their ' +
-            'centres ' + signedFix(a.ksz_inner_bgsub_uK, 1) + ' µK and ' + signedFix(b.ksz_inner_bgsub_uK, 1) + ' µK). The surrogate’s kSZ has no relation to them.';
+          return { text: 'Of the 300 most massive clusters, the fastest approaching and the fastest receding (the catalogue’s velocities, simulation only), 1.5 s each, then the same places ' +
+              'on the surrogate. Approaching is hot, receding cold. The surrogate’s kSZ has no relation to them.',
+            more: 'Their velocities: v_los ' + signedFix(a.v_los_kms, 1) + ' km/s and ' + signedFix(b.v_los_kms, 1) + ' km/s. Both sit at the value map’s clips, ' + signedFix(e.vmax, 2) +
+              ' µK and ' + signedFix(e.vmin, 2) + ' µK (within 0.25 θ200c of their centres ' + signedFix(a.ksz_inner_bgsub_uK, 1) + ' µK and ' + signedFix(b.ksz_inner_bgsub_uK, 1) + ' µK).' };
         } },
       { title: 'The histogram, original then surrogate', set: { comps: ['dT_ksz'] }, needs: ['hist'],
         play: { kind: 'hist', field: 'dT_ksz' },
+        lead: 'Listen for a narrow swell in a glide that is quiet for most of its range, then for the surrogate’s Gaussian swell.',
         cap: (D) => {
           const r = tourHist(D, 'real', 'dT_ksz', null), t = tourHist(D, 'surrogate', 'dT_ksz', null);
-          return 'How much of the sky has each kSZ value, ' + HIST_SWEEP.dur + ' s from the lowest to the highest, then the surrogate’s. Original: ' + tourMoments(r) +
-            ', with tails out to ' + statText(r.h_min) + 'σ and ' + statText(r.h_max, true) + 'σ, the hot and cold clusters: a narrow swell, the glide quiet for most of its range. ' +
-            'Surrogate: ' + tourMoments(t) + ', a Gaussian swell, its ends at ' + statText(t.h_min) + 'σ and ' + statText(t.h_max, true) + 'σ.';
+          return { text: 'How much of the sky has each kSZ value, ' + HIST_SWEEP.dur + ' s from the lowest to the highest, then the surrogate’s. The original’s long tails are the hot and cold clusters.',
+            more: 'Original: ' + tourMoments(r) + ', with tails out to ' + statText(r.h_min) + 'σ and ' + statText(r.h_max, true) + 'σ. Surrogate: ' + tourMoments(t) + ', its ends at ' +
+              statText(t.h_min) + 'σ and ' + statText(t.h_max, true) + 'σ.' };
         } },
       { title: 'The kSZ spread given the tSZ', set: { comps: ['dT_ksz'] }, needs: ['hist'],
         play: { kind: 'cond', pair: 'ksz_tsz143' },
+        lead: 'Listen for the band of noise growing wider and louder into the deepest tSZ, then for the surrogate’s steady band.',
         cap: (D) => {
           const pc = findCond(D.hist, 'ksz_tsz143'), o = condOrder(pc.real), a = o[0], b = o[o.length - 1];
           const ab = (t, k) => statText(t[k][a]) + 'σ to ' + statText(t[k][b]) + 'σ';
-          return 'One voice walks the tSZ at 143 GHz from its shallowest sixteenth of the sky to its deepest, where the clusters are; a band of noise plays the kSZ’s ' +
-            'spread there, its width and loudness the spread. Original: from ' + ab(pc.real, 'std_h') + '. Surrogate: from ' + ab(pc.surrogate, 'std_h') + ', flat, as for any Gaussian pair ' +
-            '(prediction for the original sky ' + ab(pc.real, 'gauss_std_h') + ').';
+          return { text: 'One voice walks the tSZ at 143 GHz from its shallowest sixteenth of the sky to its deepest, where the clusters are. A band of noise plays the kSZ’s ' +
+              'spread there, in its width and loudness.',
+            more: 'Original: from ' + ab(pc.real, 'std_h') + '. Surrogate: from ' + ab(pc.surrogate, 'std_h') + ', flat, as for any Gaussian pair. The Gaussian prediction for the original sky: ' +
+              ab(pc.real, 'gauss_std_h') + '.' };
         } },
       { title: 'The velocity-signed stack', set: { comps: ['dT_ksz'] }, needs: ['stacks'],
         play: { kind: 'stack', field: 'dT_ksz_signed' },
+        lead: 'Listen for a loud high note that falls as the rings move outwards, then for a quiet one at random positions.',
         cap: (D) => {
           const h = tourStack(D, 'dT_ksz_signed', null, 'real', 'haloes'), r = tourStack(D, 'dT_ksz_signed', null, 'real', 'randoms');
           const f = D.stacks.vlos.sign_check.fractions;
-          return 'Each halo’s kSZ times −sign(v_los), using its true line-of-sight velocity (simulation only), stacked around all 3000 haloes, then around random ' +
-            'positions. Cold receding and hot approaching haloes now add: ' + tourInner(D, 'dT_ksz_signed', h) + ' at the haloes, ' + tourInner(D, 'dT_ksz_signed', r) +
-            ' at the random positions. The kSZ has the sign of −v_los at ' + tourPct(f['real:haloes'].frac_centre) + ' of the halo centres.';
+          return { text: 'Each halo’s kSZ times −sign(v_los), using its true line-of-sight velocity (simulation only), stacked around all 3000 haloes, then around random ' +
+              'positions. Cold receding and hot approaching haloes now add.',
+            more: 'Inner bin: ' + tourInner(D, 'dT_ksz_signed', h) + ' at the haloes, ' + tourInner(D, 'dT_ksz_signed', r) + ' at the random positions. The kSZ has the sign of −v_los at ' +
+              tourPct(f['real:haloes'].frac_centre) + ' of the halo centres.' };
         } },
       { title: 'The same stack on the surrogate', null: true, set: { comps: ['dT_ksz'], world: 'surrogate' }, needs: ['stacks'],
         play: { kind: 'stack', field: 'dT_ksz_signed' },
+        lead: 'No contrast here: listen for the same quiet notes at the haloes and at the random positions.',
         cap: (D) => {
           const h = tourStack(D, 'dT_ksz_signed', null, 'surrogate', 'haloes'), r = tourStack(D, 'dT_ksz_signed', null, 'surrogate', 'randoms');
           const f = D.stacks.vlos.sign_check.fractions;
-          return 'No contrast here: the same velocity-signed stack on the surrogate, whose kSZ has the same spectrum but no relation to the haloes or their velocities: ' +
-            pmText(h.inner[0], h.inner[1], ' µK') + ' at the haloes (' + tourPte(h) + ') and ' + pmText(r.inner[0], r.inner[1], ' µK') + ' at the random positions (' + tourPte(r) +
-            '), both consistent with zero. The signs agree at ' + tourPct(f['surrogate:haloes'].frac_centre) + ' of the centres, as a coin would.';
+          return { text: 'The same velocity-signed stack on the surrogate, whose kSZ has the same spectrum but no relation to the haloes or their velocities. Both stacks are consistent ' +
+              'with zero.',
+            more: 'Inner bin: ' + pmText(h.inner[0], h.inner[1], ' µK') + ' at the haloes (' + tourPte(h) + ') and ' + pmText(r.inner[0], r.inner[1], ' µK') + ' at the random positions (' +
+              tourPte(r) + '). The signs agree at ' + tourPct(f['surrogate:haloes'].frac_centre) + ' of the centres, as a coin would.' };
         } },
     ] },
     { id: 'cib', name: 'CIB', title: 'CIB tour', steps: [
       { title: '143 and 353 GHz on one scale', set: { comps: ['dT_cib'], scale: 'component', halos: false }, needs: ['tours'],
         play: { kind: 'scan', parts: [{ path: 'gc_seed2', from: 0, to: 27, speed: 6, band: '143' }, { path: 'gc_seed2', from: 0, to: 27, speed: 6, band: '353' }] },
+        lead: 'Listen for the second pass, in the higher band, playing wider in pitch and louder than the first.',
         cap: (D) => {
           const sc = componentScales(D.meta, 'component').dT_cib;
-          return 'A random great circle (seed 2), its first 27° at 6°/s, at 143 GHz, then at 353 GHz, on one physical scale for the CIB’s bands (pitch ±' + HALF_RANGE_ST +
-            ' semitones at ±' + tourMicroK(sc.pitchScale) + ', loudness full at ' + tourMicroK(K_SIGMA * sc.sigmaRef) + ' from the empty sky). The CIB’s σ is ' +
-            tourMicroK(tourSigma(D.meta, 'dT_cib', '143')) + ' at 143 GHz and ' + tourMicroK(tourSigma(D.meta, 'dT_cib', '353')) + ' at 353 GHz, so the second pass plays wider and louder.';
+          return { text: 'A random great circle (seed 2), its first 27° at 6°/s, at 143 GHz, then at 353 GHz, on one physical scale for the CIB’s bands. ' +
+              'The CIB is much brighter at 353 GHz.',
+            more: 'The scale: pitch ±' + HALF_RANGE_ST + ' semitones at ±' + tourMicroK(sc.pitchScale) + ', loudness full at ' + tourMicroK(K_SIGMA * sc.sigmaRef) + ' from the empty sky. The CIB’s σ is ' +
+              tourMicroK(tourSigma(D.meta, 'dT_cib', '143')) + ' at 143 GHz and ' + tourMicroK(tourSigma(D.meta, 'dT_cib', '353')) + ' at 353 GHz.' };
         } },
       { title: 'Rain at 353 GHz, then the surrogate', set: { comps: ['dT_cib'], band: '353', rain: true, halos: false, radius: 60 }, needs: ['fl'],
         play: { kind: 'scan', parts: [{ path: 'gc_seed2', from: 0, to: 27, speed: 6, world: 'real' }, { path: 'gc_seed2', from: 0, to: 27, speed: 6, world: 'surrogate' }] },
+        lead: 'Listen for nearly all high grains on the original sky, then for a mix of high and low grains on the surrogate.',
         cap: (D) => {
           const r = findPeakCatalogue(D.fl, 'real', 'dT_cib', '353'), t = findPeakCatalogue(D.fl, 'surrogate', 'dT_cib', '353');
-          return 'The same arc with Rain on (radius 60′, the clusters hidden): each extremum beyond 3σ that the ear passes plays a short grain, high for a maximum, low for a ' +
-            'minimum, then the same on the surrogate. Of the CIB’s ' + r.count + ' such extrema at 353 GHz on the original sky, ' + r.n_max + ' are maxima, the bright dusty galaxies; ' +
-            'the other ' + (r.count - r.n_max) + ', the low grains, are ' + CIB_RING + '. The surrogate has ' + t.n_max + ' maxima and ' + t.n_min + ' minima.';
+          return { text: 'The same arc with Rain on (radius 60′, the clusters hidden): each extremum beyond 3σ that the ear passes plays a short grain, high for a maximum, low for a ' +
+              'minimum. Then the same on the surrogate.',
+            more: 'Of the CIB’s ' + r.count + ' such extrema at 353 GHz on the original sky, ' + r.n_max + ' are maxima, the bright dusty galaxies; the other ' + (r.count - r.n_max) + ', the low grains, are ' + CIB_RING +
+              '. The surrogate has ' + t.n_max + ' maxima and ' + t.n_min + ' minima.' };
         } },
       { title: 'The histogram at 353 GHz', set: { comps: ['dT_cib'], band: '353' }, needs: ['hist'],
         play: { kind: 'hist', field: 'dT_cib' },
+        lead: 'Listen for an early swell and a long, high, quiet tail, then for the surrogate’s symmetric swell.',
         cap: (D) => {
           const r = tourHist(D, 'real', 'dT_cib', '353'), t = tourHist(D, 'surrogate', 'dT_cib', '353'), pl = histSweepPlan(r, 'dT_cib');
           let j = 0; for (let i = 1; i < pl.db.length; i++) if (pl.db[i] > pl.db[j]) j = i;
-          return 'How much of the sky has each CIB value at 353 GHz, then the surrogate’s. Original: ' + tourMoments(r) + ', from ' + statText(r.h_min) + 'σ to ' + statText(r.h_max, true) +
-            'σ: the swell of the bulk peaks ' + (HIST_SWEEP.dur * j / (pl.db.length - 1)).toFixed(1) + ' s in, then the glide goes on, high and quiet, through the tail of bright sources. ' +
-            'Its quiet start, the values below −3σ, is ' + CIB_RING + '. Surrogate: ' + tourMoments(t) + ', a symmetric swell.';
+          return { text: 'How much of the sky has each CIB value at 353 GHz, then the surrogate’s. On the original sky the glide’s long tail is the bright sources.',
+            more: 'Original: ' + tourMoments(r) + ', from ' + statText(r.h_min) + 'σ to ' + statText(r.h_max, true) + 'σ: the swell of the bulk peaks ' + (HIST_SWEEP.dur * j / (pl.db.length - 1)).toFixed(1) +
+              ' s in. Its quiet start, the values below −3σ, is ' + CIB_RING + '. Surrogate: ' + tourMoments(t) + ', a symmetric swell.' };
         } },
       { title: 'The CIB mean given the tSZ', set: { comps: ['dT_cib'], band: '353' }, needs: ['hist'],
         play: { kind: 'cond', pair: 'cib_tsz353' },
+        lead: 'Listen for the tone rising with the tSZ on both skies, and for its wider climb on the original sky.',
         cap: (D) => {
           const pc = findCond(D.hist, 'cib_tsz353'), o = condOrder(pc.real), a = o[0], b = o[o.length - 1];
           const ab = (t, k) => statText(t[k][a], true) + 'σ to ' + statText(t[k][b], true) + 'σ';
-          return 'One voice walks the tSZ at 353 GHz towards its highest increments in sixteenths of the sky; a tone plays the CIB’s mean there. Original: from ' + ab(pc.real, 'mean_h') +
-            ', where the Gaussian prediction from the pixel correlation r = ' + statText(pc.real.r, true) + ' gives ' + ab(pc.real, 'gauss_mean_h') + '. Surrogate: from ' + ab(pc.surrogate, 'mean_h') +
-            ', on its own Gaussian prediction (' + ab(pc.surrogate, 'gauss_mean_h') + '), the straight line all the spectra fix.';
+          return { text: 'One voice walks the tSZ at 353 GHz towards its highest increments in sixteenths of the sky; a tone plays the CIB’s mean there. ' +
+              'The surrogate follows its own Gaussian prediction.',
+            more: 'Original: from ' + ab(pc.real, 'mean_h') + ', where the Gaussian prediction from the pixel correlation r = ' + statText(pc.real.r, true) + ' gives ' + ab(pc.real, 'gauss_mean_h') +
+              '. Surrogate: from ' + ab(pc.surrogate, 'mean_h') + ', on its own Gaussian prediction (' + ab(pc.surrogate, 'gauss_mean_h') + '), the straight line all the spectra fix.' };
         } },
       { title: 'At 217 GHz the CIB fills the null', set: { comps: ['T_tot'], band: '217' }, needs: ['stacks'],
         play: { kind: 'stack', field: 'T_tot' },
+        lead: 'Listen for a loud high note at the haloes, at the tSZ’s null, then for a quiet one at random positions.',
         cap: (D) => {
           const h = tourStack(D, 'T_tot', '217', 'real', 'haloes'), r = tourStack(D, 'T_tot', '217', 'real', 'randoms');
           const z = tourStack(D, 'dT_tsz', '217', 'real', 'haloes'), c = tourStack(D, 'dT_cib', '217', 'real', 'haloes');
-          return 'The Total at 217 GHz, the tSZ’s null, stacked around the haloes, then random positions: ' + tourInner(D, 'T_tot', h) + ' at the haloes, where the tSZ alone gives ' +
-            pmText(z.inner[0], z.inner[1], ' µK') + ' and the CIB ' + pmText(c.inner[0], c.inner[1], ' µK') + ': the haloes’ dusty galaxies fill the null, in this simulation’s CIB model. ' +
-            'At random positions ' + pmText(r.inner[0], r.inner[1], ' µK') + ' (' + tourPte(r) + ').';
+          return { text: 'The Total at 217 GHz, the tSZ’s null, stacked around the haloes, then random positions. The haloes’ dusty galaxies fill the null, in this simulation’s CIB model.',
+            more: 'Inner bin: ' + tourInner(D, 'T_tot', h) + ' at the haloes, where the tSZ alone gives ' + pmText(z.inner[0], z.inner[1], ' µK') + ' and the CIB ' +
+              pmText(c.inner[0], c.inner[1], ' µK') + '. At random positions ' + pmText(r.inner[0], r.inner[1], ' µK') + ' (' + tourPte(r) + ').' };
         } },
       { title: 'The CIB stack on the surrogate', null: true, set: { comps: ['dT_cib'], band: '353', world: 'surrogate' }, needs: ['stacks'],
         play: { kind: 'stack', field: 'dT_cib' },
+        lead: 'No contrast here: listen for the same quiet notes at the haloes and at the random positions.',
         cap: (D) => {
           const h = tourStack(D, 'dT_cib', '353', 'surrogate', 'haloes'), r = tourStack(D, 'dT_cib', '353', 'surrogate', 'randoms'), k = tourStack(D, 'dT_cib', '353', 'real', 'haloes');
-          return 'No contrast here: the CIB at 353 GHz on the surrogate, stacked around the haloes, then random positions: ' + pmText(h.inner[0], h.inner[1], ' µK') + ' (' + tourPte(h) +
-            ') and ' + pmText(r.inner[0], r.inner[1], ' µK') + ' (' + tourPte(r) + '), both consistent with zero. On the original sky the haloes give ' + pmText(k.inner[0], k.inner[1], ' µK') +
-            ': a correlation with the catalogue, which the surrogate’s random phases break.';
+          return { text: 'The CIB at 353 GHz on the surrogate, stacked around the haloes, then random positions. Both are consistent with zero: the surrogate’s random phases ' +
+              'break the original sky’s correlation with the catalogue.',
+            more: 'Inner bin: ' + pmText(h.inner[0], h.inner[1], ' µK') + ' (' + tourPte(h) + ') and ' + pmText(r.inner[0], r.inner[1], ' µK') + ' (' + tourPte(r) +
+              '). On the original sky the haloes give ' + pmText(k.inner[0], k.inner[1], ' µK') + '.' };
         } },
     ] },
     { id: 'lens', name: 'Lensing', title: 'Lensing tour', steps: [
       { title: 'Lensed, then unlensed', set: { comps: ['dT_cmblens'], halos: false }, needs: ['tours', 'fl'],
         play: { kind: 'scan', parts: [{ path: 'gc_seed1', from: 0, to: 27, speed: 6, comps: ['dT_cmblens'] }, { path: 'gc_seed1', from: 0, to: 27, speed: 6, comps: ['dT_cmbunl'] }] },
+        lead: 'Listen for small shifts of pitch between the two passes: lensing moves the CMB only a little.',
         cap: (D) => {
           const q = D.fl.lensing.rms.rms_uK_512, sc = voiceScales(D.meta, 'dT_cmblens', '143', 'map', 'so_baseline');
-          return 'A random great circle (seed 1), its first 27° at 6°/s, the clusters hidden, with the lensed CMB, then the unlensed CMB: delensed with the true κ (simulation only), on the lensed ' +
-            'CMB’s scale (±' + HALF_RANGE_ST + ' semitones at ±' + tourMicroK(sc.pitchScale) + '). They differ by the lensing signal d, rms ' + tourMicroK(q.d) + ' against the unlensed CMB’s ' +
-            tourMicroK(q.T_unl) + ': about ' + (HALF_RANGE_ST * q.d / sc.pitchScale).toFixed(2) + ' semitones of pitch.';
+          return { text: 'A random great circle (seed 1), its first 27° at 6°/s, the clusters hidden: the lensed CMB, then the unlensed CMB, delensed with the true κ (simulation only), ' +
+              'on the lensed CMB’s scale. They differ by the lensing signal d.',
+            more: 'The scale: ±' + HALF_RANGE_ST + ' semitones at ±' + tourMicroK(sc.pitchScale) + '. The rms of d is ' + tourMicroK(q.d) + ', against the unlensed CMB’s ' +
+              tourMicroK(q.T_unl) + ': about ' + (HALF_RANGE_ST * q.d / sc.pitchScale).toFixed(2) + ' semitones of pitch.' };
         } },
       { title: 'The lensing signal, flat to steep', set: { comps: ['lens_d'], halos: false }, needs: ['tours'],
         play: { kind: 'scan', parts: [{ path: 'hops_lens_steps_real', hop: 0.3, world: 'real' }, { path: 'hops_lens_steps_surrogate', hop: 0.3, world: 'surrogate' }] },
+        lead: 'Listen for the notes ranging wider as the gradient steepens, then for no such change on the surrogate.',
         cap: (D) => {
           const r = tourPathById(D.tours, 'hops_lens_steps_real'), t = tourPathById(D.tours, 'hops_lens_steps_surrogate');
           const a = (p) => p.lens_d_rms_by_bin_uK[0] + ' to ' + p.lens_d_rms_by_bin_uK[p.lens_d_rms_by_bin_uK.length - 1] + ' µK (' + dbText(p.lens_d_rms_last_over_first_dB) + ')';
-          return 'The lensing signal d at one seeded pixel of each sixteenth of the sky by the unlensed CMB’s gradient, from the flattest to the steepest, 0.3 s each, then the same ' +
-            'rule on the surrogate. Lensing moves the CMB along its gradient, so over each sixteenth the rms of d rises from ' + a(r) + ' on the original sky; on the surrogate, whose d does not ' +
-            'follow its CMB, from ' + a(t) + '. Each note is one pixel of that spread.';
+          return { text: 'The lensing signal d at one seeded pixel of each sixteenth of the sky by the unlensed CMB’s gradient, from the flattest to the steepest, 0.3 s each, then the same ' +
+              'rule on the surrogate. Lensing moves the CMB along its gradient; the surrogate’s d does not follow its CMB.',
+            more: 'Each note is one pixel of a spread: over each sixteenth the rms of d rises from ' + a(r) + ' on the original sky, and on the surrogate from ' + a(t) + '.' };
         } },
       { title: 'The delensing knob', set: { comps: ['lens_r'], halos: false }, needs: ['fl'],
         play: { kind: 'scan', parts: [0, 0.5, 1].map((alpha) => ({ path: 'gc_seed1', from: 0, to: 18, speed: 6, alpha })) },
+        lead: 'Listen for each pass getting quieter as the knob turns up.',
         cap: (D) => {
           const q = D.fl.lensing.rms.ratios_dB_512;
-          return 'The residual R(λ) along the first 18° of the same circle at λ = 0 (d itself), 0.5 and 1 (delensed with the true κ, simulation only), on d’s level reference, ' +
-            '3 s each. Its loudness falls by its rms re d: ' + dbText(q['r(0.5) / d']) + ' at λ = 0.5 and ' + dbText(q['r1 / d']) + ' at λ = 1 on the original sky.';
+          return { text: 'The residual R(λ) along the first 18° of the same circle at λ = 0 (d itself), 0.5 and 1 (delensed with the true κ, simulation only), 3 s each, ' +
+              'on d’s level reference.',
+            more: 'Its loudness falls with its rms re d: ' + dbText(q['r(0.5) / d']) + ' at λ = 0.5 and ' + dbText(q['r1 / d']) + ' at λ = 1 on the original sky.' };
         } },
       { title: 'The knob on the surrogate', set: { comps: ['lens_r'], world: 'surrogate', halos: false }, needs: ['fl'],
         play: { kind: 'scan', parts: [0, 0.5, 1].map((alpha) => ({ path: 'gc_seed1', from: 0, to: 18, speed: 6, alpha })) },
+        lead: 'Listen for the passes getting louder, not quieter, as the knob turns up.',
         cap: (D) => {
           const q = D.fl.lensing.rms.ratios_dB_512;
-          return 'The same on the surrogate, at λ = 0, 0.5 and 1. The surrogate’s κ shares its random phases, so it no longer fits the surrogate’s CMB, and delensing adds to the residual: ' +
-            dbText(q['r(0.5)_surrogate / d_surrogate']) + ' at λ = 0.5 and ' + dbText(q['r1_surrogate / d_surrogate']) + ' at λ = 1, so the passes get louder.';
+          return { text: 'The same on the surrogate, at λ = 0, 0.5 and 1. The surrogate’s κ shares its random phases, so it no longer fits the surrogate’s CMB, and delensing adds to the residual.',
+            more: 'Its rms re the surrogate’s d: ' + dbText(q['r(0.5)_surrogate / d_surrogate']) + ' at λ = 0.5 and ' + dbText(q['r1_surrogate / d_surrogate']) + ' at λ = 1.' };
         } },
       { title: 'The lensed CMB’s histogram', null: true, set: { comps: ['dT_cmblens'] }, needs: ['hist'],
         play: { kind: 'hist', field: 'dT_cmblens' },
+        lead: 'No contrast here: listen for the same symmetric swell twice.',
         cap: (D) => {
           const r = tourHist(D, 'real', 'dT_cmblens', null), t = tourHist(D, 'surrogate', 'dT_cmblens', null), u = tourHist(D, 'real', 'dT_cmbunl', null);
-          return 'No contrast here: the lensed CMB’s histogram, then its surrogate’s. Lensing moves the CMB around but keeps its one-point distribution: original ' + tourMoments(r) +
-            ' (unlensed ' + tourMoments(u) + '), surrogate ' + tourMoments(t) + ': the same swell twice.';
+          return { text: 'The lensed CMB’s histogram, then its surrogate’s. Lensing moves the CMB around but keeps its one-point distribution.',
+            more: 'Moments: original ' + tourMoments(r) + ' (unlensed ' + tourMoments(u) + '), surrogate ' + tourMoments(t) + '.' };
         } },
       { title: 'κ at the haloes', set: { comps: ['kappa'] }, needs: ['stacks'],
         play: { kind: 'stack', field: 'kappa' },
+        lead: 'Listen for a loud high note at the haloes, where the mass is, then for a quiet one at random positions.',
         cap: (D) => {
           const h = tourStack(D, 'kappa', null, 'real', 'haloes'), r = tourStack(D, 'kappa', null, 'real', 'randoms');
-          return 'The lensing convergence κ, the projected mass (simulation only; dimensionless), stacked around the haloes, then random positions: ' + tourInner(D, 'kappa', h) +
-            ' in the inner bin at the haloes, ' + tourInner(D, 'kappa', r) + ' at the random positions (' + tourPte(r) + ').';
+          return { text: 'The lensing convergence κ, the projected mass (simulation only; dimensionless), stacked around the haloes, then random positions.',
+            more: 'Inner bin: ' + tourInner(D, 'kappa', h) + ' at the haloes, ' + tourInner(D, 'kappa', r) + ' at the random positions (' + tourPte(r) + ').' };
         } },
     ] },
     { id: 'control', name: 'CMB and noise', title: 'CMB and noise tour', steps: [
       { title: 'The CMB, then its surrogate', null: true, set: { comps: ['dT_cmblens'], halos: false }, needs: ['tours', 'hist'],
         play: { kind: 'scan', parts: [{ path: 'gc_seed3', from: 0, to: 27, speed: 6, world: 'real' }, { path: 'gc_seed3', from: 0, to: 27, speed: 6, world: 'surrogate' }] },
+        lead: 'No contrast here: listen for two passes of the same kind of field.',
         cap: (D) => {
           const r = tourHist(D, 'real', 'dT_cmblens', null), t = tourHist(D, 'surrogate', 'dT_cmblens', null);
-          return 'No contrast here: a random great circle (seed 3), its first 27° at 6°/s, on the original sky, then on the surrogate, the clusters hidden (so silent). The surrogate has the same power spectra and random phases, ' +
-            'and the CMB is close to Gaussian (original ' + tourMoments(r) + ', surrogate ' + tourMoments(t) + '), so each pass is a sample of the same kind of field.';
+          return { text: 'A random great circle (seed 3), its first 27° at 6°/s, on the original sky, then on the surrogate, the clusters hidden (so silent). The surrogate has the same ' +
+              'power spectra and random phases, and the CMB is close to Gaussian.',
+            more: 'Moments: original ' + tourMoments(r) + ', surrogate ' + tourMoments(t) + '.' };
         } },
       { title: 'White noise: the Gaussian reference', set: { comps: ['dT_cmblens'], band: '143' }, needs: [],
         play: { kind: 'noise', field: 'dT_cmblens' },
-        cap: (D) => 'White noise made in this browser, one seeded draw per pixel (' + D.meta.value_maps.npix.toLocaleString('en-GB') + ' pixels) with the SO-like noise of one pixel at 143 GHz, σ ' +
-          tourMicroK(pixelNoise(D.meta, '143', 'so_baseline')) + ', swept as a histogram in the CMB’s voice: ' + HIST_SWEEP.dur + ' s from its lowest value to its highest, ' +
-          'a symmetric swell: the Gaussian reference for the surrogates’ glides, each in its own σ.' },
+        lead: 'Listen for a symmetric swell: the Gaussian reference for the surrogates’ glides.',
+        cap: (D) => ({ text: 'White noise made in this browser, one seeded draw per pixel with the SO-like noise of one pixel at 143 GHz, swept as a histogram in the CMB’s voice, ' +
+            HIST_SWEEP.dur + ' s from its lowest value to its highest.',
+          more: 'The noise: ' + D.meta.value_maps.npix.toLocaleString('en-GB') + ' pixels of σ ' + tourMicroK(pixelNoise(D.meta, '143', 'so_baseline')) +
+            '. Each surrogate’s glide plays in its own σ.' }) },
       { title: 'The CMB at the haloes', null: true, set: { comps: ['dT_cmblens'] }, needs: ['stacks'],
         play: { kind: 'stack', field: 'dT_cmblens' },
+        lead: 'No contrast here: listen for the same quiet notes at the haloes and at the random positions.',
         cap: (D) => {
           const h = tourStack(D, 'dT_cmblens', null, 'real', 'haloes'), r = tourStack(D, 'dT_cmblens', null, 'real', 'randoms');
-          return 'No contrast here: the lensed CMB stacked around the haloes, then random positions: ' + pmText(h.inner[0], h.inner[1], ' µK') + ' (' + tourPte(h) + ') and ' +
-            pmText(r.inner[0], r.inner[1], ' µK') + ' (' + tourPte(r) + '), both consistent with zero: the haloes do not sit on hot or cold CMB spots.';
+          return { text: 'The lensed CMB stacked around the haloes, then random positions. Both are consistent with zero: the haloes do not sit on hot or cold CMB spots.',
+            more: 'Inner bin: ' + pmText(h.inner[0], h.inner[1], ' µK') + ' at the haloes (' + tourPte(h) + ') and ' + pmText(r.inner[0], r.inner[1], ' µK') + ' at the random positions (' + tourPte(r) + ').' };
         } },
       { title: 'A stack of white noise', set: { comps: ['dT_cmblens'], band: '143' }, needs: ['stacks'],
         play: { kind: 'stackNoise', field: 'dT_cmblens' },
+        lead: 'Listen for a quiet note that stays near the middle pitch.',
         cap: (D) => {
           const s = stackNoiseSigma(D.stacks, { field: 'dT_cmblens', band: '143', units: 'theta200', mbin: 'all' });
-          return 'White noise alone, stacked on the haloes’ apertures: per ring a seeded draw of the error the SO-like noise at 143 GHz would add (±' + tourMicroK(s[0]) +
-            ' in the inner bin), on the CMB stack’s pitch reference. Its pitch stays near the centre and its |S/N| is of order 1: the stack of a sky with no signal.';
+          return { text: 'White noise alone, stacked on the haloes’ apertures: per ring a seeded draw of the error the SO-like noise at 143 GHz would add, on the CMB stack’s pitch reference. ' +
+              'It is the stack of a sky with no signal.',
+            more: 'The noise is ±' + tourMicroK(s[0]) + ' in the inner bin, and its |S/N| is of order 1.' };
         } },
     ] },
   ]);
@@ -2725,8 +2768,14 @@
     if (worlds.indexOf('surrogate') >= 0 || p.rain || comps.some((c) => LENS_COMPS.indexOf(c) >= 0)) n.add('fl');
     return ['tours', 'hist', 'stacks', 'fl'].filter((x) => n.has(x));
   }
-  /** A step's caption (D: tourCaption's data), with no-break spaces before its units. */
-  function tourCaption(tour, k, D) { return nbsp(tour.steps[k].cap(D)); }
+  /** A step's caption in its three parts (D: = {meta, fl, hist, stacks, tours}), each with no-break spaces before its units:
+   *  {lead: what to listen for, one sentence; text: what plays, by its rule; more: the step's numbers (the dock's 'more')}. */
+  function tourCaptionParts(tour, k, D) {
+    const st = tour.steps[k], c = st.cap(D);
+    return { lead: nbsp(st.lead), text: nbsp(c.text), more: nbsp(c.more) };
+  }
+  /** A step's whole caption (the live region's): its lead, what plays, then its numbers. */
+  function tourCaption(tour, k, D) { const p = tourCaptionParts(tour, k, D); return p.lead + ' ' + p.text + ' ' + p.more; }
   /** The dock's head: 'tSZ tour · step 2 of 5'. */
   function tourStepText(tour, k) { return tour.title + ' · step ' + (k + 1) + ' of ' + tour.steps.length; }
   /** The live region's one line for a step: after its sound ('played'), or when a link shows it without sound. */
@@ -3410,7 +3459,7 @@
   ]);
   const TWIN_DEFAULT_COMPS = Object.freeze(['kappa_cmb']);
   /** The digital twin's clusters, as its labels say them (author decision 2026-12-29). */
-  const TWIN_FEW_CLUSTERS = 'about 200 times fewer than a full simulation, because its reconstructed initial conditions are smooth';
+  const TWIN_FEW_CLUSTERS = 'about 150 times fewer than a full simulation, because its reconstructed initial conditions are smooth';
   const TWIN_GATE_APOD_DEG = 0.5;
   /** The menu names of the variants (a slice's comes from its entry: twinVariantLabel). */
   const TWIN_VARIANT_LABELS = Object.freeze({ kappa: 'digital twin', kappa_lin: 'linear', kappa_hsc_bin1: 'HSC Y3 bin 1', kappa_hsc_bin2: 'HSC Y3 bin 2',
@@ -4089,7 +4138,7 @@
     stackInfoText, stackText, stackSay, niceTicks, stackSeries, stackPlotLayout, stackBinAt, stackPlotHTML, stackReadText, stackTableHTML,
     // the Field tools (guided tours)
     TOUR, TOUR_PRESET, TOUR_KINDS, TOURS, tourById, tourPreset, tourCirclePoint, tourArcSamples, tourHopSamples, tourSweepDur, tourPlan,
-    tourNeeds, tourMenus, tourCaption, tourStepText, tourSay, tourFromHash, hashWithTour, tourDockSide, tourDockFit, tourStripSide, tourStripView, TourPath,
+    tourNeeds, tourMenus, tourCaption, tourCaptionParts, tourStepText, tourSay, tourFromHash, hashWithTour, tourDockSide, tourDockFit, tourStripSide, tourStripView, TourPath,
     ISO226, iso226SPL, equalLoudnessGain, EQ_PHON, EQ_REF_HZ, EQ_CAP_DB,
     HALO_PITCH, massToFreq, HALO_EQ_REF_HZ, haloLoudnessGain, DIST_CUE, distanceCue, EARCON, DEMO_HALO_THETA_DEG, demoHaloIndex,
     // cosmology

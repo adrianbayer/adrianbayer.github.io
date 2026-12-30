@@ -125,9 +125,11 @@
   <div class="tour-dock" id="tourDock" role="region" aria-label="Tour" hidden>
     <div class="tour-dock__head"><span class="tour-dock__step" id="tourStep">Tour</span><span class="tour-dock__bar" id="tourBar" aria-hidden="true"></span><span class="tour-dock__sky" id="tourSky" hidden>Surrogate sky</span></div>
     <p class="tour-dock__title" id="tourTitle"></p>
+    <!-- the caption: what to listen for, then what plays; 'more' (a disclosure, collapsed when a tour starts) shows the step's
+         numbers under it. Each box scrolls within itself when long, its last line faded while it continues (tourCapCue) -->
     <p class="tour-dock__cap" id="tourCaption" tabindex="0"></p>
-    <!-- the caption's cue while it continues below its box (it scrolls within itself): tourCapCue in the script -->
-    <span class="tour-dock__more" id="tourMore" aria-hidden="true" hidden>more &#9662;</span>
+    <button type="button" class="tour-dock__more" id="tourMore" aria-expanded="false" aria-controls="tourDetails" title="Show or hide this step's numbers" hidden>more<span class="tour-dock__arrow" aria-hidden="true">&#9662;</span></button>
+    <p class="tour-dock__cap tour-dock__details" id="tourDetails" tabindex="0" hidden></p>
     <div class="tour-dock__nav">
       <button class="btn" id="tourPlay" aria-pressed="false" aria-describedby="tourTitle tourCaption" title="Play this step's sound; press again to stop">Play step</button>
       <button class="btn" id="tourBack" aria-keyshortcuts="ArrowLeft" title="The previous step (Left arrow)">Back</button>
@@ -416,9 +418,10 @@ let FT = null;
 // the steps' visits: an older visit's continuation stops), snd (counts the sounds: an older sound's end is ignored), ready
 // (the step's data are in and its preset is set), plan (SkyCore tourPlan), playing ('scan', 'ft' or false), said (the
 // step's one announcement is made), saved (the settings before the tour, given back at its end), data (the files read),
-// draw (the path shown on the map), mark (the hop the ear is at), timer (the gap between parts), part (the part shown)
+// draw (the path shown on the map), mark (the hop the ear is at), timer (the gap between parts), part (the part shown), more
+// (the dock's 'more' open: the step's numbers shown; closed when a tour starts, kept from step to step)
 const TOUR = { on: false, tour: null, i: 0, seq: 0, snd: 0, ready: false, plan: null, playing: false, said: false, saved: null,
-  data: {}, loads: {}, draw: null, mark: -1, timer: null, part: 0 };
+  data: {}, loads: {}, draw: null, mark: -1, timer: null, part: 0, more: false };
 const canvas = document.getElementById('map'), ctx = canvas.getContext('2d');
 const ov = document.getElementById('overlay'), octx = ov.getContext('2d');
 const $ = (id) => document.getElementById(id);
@@ -1353,7 +1356,7 @@ function renderLegend() {
   // the surrogate: the markers are the real sky's clusters (silent unless Hear clusters is on); phones: short
   const cl = !(V.showHalos && V.halos) ? '' : V.world === 'surrogate' ? (TW ? (V.surrogateHalos ? 'the digital twin\'s clusters' : 'the digital twin\'s clusters (silent)')
     : V.surrogateHalos ? 'original-sky clusters' : 'original-sky clusters (silent)')
-    : TW ? (PHONE && PHONE.matches ? 'clusters (FoF)' : 'clusters: FoF haloes, about 200 times fewer than a full simulation') : PHONE && PHONE.matches ? 'clusters' : 'clusters (bigger = heavier)';
+    : TW ? (PHONE && PHONE.matches ? 'clusters (FoF)' : 'clusters: FoF haloes, about 150 times fewer than a full simulation') : PHONE && PHONE.matches ? 'clusters' : 'clusters (bigger = heavier)';
   let html = V.meta ? C.legendHTML(C.legendRows(skyMeta(), V.comps, V.band), { clusters: cl }) : '';
   if (TW && V.showLrg && V.gal) html += '<div class="legend__row legend__row--note"><span class="dot-ico" aria-hidden="true"></span>LRGs (the ACT overlap): observed positions; the digital twin\'s velocities, blue approaching, red receding</div>';
   $('legend').innerHTML = html; $('legend').hidden = !html;
@@ -1805,17 +1808,27 @@ function tourDraw(q) {
   if (q.kind === 'arc') return { arc: q.draw.map((x) => Object.assign({ theta: x.theta, phi: x.phi }, C.skyToImgFrac(x.theta, x.phi))) };
   return { marks: q.draw };
 }
-/** The dock: the step (n of N) and its strip, its title, its caption (or loading), Play step (pressed while the step sounds,
- *  busy while it loads), Back (not on the first step) and Next (Finish on the last). */
+/** The dock: the step (n of N) and its strip, its title, its caption (what to listen for, then what plays; or loading), 'more'
+ *  and the step's numbers under it (shown while TOUR.more), Play step (pressed while the step sounds, busy while it loads),
+ *  Back (not on the first step) and Next (Finish on the last). */
 function renderTour(note) {
   if (!TOUR.on) return;
   const t = TOUR.tour, n = t.steps.length, i = TOUR.i, step = t.steps[i];
   $('tourStep').textContent = C.tourStepText(t, i);
   $('tourBar').innerHTML = t.steps.map((x, k) => '<span' + (k < i ? ' class="is-done"' : k === i ? ' class="is-on"' : '') + '></span>').join('');
   $('tourTitle').textContent = step.title;
-  let cap = note || '';
-  if (!cap) { try { cap = TOUR.ready ? C.tourCaption(t, i, tourData()) : 'Loading the step…'; } catch (e) { cap = 'Caption unavailable: ' + e.message; } }
+  let cap = note || '', more = '';
+  if (!cap) {
+    try {
+      if (TOUR.ready) { const p = C.tourCaptionParts(t, i, tourData()); cap = p.lead + ' ' + p.text; more = p.more; } else cap = 'Loading the step…';
+    } catch (e) { cap = 'Caption unavailable: ' + e.message; }
+  }
   if ($('tourCaption').textContent !== cap) $('tourCaption').textContent = cap;
+  if ($('tourDetails').textContent !== more) $('tourDetails').textContent = more;
+  const b = $('tourMore'), open = !!(TOUR.more && more);
+  if (b.hidden === !!more) b.hidden = !more;
+  b.setAttribute('aria-expanded', open ? 'true' : 'false');
+  if ($('tourDetails').hidden === open) $('tourDetails').hidden = !open;
   setToggle('tourPlay', !!TOUR.playing);
   if (TOUR.ready) $('tourPlay').removeAttribute('aria-busy'); else $('tourPlay').setAttribute('aria-busy', 'true');
   $('tourBack').setAttribute('aria-disabled', i === 0 ? 'true' : 'false');
@@ -1823,18 +1836,25 @@ function renderTour(note) {
   $('tourNext').title = i === n - 1 ? 'End the tour and restore your settings' : 'The next step (Right arrow)';
   tourCapCue();
 }
-/** The caption's cue (display only): while the caption is longer than its box (it scrolls within itself; on a phone's strip
- *  it keeps 6em) and not scrolled to its end, its last line fades (sky.css .is-more) and 'more' with a down arrow sits at
- *  its bottom right; scrolled to the end, both go. The whole caption is in the page for screen readers either way. */
+/** The boxes' cue (display only): while the caption, or the numbers under 'more', is longer than its box (each scrolls
+ *  within itself; on a phone's strip each keeps 6em) and not scrolled to its end, its last line fades (sky.css .is-more);
+ *  scrolled to the end, the fade goes. The whole text is in the page for screen readers either way. */
 function tourCapCue() {
-  const c = $('tourCaption'), cue = $('tourMore');
-  if (!c || !cue) return;
-  const more = TOUR.on && typeof c.scrollHeight === 'number' && c.scrollHeight - c.clientHeight - (c.scrollTop || 0) > 2;
-  c.classList.toggle('is-more', more);
-  if (cue.hidden === more) cue.hidden = !more;
-  if (more) cue.style.top = Math.round((c.offsetTop || 0) + c.clientHeight - (cue.offsetHeight || 0)) + 'px';   // shown, then on the caption's last line
+  for (const id of ['tourCaption', 'tourDetails']) {
+    const c = $(id);
+    if (!c) continue;
+    c.classList.toggle('is-more', TOUR.on && !c.hidden && typeof c.scrollHeight === 'number' && c.scrollHeight - c.clientHeight - (c.scrollTop || 0) > 2);
+  }
 }
 $('tourCaption').addEventListener('scroll', () => tourCapCue(), { passive: true });
+$('tourDetails').addEventListener('scroll', () => tourCapCue(), { passive: true });
+/** 'more': shows or hides the step's numbers under the caption (aria-expanded), for this step and the next; the dock then
+ *  takes its corner again, as for a new size (display only). */
+$('tourMore').addEventListener('click', () => {
+  if (!TOUR.on) return;
+  TOUR.more = !TOUR.more; renderTour();
+  if (TOUR.ready) tourDockPlace(TOUR.part);
+});
 /** The dock's corner and the whole sky's turn for part k of a scan step (display only; a desktop: on a phone the dock is
  *  off the map). The corner: the top right (with the status hint moved to the top left) when the step's path, in the
  *  whole-sky view its preset sets, lies under the dock at the top left (SkyCore tourDockSide; a later part keeps the corner
@@ -1925,7 +1945,7 @@ function tourStart(id, i, play) {
   if (TW) { if (t) { V.notice = C.TWIN_OFF.tours; updateHint(); } return; }    // the tours are HalfDome's (the status keeps the reason)
   if (!t || !V.meta || !FT) return;
   if (TOUR.on) tourStopSound(); else TOUR.saved = tourSnapshot();
-  TOUR.on = true; TOUR.tour = t;
+  TOUR.on = true; TOUR.tour = t; TOUR.more = false;   // a tour starts with its numbers under 'more' hidden
   FT.close(false); FT.tourMenu(id);
   if (V.demoOn) setDemoNote(false);
   $('tourDock').hidden = false; $('wrap').classList.add('is-tour');

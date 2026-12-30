@@ -314,7 +314,7 @@ function refreshLayers() {
   const shell = V.shell !== 'off', halos = !!(haloGroup && haloGroup.visible), lrgs = TW && V.showLrg && !!V.gal;
   const rows = shell && V.meta ? C.legendRows(V.meta, [V.voice], null) : [];
   let html = C.legendHTML(rows, { dim: V.shell === 'dim', icon: 'dot',
-    clusters: halos ? (narrow() ? (TW ? 'clusters (FoF)' : 'clusters') : TW ? 'clusters: FoF haloes, about 200 times fewer than a full simulation (bigger = heavier, dimmer = farther)' : 'clusters (bigger = heavier, dimmer = farther)') : '' });   // phones: short (the Sound key says it)
+    clusters: halos ? (narrow() ? (TW ? 'clusters (FoF)' : 'clusters') : TW ? 'clusters: FoF haloes, about 150 times fewer than a full simulation (bigger = heavier, dimmer = farther)' : 'clusters (bigger = heavier, dimmer = farther)') : '' });   // phones: short (the Sound key says it)
   if (lrgs) html += '<div class="legend__row legend__row--note"><span class="dot-ico" aria-hidden="true"></span>LRGs: observed positions; the digital twin\'s velocities, blue approaching, red receding</div>';
   $('legend').innerHTML = html; $('legend').hidden = !html;
   $('empty').hidden = shell || halos || lrgs || !haloGroup;

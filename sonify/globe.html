@@ -1063,7 +1063,7 @@ function renderLegend() {
   // the surrogate: the markers are the real sky's clusters (silent unless Hear clusters is on); phones: short
   const cl = !(V.showHalos && V.halos) ? '' : V.world === 'surrogate' ? (TW ? (V.surrogateHalos ? 'the digital twin\'s clusters' : 'the digital twin\'s clusters (silent)')
     : V.surrogateHalos ? 'original-sky clusters' : 'original-sky clusters (silent)')
-    : TW ? (PHONE && PHONE.matches ? 'clusters (FoF)' : 'clusters: FoF haloes, about 200 times fewer than a full simulation') : PHONE && PHONE.matches ? 'clusters' : 'clusters (bigger = heavier)';
+    : TW ? (PHONE && PHONE.matches ? 'clusters (FoF)' : 'clusters: FoF haloes, about 150 times fewer than a full simulation') : PHONE && PHONE.matches ? 'clusters' : 'clusters (bigger = heavier)';
   let html = V.meta ? C.legendHTML(C.legendRows(skyMeta(), V.comps, V.band), { clusters: cl }) : '';
   if (TW && V.showLrg && V.gal) html += '<div class="legend__row legend__row--note"><span class="dot-ico" aria-hidden="true"></span>LRGs (the ACT overlap): observed positions; the digital twin\'s velocities, blue approaching, red receding</div>';
   $('legend').innerHTML = html; $('legend').hidden = !html;

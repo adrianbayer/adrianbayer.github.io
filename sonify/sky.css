@@ -468,19 +468,26 @@ body { display: flex; flex-direction: column; min-height: 100vh; min-height: 100
 .tour-dock__bar > span.is-on { background: var(--text); }
 .tour-dock__title { margin: 6px 0 2px; font-weight: 600; }
 .tour-dock__cap { margin: 0; max-height: 9em; overflow-y: auto; overscroll-behavior: contain; color: var(--text-2); }
-/* the caption's cue (tourCapCue in sky.html): while the caption continues below its box (it scrolls within itself), its last
-   line fades and 'more' with a down arrow sits at its bottom right on the dock's colour; scrolled to its end, both go.
-   Neither takes pointer events, so a swipe on the cue scrolls the caption */
+/* the boxes' cue (tourCapCue in sky.html): while the caption, or the numbers under 'more', continues below its box (each
+   scrolls within itself), its last line fades; scrolled to its end, the fade goes */
 .tour-dock__cap.is-more {
   -webkit-mask-image: linear-gradient(to bottom, #000 calc(100% - 1.6em), rgba(0, 0, 0, .3));
   mask-image: linear-gradient(to bottom, #000 calc(100% - 1.6em), rgba(0, 0, 0, .3));
 }
+/* 'more' (tourMore in sky.html): a disclosure at the caption's bottom right that shows the step's numbers under it
+   (aria-expanded; its arrow turns up while they are shown); 44 px on touch screens */
 .tour-dock__more {
-  position: absolute; right: var(--sp-3); z-index: 1; pointer-events: none;
-  padding-left: 1.6em; font-size: var(--fs-12); font-weight: 600; line-height: 1.6; color: var(--text);
-  background: linear-gradient(to right, rgba(17, 22, 42, 0), rgb(17, 22, 42) 1.4em);
+  display: block; margin: 2px 0 0 auto; padding: 2px 0 2px 8px; min-height: 24px; border: 0; background: none; cursor: pointer;
+  font-size: var(--fs-12); font-weight: 600; line-height: 1.6; color: var(--text);
 }
+.tour-dock__more:hover { text-decoration: underline; text-underline-offset: 2px; }
 .tour-dock__more[hidden] { display: none; }
+.tour-dock__arrow { display: inline-block; margin-left: 4px; }
+.tour-dock__more[aria-expanded="true"] .tour-dock__arrow { transform: rotate(180deg); }
+.tour-dock__details { font-variant-numeric: tabular-nums; }
+@media (pointer: coarse) {
+  .tour-dock__more { min-height: 44px; min-width: 44px; }
+}
 .tour-dock__nav { display: flex; flex-wrap: wrap; gap: 6px; margin-top: var(--sp-2); }
 .tour-dock__nav .btn { min-height: 32px; }
 .tour-dock__nav #tourPlay { font-weight: 600; }
@@ -496,12 +503,12 @@ body { display: flex; flex-direction: column; min-height: 100vh; min-height: 100
   .tour-dock__cap { max-height: 6em; }
 }
 /* a desktop whose step's path the dock would cover at every corner and turn of the sky (a short window; tourDockPlace in
-   sky.html): the caption is held to 6em, as on a phone's strip, and scrolls with its cue */
+   sky.html): the caption, and the numbers under 'more', are held to 6em, as on a phone's strip, and scroll with their cue */
 .viewport.is-tour-compact .tour-dock__cap { max-height: 6em; }
 /* phones and short screens: during a tour the dock leaves the map (tourStrip in sky.html, SkyCore tourStripSide), so it
    never covers a step's path. In a portrait window it sits in a strip at the top of the view (--tour-strip: the dock's
-   height and its margins, set by the script; the caption is 6em tall there and scrolls within itself, so the strip keeps
-   its height from step to step), with the map's canvases below it, as tall as the whole sky and the 170 px under it
+   height and its margins, set by the script; the caption, and the numbers under 'more' when shown, are 6em tall there and
+   scroll within themselves, so the strip keeps its height from step to step), with the map's canvases below it, as tall as the whole sky and the 170 px under it
    (SkyCore TOUR.below); in a landscape window it is
    a column at the left (--tour-col), the canvases, the legend and the readout to its right, the status line under it
    (sky.html), and the view the window's height. The whole sky sits at the top of the map's area (SkyCore tourStripView), so the

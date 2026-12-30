@@ -168,7 +168,7 @@ footer a { display: inline-block; padding: 5px 1px; color: var(--text-2); }   /*
 <main class="hub" id="main">
   <section class="hero" aria-labelledby="heroTitle">
     <h1 id="heroTitle">Experiencing the Multi-Probe Sky</h1>
-    <p class="hero__lead">Hear and explore the microwave sky of the HalfDome simulations: the Big Bang&rsquo;s afterglow (CMB), hot and moving gas in galaxy clusters (tSZ, kSZ) and dusty galaxies (CIB).</p>
+    <p class="hero__lead">Hear and explore the microwave sky of the HalfDome simulations: the Big Bang&rsquo;s afterglow (CMB), hot and moving gas in galaxy clusters (tSZ, kSZ) and dusty galaxies (CIB). The Sky Explorer and the Globe also play a surrogate sky that keeps only the original&rsquo;s power spectra, so anything that differs between the two is something the spectra miss.</p>
     <div class="hero__actions">
       <!-- the Tour: the Sonifier opens with its Tour chip ringed (sonifier.html#tour); sound starts with the press -->
       <a class="hbtn hbtn--primary" id="tourLink" href="sonifier.html#tour"><svg class="ico" aria-hidden="true" focusable="false"><use href="#i-play"/></svg>Take the tour</a>
@@ -237,12 +237,14 @@ footer a { display: inline-block; padding: 5px 1px; color: var(--text-2); }   /*
     </article>
   </div>
 
-  <!-- the paper's demonstrations (sections/demonstrations.tex, Table 2): each Sonifier link is the row's Share fragment,
-       URL-encoded as the Share button writes it; the Sonifier opens with a 'Ready' note and rings the button to press.
-       The last opens the Sky Explorer on the paper's cluster demo (sky.html#demo=cluster). Nothing plays on arrival. -->
+  <!-- the paper's demonstrations (sections/demonstrations.tex, Table 3, all nine rows): each Sonifier link is the row's
+       Share fragment, URL-encoded as the Share button writes it; the Sonifier opens with a 'Ready' note and rings the
+       button to press. The sixth opens the Sky Explorer on the paper's cluster demo (sky.html#demo=cluster), and the last
+       three open a step of the Sky Explorer's tours (sky.html#tour=<id>&step=<n>), ready with Play step. Nothing plays
+       on arrival. -->
   <section class="demos" id="demos" aria-labelledby="demosTitle">
     <h2 id="demosTitle">Hear the paper&rsquo;s demonstrations</h2>
-    <p class="note" id="demosNote">Each opens its page set up as in the paper: the first five the Sonifier, the last the Sky Explorer. Nothing plays until you press; the page shows what to do.</p>
+    <p class="note" id="demosNote">Each opens its page set up as in the paper: the first five the Sonifier, the other four the Sky Explorer. Nothing plays until you press; the page shows what to do. For the tSZ and its surrogate, and for the delensing knob, press Next for the second step.</p>
     <ul class="demos__list" id="demoLinks">
       <li><a class="demo" data-demo="buildup" href="sonifier.html#s=%7B%7D"><svg class="ico" aria-hidden="true" focusable="false"><use href="#i-spectrum"/></svg>Build up the sky</a></li>
       <li><a class="demo" data-demo="tsznull" href="sonifier.html#s=%7B%22comps%22%3A%5B%22dT_tsz%22%5D%2C%22level%22%3A%22equalized%22%7D"><svg class="ico" aria-hidden="true" focusable="false"><use href="#i-spectrum"/></svg>The tSZ null</a></li>
@@ -250,6 +252,9 @@ footer a { display: inline-block; padding: 5px 1px; color: var(--text-2); }   /*
       <li><a class="demo" data-demo="duet143" href="sonifier.html#s=%7B%22method%22%3A%22duet%22%2C%22duetA%22%3A%22dT_tsz%22%2C%22duetB%22%3A%22dT_cib%22%7D"><svg class="ico" aria-hidden="true" focusable="false"><use href="#i-spectrum"/></svg>Duet at 143 GHz</a></li>
       <li><a class="demo" data-demo="duet353" href="sonifier.html#s=%7B%22band%22%3A353%2C%22method%22%3A%22duet%22%2C%22duetA%22%3A%22dT_tsz%22%2C%22duetB%22%3A%22dT_cib%22%7D"><svg class="ico" aria-hidden="true" focusable="false"><use href="#i-spectrum"/></svg>Duet at 353 GHz</a></li>
       <li><a class="demo" data-demo="cluster" href="sky.html#demo=cluster"><svg class="ico" aria-hidden="true" focusable="false"><use href="#i-ring"/></svg>A cluster across bands</a></li>
+      <li><a class="demo" data-demo="tszsurrogate" href="sky.html#tour=tsz&amp;step=1"><svg class="ico" aria-hidden="true" focusable="false"><use href="#i-map"/></svg>The tSZ and its surrogate</a></li>
+      <li><a class="demo" data-demo="kszspread" href="sky.html#tour=ksz&amp;step=3"><svg class="ico" aria-hidden="true" focusable="false"><use href="#i-map"/></svg>The kSZ spread</a></li>
+      <li><a class="demo" data-demo="delensing" href="sky.html#tour=lens&amp;step=3"><svg class="ico" aria-hidden="true" focusable="false"><use href="#i-map"/></svg>The delensing knob</a></li>
     </ul>
   </section>
 </main>
