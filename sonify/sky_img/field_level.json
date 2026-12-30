@@ -1,34 +1,34 @@
 {
  "version": 1,
  "generated_by": "export_field_level.py",
- "generated_utc": "2026-12-28T23:03:42Z",
+ "generated_utc": "2026-12-29T18:20:14Z",
  "host": "worker5023",
  "python": "3.9.18",
  "numpy": "1.26.2",
  "healpy": "1.16.6",
  "omp_num_threads": "32",
- "seconds": 280.4,
+ "seconds": 286.9,
  "seconds_at": {
-  "read_and_spectra": 31.8,
-  "real_components": 42.7,
-  "real_lensing": 133.6,
-  "twin_components": 173.1,
-  "ttot_check": 187.1,
-  "twin_lensing": 275.8,
-  "lensing_tables": 276.5,
-  "peaks": 280.2
+  "read_and_spectra": 40.8,
+  "real_components": 51.5,
+  "real_lensing": 141.3,
+  "surrogate_components": 180.2,
+  "ttot_check": 194.0,
+  "surrogate_lensing": 282.8,
+  "lensing_tables": 283.5,
+  "peaks": 286.7
  },
  "pairs_with": {
   "file": "sky_img.json",
   "sha256": "a48c3ab0b2ca818ab313fcbe8a492c6bef5deeed937b1d885e36e29c50a2fc59"
  },
  "seed": 20261228,
- "twin": {
-  "method": "same spectra, random phases: every tapered a_lm (l <= 3000) with m > 0 times exp(i phi_lm), ONE uniform phase per (l, m) shared by every field; m = 0 times a shared random sign; l = 0 unchanged. So every auto- and cross-spectrum of the fields is kept exactly and only the phases (where things are, and how they line up) change. Each twin value map is made by the real map's recipe (export_sky_images.full_mode) and clipped at its own 0.05 / 99.95 percentiles; real_scales holds the paired real entry's scales, to score the twin on the real voice scale. The tSZ of every band is g(x) times one y-like twin map (from the 143 GHz alm), encoded as the real tSZ is (+y and -y codes); only the +y file is stored (tsz_dec_rule). The real per-band alms are g(x)-scaled to ~1e-13 (sky_img.json source.tsz_linearity_check) and the phases are common, so the same holds for the twin.",
+ "surrogate": {
+  "method": "same spectra, random phases: every tapered a_lm (l <= 3000) with m > 0 times exp(i phi_lm), ONE uniform phase per (l, m) shared by every field; m = 0 times a shared random sign; l = 0 unchanged. So every auto- and cross-spectrum of the fields is kept exactly and only the phases (where things are, and how they line up) change. Each surrogate value map is made by the real map's recipe (export_sky_images.full_mode) and clipped at its own 0.05 / 99.95 percentiles; real_scales holds the paired real entry's scales, to score the surrogate on the real voice scale. The tSZ of every band is g(x) times one y-like surrogate map (from the 143 GHz alm), encoded as the real tSZ is (+y and -y codes); only the +y file is stored (tsz_dec_rule). The real per-band alms are g(x)-scaled to ~1e-13 (sky_img.json source.tsz_linearity_check) and the phases are common, so the same holds for the surrogate.",
   "phase_rng": "numpy.random.default_rng(20261228) (PCG64): uniform(0, 2 pi) for every healpy alm index at lmax 3000 (m-major, healpy.Alm.getidx order), then choice([-1, 1]) for every m = 0 index, then the l = 0 factor set to 1",
   "phase_sha256": "d47c8d8399561384ea1023364c3161e119ddceebb9ddca66c3e6f3dd544e9677",
   "lmax": 3000,
-  "T_tot_rule": "T_tot_twin = sum of the twin parts at the pixel level: decode each twin part (T_tot_parts: dT_cmblens, dT_tsz, dT_cib, dT_ksz; tSZ and CIB of the band) and add; there is no T_tot twin value map. Score it by scoring (centre T_tot_scales[band].median_uK, S and sigma of the real T_tot entry).",
+  "T_tot_rule": "T_tot_surrogate = sum of the surrogate parts at the pixel level: decode each surrogate part (T_tot_parts: dT_cmblens, dT_tsz, dT_cib, dT_ksz; tSZ and CIB of the band) and add; there is no T_tot surrogate value map. Score it by scoring (centre T_tot_scales[band].median_uK, S and sigma of the real T_tot entry).",
   "T_tot_scales": {
    "per_band": {
     "93": {
@@ -144,17 +144,17 @@
      }
     }
    },
-   "definition": "mean_uK, median_uK, sigma_uK, rms_uK of the summed decoded twin parts (what the browser has); median_uK_unclipped_direct: the median of the direct map; real_scales: the real T_tot entry of the band (sky_img.json)"
+   "definition": "mean_uK, median_uK, sigma_uK, rms_uK of the summed decoded surrogate parts (what the browser has); median_uK_unclipped_direct: the median of the direct map; real_scales: the real T_tot entry of the band (sky_img.json)"
   },
-  "tsz_dec_rule": "no twin -y file: the twin tSZ entries of the bands with g(x) < 0 have file null and codes_from {file: the +y twin file, rule: 'u = 65535 - u_from'}: their 16-bit codes are 65535 minus the +y twin codes, exactly (the relation of the real -y and +y files: real_sky_same_rule); decode them with the entry's own vmin, vmax. One fetch serves every band.",
+  "tsz_dec_rule": "no surrogate -y file: the surrogate tSZ entries of the bands with g(x) < 0 have file null and codes_from {file: the +y surrogate file, rule: 'u = 65535 - u_from'}: their 16-bit codes are 65535 minus the +y surrogate codes, exactly (the relation of the real -y and +y files: real_sky_same_rule); decode them with the entry's own vmin, vmax. One fetch serves every band.",
   "tsz_dec_real_sky_same_rule": true,
   "scoring": {
-   "rule": "a twin voice is centred on its OWN median (its empty-sky level) but uses the paired real entry's pitch range S and level sigma, with the same noise: take SkyCore.voiceScales of the REAL entry (real index, same component, band, mode and noise) and replace its centre by the twin's median_uK. So pitch per muK and loudness per muK are identical in both worlds; only the empty-sky level is the twin's own.",
-   "centre_uK": "the twin's median_uK: twin.meta.maps entries; the twin T_tot: T_tot_scales[band].median_uK (the summed decoded parts); lensing twins: lensing.meta.maps *_twin and lensing.meta.derived dT_cmbunl_twin",
+   "rule": "a surrogate voice is centred on its OWN median (its empty-sky level) but uses the paired real entry's pitch range S and level sigma, with the same noise: take SkyCore.voiceScales of the REAL entry (real index, same component, band, mode and noise) and replace its centre by the surrogate's median_uK. So pitch per muK and loudness per muK are identical in both worlds; only the empty-sky level is the surrogate's own.",
+   "centre_uK": "the surrogate's median_uK: surrogate.meta.maps entries; the surrogate T_tot: T_tot_scales[band].median_uK (the summed decoded parts); lensing surrogates: lensing.meta.maps *_surrogate and lensing.meta.derived dT_cmbunl_surrogate",
    "pitch_scale_S_uK": "of the real entry (real_scales; T_tot: T_tot_scales[band].real_scales): S = max(vmax - median_uK, median_uK - vmin), widened by the noise as for the real voice",
    "sigma_ref_uK": "real_scales.sigma_uK, combined with the noise as for the real voice",
    "noise": "the same noise mode and level (and the same seeded noise) as the real voice",
-   "applies_to": "every twin: twin.meta.maps, the twin T_tot, and the lensing twins (lens_d_twin, lens_r05_twin, lens_r1_twin, kappa_twin, dT_cmbunl_twin), each of which carries twin_of and real_scales"
+   "applies_to": "every surrogate: surrogate.meta.maps, the surrogate T_tot, and the lensing surrogates (lens_d_surrogate, lens_r05_surrogate, lens_r1_surrogate, kappa_surrogate, dT_cmbunl_surrogate), each of which carries surrogate_of and real_scales"
   },
   "T_tot_check": {
    "per_band": {
@@ -250,7 +250,7 @@
      "direct_vmax": 505.2905441073385
     }
    },
-   "definition": "direct = the NSIDE-512 means of ONE synthesis of the summed twin alm; the sum of the decoded parts must equal it to within the sum of the parts' half quantization steps wherever no part is clipped (code 0 or 65535)",
+   "definition": "direct = the NSIDE-512 means of ONE synthesis of the summed surrogate alm; the sum of the decoded parts must equal it to within the sum of the parts' half quantization steps wherever no part is clipped (code 0 or 65535)",
    "real_sky_same_rule": {
     "93": {
      "max_abs_err_uK": 0.010865112963301726,
@@ -382,8 +382,8 @@
     "dT_cmbunlxlens_d": 2.5136397170756253e-16,
     "kappaxlens_d": 9.051987003917793e-17
    },
-   "definition": "auto: max over l < 3000 with C_l > 0 of |C_l^twin / C_l - 1|; cross: max over l of |C_l^twin,XY - C_l^XY| / sqrt(C_l^XX C_l^YY); healpy alm2cl of the tapered alms",
-   "sigma_field_twin_over_real_minus_1": {
+   "definition": "auto: max over l < 3000 with C_l > 0 of |C_l^surrogate / C_l - 1|; cross: max over l of |C_l^surrogate,XY - C_l^XY| / sqrt(C_l^XX C_l^YY); healpy alm2cl of the tapered alms",
+   "sigma_field_surrogate_over_real_minus_1": {
     "dT_cmblens/None": 0.0,
     "dT_ksz/None": 0.0,
     "dT_tsz/93": 0.0,
@@ -496,7 +496,7 @@
   "meta": {
    "version": 3,
    "provisional": false,
-   "world": "twin",
+   "world": "surrogate",
    "bands": [
     93,
     143,
@@ -522,7 +522,7 @@
     "dT_cib",
     "dT_ksz"
    ],
-   "T_tot_def": "T_tot_twin = dT_cmblens + dT_tsz + dT_cib + dT_ksz of this twin set, summed pixel by pixel from the decoded twin value maps (no T_tot twin value map)",
+   "T_tot_def": "T_tot_surrogate = dT_cmblens + dT_tsz + dT_cib + dT_ksz of this surrogate set, summed pixel by pixel from the decoded surrogate value maps (no T_tot surrogate value map)",
    "coords": "simulation HEALPix (theta, phi) of the HalfDome lightcone, the same frame for the display images and the value maps; NOT Galactic (l, b)",
    "projection": {
     "applies_to": "the display JPEGs only (the value maps are HEALPix: value_maps)",
@@ -607,7 +607,7 @@
     {
      "component": "dT_cmblens",
      "band": null,
-     "file": "dT_cmblens_twin_val16_n512.png",
+     "file": "dT_cmblens_surrogate_val16_n512.png",
      "vmin": -333.65892186014304,
      "vmax": 338.70989097659714,
      "clip_frac": 0.0010000864664713542,
@@ -625,28 +625,28 @@
      },
      "provisional": false,
      "sigma_field_uK": 105.46979487131212,
-     "world": "twin",
+     "world": "surrogate",
      "sha256": "0eea91792c30fcc38a030fe15f359dd26b15910d27fdb8e26db84967bff0fce0",
      "display": {
-      "hi": "dT_cmblens_twin_md.jpg",
-      "md": "dT_cmblens_twin_md.jpg",
-      "lo": "dT_cmblens_twin_lo.jpg",
+      "hi": "dT_cmblens_surrogate_md.jpg",
+      "md": "dT_cmblens_surrogate_md.jpg",
+      "lo": "dT_cmblens_surrogate_lo.jpg",
       "cmap": "planck",
       "mode": "sym",
       "range_uK": [
        -289.9760495168567,
        289.9760495168567
       ],
-      "hi_dk": "dT_cmblens_twin_dk_md.jpg",
-      "md_dk": "dT_cmblens_twin_dk_md.jpg",
-      "lo_dk": "dT_cmblens_twin_dk_lo.jpg",
+      "hi_dk": "dT_cmblens_surrogate_dk_md.jpg",
+      "md_dk": "dT_cmblens_surrogate_dk_md.jpg",
+      "lo_dk": "dT_cmblens_surrogate_dk_lo.jpg",
       "tiers": [
        "md",
        "lo"
       ],
       "hi_is_md": true
      },
-     "twin_of": {
+     "surrogate_of": {
       "component": "dT_cmblens",
       "band": null,
       "file": "dT_cmblens_val16_n512.png"
@@ -664,7 +664,7 @@
     {
      "component": "dT_ksz",
      "band": null,
-     "file": "dT_ksz_twin_val16_n512.png",
+     "file": "dT_ksz_surrogate_val16_n512.png",
      "vmin": -2.8813752904654764,
      "vmax": 2.516860414329329,
      "clip_frac": 0.0010000864664713542,
@@ -682,28 +682,28 @@
      },
      "provisional": false,
      "sigma_field_uK": 1.0256982932573635,
-     "world": "twin",
+     "world": "surrogate",
      "sha256": "bcc588334258c35c9302c9837044b96b21d8faefab6e32844325e25d586530e1",
      "display": {
-      "hi": "dT_ksz_twin_md.jpg",
-      "md": "dT_ksz_twin_md.jpg",
-      "lo": "dT_ksz_twin_lo.jpg",
+      "hi": "dT_ksz_surrogate_md.jpg",
+      "md": "dT_ksz_surrogate_md.jpg",
+      "lo": "dT_ksz_surrogate_lo.jpg",
       "cmap": "RdBu_r",
       "mode": "sym",
       "range_uK": [
        -3.8532978532643756,
        3.8532978532643756
       ],
-      "hi_dk": "dT_ksz_twin_dk_md.jpg",
-      "md_dk": "dT_ksz_twin_dk_md.jpg",
-      "lo_dk": "dT_ksz_twin_dk_lo.jpg",
+      "hi_dk": "dT_ksz_surrogate_dk_md.jpg",
+      "md_dk": "dT_ksz_surrogate_dk_md.jpg",
+      "lo_dk": "dT_ksz_surrogate_dk_lo.jpg",
       "tiers": [
        "md",
        "lo"
       ],
       "hi_is_md": true
      },
-     "twin_of": {
+     "surrogate_of": {
       "component": "dT_ksz",
       "band": null,
       "file": "dT_ksz_val16_n512.png"
@@ -732,7 +732,7 @@
      "tsz_g": -1.571964250525785,
      "shared_file": true,
      "codes_from": {
-      "file": "dT_tsz_inc_twin_val16_n512.png",
+      "file": "dT_tsz_inc_surrogate_val16_n512.png",
       "rule": "u = 65535 - u_from",
       "exact": true
      },
@@ -745,11 +745,11 @@
      },
      "provisional": false,
      "sigma_field_uK": 5.520836127104364,
-     "world": "twin",
+     "world": "surrogate",
      "display": {
-      "hi": "dT_tsz_twin_md.jpg",
-      "md": "dT_tsz_twin_md.jpg",
-      "lo": "dT_tsz_twin_lo.jpg",
+      "hi": "dT_tsz_surrogate_md.jpg",
+      "md": "dT_tsz_surrogate_md.jpg",
+      "lo": "dT_tsz_surrogate_lo.jpg",
       "cmap": "magma",
       "mode": "mag",
       "range_uK": [
@@ -763,7 +763,7 @@
       "hi_is_md": true,
       "shared": "the |dT| display is per-map normalized, so it is the same image in every band"
      },
-     "twin_of": {
+     "surrogate_of": {
       "component": "dT_tsz",
       "band": 93,
       "file": "dT_tsz_dec_val16_n512.png"
@@ -792,7 +792,7 @@
      "tsz_g": -1.0406655233098667,
      "shared_file": true,
      "codes_from": {
-      "file": "dT_tsz_inc_twin_val16_n512.png",
+      "file": "dT_tsz_inc_surrogate_val16_n512.png",
       "rule": "u = 65535 - u_from",
       "exact": true
      },
@@ -805,11 +805,11 @@
      },
      "provisional": false,
      "sigma_field_uK": 3.6548819830981523,
-     "world": "twin",
+     "world": "surrogate",
      "display": {
-      "hi": "dT_tsz_twin_md.jpg",
-      "md": "dT_tsz_twin_md.jpg",
-      "lo": "dT_tsz_twin_lo.jpg",
+      "hi": "dT_tsz_surrogate_md.jpg",
+      "md": "dT_tsz_surrogate_md.jpg",
+      "lo": "dT_tsz_surrogate_lo.jpg",
       "cmap": "magma",
       "mode": "mag",
       "range_uK": [
@@ -823,7 +823,7 @@
       "hi_is_md": true,
       "shared": "the |dT| display is per-map normalized, so it is the same image in every band"
      },
-     "twin_of": {
+     "surrogate_of": {
       "component": "dT_tsz",
       "band": 143,
       "file": "dT_tsz_dec_val16_n512.png"
@@ -852,7 +852,7 @@
      "tsz_g": -1.0160816697026172,
      "shared_file": true,
      "codes_from": {
-      "file": "dT_tsz_inc_twin_val16_n512.png",
+      "file": "dT_tsz_inc_surrogate_val16_n512.png",
       "rule": "u = 65535 - u_from",
       "exact": true
      },
@@ -865,11 +865,11 @@
      },
      "provisional": false,
      "sigma_field_uK": 3.568541961629501,
-     "world": "twin",
+     "world": "surrogate",
      "display": {
-      "hi": "dT_tsz_twin_md.jpg",
-      "md": "dT_tsz_twin_md.jpg",
-      "lo": "dT_tsz_twin_lo.jpg",
+      "hi": "dT_tsz_surrogate_md.jpg",
+      "md": "dT_tsz_surrogate_md.jpg",
+      "lo": "dT_tsz_surrogate_lo.jpg",
       "cmap": "magma",
       "mode": "mag",
       "range_uK": [
@@ -883,7 +883,7 @@
       "hi_is_md": true,
       "shared": "the |dT| display is per-map normalized, so it is the same image in every band"
      },
-     "twin_of": {
+     "surrogate_of": {
       "component": "dT_tsz",
       "band": 145,
       "file": "dT_tsz_dec_val16_n512.png"
@@ -912,7 +912,7 @@
      "tsz_g": -0.008348220312901056,
      "shared_file": true,
      "codes_from": {
-      "file": "dT_tsz_inc_twin_val16_n512.png",
+      "file": "dT_tsz_inc_surrogate_val16_n512.png",
       "rule": "u = 65535 - u_from",
       "exact": true
      },
@@ -925,11 +925,11 @@
      },
      "provisional": false,
      "sigma_field_uK": 0.029319468483507128,
-     "world": "twin",
+     "world": "surrogate",
      "display": {
-      "hi": "dT_tsz_twin_md.jpg",
-      "md": "dT_tsz_twin_md.jpg",
-      "lo": "dT_tsz_twin_lo.jpg",
+      "hi": "dT_tsz_surrogate_md.jpg",
+      "md": "dT_tsz_surrogate_md.jpg",
+      "lo": "dT_tsz_surrogate_lo.jpg",
       "cmap": "magma",
       "mode": "mag",
       "range_uK": [
@@ -943,7 +943,7 @@
       "hi_is_md": true,
       "shared": "the |dT| display is per-map normalized, so it is the same image in every band"
      },
-     "twin_of": {
+     "surrogate_of": {
       "component": "dT_tsz",
       "band": 217,
       "file": "dT_tsz_dec_val16_n512.png"
@@ -961,7 +961,7 @@
     {
      "component": "dT_tsz",
      "band": 225,
-     "file": "dT_tsz_inc_twin_val16_n512.png",
+     "file": "dT_tsz_inc_surrogate_val16_n512.png",
      "vmin": -0.7630323071576044,
      "vmax": 1.4066446738719809,
      "clip_frac": 0.0010000864664713542,
@@ -982,11 +982,11 @@
      },
      "provisional": false,
      "sigma_field_uK": 0.40399950282187774,
-     "world": "twin",
+     "world": "surrogate",
      "display": {
-      "hi": "dT_tsz_twin_md.jpg",
-      "md": "dT_tsz_twin_md.jpg",
-      "lo": "dT_tsz_twin_lo.jpg",
+      "hi": "dT_tsz_surrogate_md.jpg",
+      "md": "dT_tsz_surrogate_md.jpg",
+      "lo": "dT_tsz_surrogate_lo.jpg",
       "cmap": "magma",
       "mode": "mag",
       "range_uK": [
@@ -1000,7 +1000,7 @@
       "hi_is_md": true,
       "shared": "the |dT| display is per-map normalized, so it is the same image in every band"
      },
-     "twin_of": {
+     "surrogate_of": {
       "component": "dT_tsz",
       "band": 225,
       "file": "dT_tsz_inc_val16_n512.png"
@@ -1018,7 +1018,7 @@
     {
      "component": "dT_tsz",
      "band": 280,
-     "file": "dT_tsz_inc_twin_val16_n512.png",
+     "file": "dT_tsz_inc_surrogate_val16_n512.png",
      "vmin": -6.642331280766461,
      "vmax": 12.245090844172493,
      "clip_frac": 0.0010000864664713542,
@@ -1039,11 +1039,11 @@
      },
      "provisional": false,
      "sigma_field_uK": 3.5168871748094666,
-     "world": "twin",
+     "world": "surrogate",
      "display": {
-      "hi": "dT_tsz_twin_md.jpg",
-      "md": "dT_tsz_twin_md.jpg",
-      "lo": "dT_tsz_twin_lo.jpg",
+      "hi": "dT_tsz_surrogate_md.jpg",
+      "md": "dT_tsz_surrogate_md.jpg",
+      "lo": "dT_tsz_surrogate_lo.jpg",
       "cmap": "magma",
       "mode": "mag",
       "range_uK": [
@@ -1057,7 +1057,7 @@
       "hi_is_md": true,
       "shared": "the |dT| display is per-map normalized, so it is the same image in every band"
      },
-     "twin_of": {
+     "surrogate_of": {
       "component": "dT_tsz",
       "band": 280,
       "file": "dT_tsz_inc_val16_n512.png"
@@ -1075,7 +1075,7 @@
     {
      "component": "dT_tsz",
      "band": 353,
-     "file": "dT_tsz_inc_twin_val16_n512.png",
+     "file": "dT_tsz_inc_surrogate_val16_n512.png",
      "vmin": -14.856373797049757,
      "vmax": 27.387620260166635,
      "clip_frac": 0.0010000864664713542,
@@ -1096,11 +1096,11 @@
      },
      "provisional": false,
      "sigma_field_uK": 7.865941679589153,
-     "world": "twin",
+     "world": "surrogate",
      "display": {
-      "hi": "dT_tsz_twin_md.jpg",
-      "md": "dT_tsz_twin_md.jpg",
-      "lo": "dT_tsz_twin_lo.jpg",
+      "hi": "dT_tsz_surrogate_md.jpg",
+      "md": "dT_tsz_surrogate_md.jpg",
+      "lo": "dT_tsz_surrogate_lo.jpg",
       "cmap": "magma",
       "mode": "mag",
       "range_uK": [
@@ -1114,7 +1114,7 @@
       "hi_is_md": true,
       "shared": "the |dT| display is per-map normalized, so it is the same image in every band"
      },
-     "twin_of": {
+     "surrogate_of": {
       "component": "dT_tsz",
       "band": 353,
       "file": "dT_tsz_inc_val16_n512.png"
@@ -1132,7 +1132,7 @@
     {
      "component": "dT_cib",
      "band": 93,
-     "file": "dT_cib_f93_twin_val16_n512.png",
+     "file": "dT_cib_f93_surrogate_val16_n512.png",
      "vmin": 0.23998385982834072,
      "vmax": 5.70211211981016,
      "clip_frac": 0.0010000864664713542,
@@ -1150,12 +1150,12 @@
      },
      "provisional": false,
      "sigma_field_uK": 1.2144727625308982,
-     "world": "twin",
+     "world": "surrogate",
      "sha256": "31a2be4e30fbf569ac980c98ce1882f9cf4514712d246f223868227d824db412",
      "display": {
-      "hi": "dT_cib_f93_twin_md.jpg",
-      "md": "dT_cib_f93_twin_md.jpg",
-      "lo": "dT_cib_f93_twin_lo.jpg",
+      "hi": "dT_cib_f93_surrogate_md.jpg",
+      "md": "dT_cib_f93_surrogate_md.jpg",
+      "lo": "dT_cib_f93_surrogate_lo.jpg",
       "cmap": "inferno",
       "mode": "pos",
       "range_uK": [
@@ -1168,7 +1168,7 @@
       ],
       "hi_is_md": true
      },
-     "twin_of": {
+     "surrogate_of": {
       "component": "dT_cib",
       "band": 93,
       "file": "dT_cib_f93_val16_n512.png"
@@ -1186,7 +1186,7 @@
     {
      "component": "dT_cib",
      "band": 143,
-     "file": "dT_cib_f143_twin_val16_n512.png",
+     "file": "dT_cib_f143_surrogate_val16_n512.png",
      "vmin": 0.47789039770438746,
      "vmax": 13.376486208219157,
      "clip_frac": 0.0010000864664713542,
@@ -1204,12 +1204,12 @@
      },
      "provisional": false,
      "sigma_field_uK": 2.8759290345624526,
-     "world": "twin",
+     "world": "surrogate",
      "sha256": "273867ac211921ecbf43265967e907373f531366aab409e5c91d0d744bab816b",
      "display": {
-      "hi": "dT_cib_f143_twin_md.jpg",
-      "md": "dT_cib_f143_twin_md.jpg",
-      "lo": "dT_cib_f143_twin_lo.jpg",
+      "hi": "dT_cib_f143_surrogate_md.jpg",
+      "md": "dT_cib_f143_surrogate_md.jpg",
+      "lo": "dT_cib_f143_surrogate_lo.jpg",
       "cmap": "inferno",
       "mode": "pos",
       "range_uK": [
@@ -1222,7 +1222,7 @@
       ],
       "hi_is_md": true
      },
-     "twin_of": {
+     "surrogate_of": {
       "component": "dT_cib",
       "band": 143,
       "file": "dT_cib_f143_val16_n512.png"
@@ -1240,7 +1240,7 @@
     {
      "component": "dT_cib",
      "band": 145,
-     "file": "dT_cib_f145_twin_val16_n512.png",
+     "file": "dT_cib_f145_surrogate_val16_n512.png",
      "vmin": 0.48744490789247935,
      "vmax": 13.797023388840284,
      "clip_frac": 0.0010000864664713542,
@@ -1258,12 +1258,12 @@
      },
      "provisional": false,
      "sigma_field_uK": 2.967340139658275,
-     "world": "twin",
+     "world": "surrogate",
      "sha256": "77b1dd8bd2f3694881f39cbd1e407b6ce7e695bd79e826288adf71a2e55e42f7",
      "display": {
-      "hi": "dT_cib_f145_twin_md.jpg",
-      "md": "dT_cib_f145_twin_md.jpg",
-      "lo": "dT_cib_f145_twin_lo.jpg",
+      "hi": "dT_cib_f145_surrogate_md.jpg",
+      "md": "dT_cib_f145_surrogate_md.jpg",
+      "lo": "dT_cib_f145_surrogate_lo.jpg",
       "cmap": "inferno",
       "mode": "pos",
       "range_uK": [
@@ -1276,7 +1276,7 @@
       ],
       "hi_is_md": true
      },
-     "twin_of": {
+     "surrogate_of": {
       "component": "dT_cib",
       "band": 145,
       "file": "dT_cib_f145_val16_n512.png"
@@ -1294,7 +1294,7 @@
     {
      "component": "dT_cib",
      "band": 217,
-     "file": "dT_cib_f217_twin_val16_n512.png",
+     "file": "dT_cib_f217_surrogate_val16_n512.png",
      "vmin": 0.9178712128504324,
      "vmax": 39.39308320534631,
      "clip_frac": 0.0010000864664713542,
@@ -1312,12 +1312,12 @@
      },
      "provisional": false,
      "sigma_field_uK": 8.607333452797597,
-     "world": "twin",
+     "world": "surrogate",
      "sha256": "4acb0f57fd5f2e7639afc724098208c70418de33e1ff1b7305460cd691532c49",
      "display": {
-      "hi": "dT_cib_f217_twin_md.jpg",
-      "md": "dT_cib_f217_twin_md.jpg",
-      "lo": "dT_cib_f217_twin_lo.jpg",
+      "hi": "dT_cib_f217_surrogate_md.jpg",
+      "md": "dT_cib_f217_surrogate_md.jpg",
+      "lo": "dT_cib_f217_surrogate_lo.jpg",
       "cmap": "inferno",
       "mode": "pos",
       "range_uK": [
@@ -1330,7 +1330,7 @@
       ],
       "hi_is_md": true
      },
-     "twin_of": {
+     "surrogate_of": {
       "component": "dT_cib",
       "band": 217,
       "file": "dT_cib_f217_val16_n512.png"
@@ -1348,7 +1348,7 @@
     {
      "component": "dT_cib",
      "band": 225,
-     "file": "dT_cib_f225_twin_val16_n512.png",
+     "file": "dT_cib_f225_surrogate_val16_n512.png",
      "vmin": 0.9702241457874571,
      "vmax": 44.093288931512774,
      "clip_frac": 0.0010000864664713542,
@@ -1366,12 +1366,12 @@
      },
      "provisional": false,
      "sigma_field_uK": 9.652631445260447,
-     "world": "twin",
+     "world": "surrogate",
      "sha256": "a92ce8d00c4a165d4a9c5b677b3ac55c9194e3fba9371cc35390c79eff5b31b1",
      "display": {
-      "hi": "dT_cib_f225_twin_md.jpg",
-      "md": "dT_cib_f225_twin_md.jpg",
-      "lo": "dT_cib_f225_twin_lo.jpg",
+      "hi": "dT_cib_f225_surrogate_md.jpg",
+      "md": "dT_cib_f225_surrogate_md.jpg",
+      "lo": "dT_cib_f225_surrogate_lo.jpg",
       "cmap": "inferno",
       "mode": "pos",
       "range_uK": [
@@ -1384,7 +1384,7 @@
       ],
       "hi_is_md": true
      },
-     "twin_of": {
+     "surrogate_of": {
       "component": "dT_cib",
       "band": 225,
       "file": "dT_cib_f225_val16_n512.png"
@@ -1402,7 +1402,7 @@
     {
      "component": "dT_cib",
      "band": 280,
-     "file": "dT_cib_f280_twin_val16_n512.png",
+     "file": "dT_cib_f280_surrogate_val16_n512.png",
      "vmin": 0.9797758612935453,
      "vmax": 95.11310744129838,
      "clip_frac": 0.0010000864664713542,
@@ -1420,12 +1420,12 @@
      },
      "provisional": false,
      "sigma_field_uK": 21.145929855016956,
-     "world": "twin",
+     "world": "surrogate",
      "sha256": "06d91968a7b34f3ad204555d2eb3a2f512dbaef750bdc11ce330442a766a0c82",
      "display": {
-      "hi": "dT_cib_f280_twin_md.jpg",
-      "md": "dT_cib_f280_twin_md.jpg",
-      "lo": "dT_cib_f280_twin_lo.jpg",
+      "hi": "dT_cib_f280_surrogate_md.jpg",
+      "md": "dT_cib_f280_surrogate_md.jpg",
+      "lo": "dT_cib_f280_surrogate_lo.jpg",
       "cmap": "inferno",
       "mode": "pos",
       "range_uK": [
@@ -1438,7 +1438,7 @@
       ],
       "hi_is_md": true
      },
-     "twin_of": {
+     "surrogate_of": {
       "component": "dT_cib",
       "band": 280,
       "file": "dT_cib_f280_val16_n512.png"
@@ -1456,7 +1456,7 @@
     {
      "component": "dT_cib",
      "band": 353,
-     "file": "dT_cib_f353_twin_val16_n512.png",
+     "file": "dT_cib_f353_surrogate_val16_n512.png",
      "vmin": -2.394758896907706,
      "vmax": 264.03880142094926,
      "clip_frac": 0.0010000864664713542,
@@ -1474,12 +1474,12 @@
      },
      "provisional": false,
      "sigma_field_uK": 60.15394224580763,
-     "world": "twin",
+     "world": "surrogate",
      "sha256": "6cacf4b80c9cde671e9d791d33aadeff234603575634e2b7a838be487500e371",
      "display": {
-      "hi": "dT_cib_f353_twin_md.jpg",
-      "md": "dT_cib_f353_twin_md.jpg",
-      "lo": "dT_cib_f353_twin_lo.jpg",
+      "hi": "dT_cib_f353_surrogate_md.jpg",
+      "md": "dT_cib_f353_surrogate_md.jpg",
+      "lo": "dT_cib_f353_surrogate_lo.jpg",
       "cmap": "inferno",
       "mode": "pos",
       "range_uK": [
@@ -1492,7 +1492,7 @@
       ],
       "hi_is_md": true
      },
-     "twin_of": {
+     "surrogate_of": {
       "component": "dT_cib",
       "band": 353,
       "file": "dT_cib_f353_val16_n512.png"
@@ -1511,10 +1511,10 @@
   }
  },
  "lensing": {
-  "method": "d = T_len - T_unl (alm difference). r1 = T_del - T_unl, T_del = T_len read at n - grad(phi): phi_lm = 2 kappa_lm / (l (l + 1)) from the tapered kappa alm (it carries the 2 arcmin beam of the set; not deconvolved), grad phi by healpy alm2map_der1 at NSIDE 2048, T_len synthesised at NSIDE 4096 and read by healpy get_interp_val (bilinear) at the end of the geodesic step of length |grad phi| from each NSIDE-2048 pixel centre; then the NSIDE-512 pixel means. r(0.5): the same at half the step. The twin d_twin, r05_twin, r1_twin, kappa_twin use the twin T_len, T_unl and kappa (shared phases): the twin kappa did not lens the twin CMB, so delensing fails there. Value maps by the recipe of the real maps, own clip.",
+  "method": "d = T_len - T_unl (alm difference). r1 = T_del - T_unl, T_del = T_len read at n - grad(phi): phi_lm = 2 kappa_lm / (l (l + 1)) from the tapered kappa alm (it carries the 2 arcmin beam of the set; not deconvolved), grad phi by healpy alm2map_der1 at NSIDE 2048, T_len synthesised at NSIDE 4096 and read by healpy get_interp_val (bilinear) at the end of the geodesic step of length |grad phi| from each NSIDE-2048 pixel centre; then the NSIDE-512 pixel means. r(0.5): the same at half the step. The surrogate d_surrogate, r05_surrogate, r1_surrogate, kappa_surrogate use the surrogate T_len, T_unl and kappa (shared phases): the surrogate kappa did not lens the surrogate CMB, so delensing fails there. Value maps by the recipe of the real maps, own clip.",
   "knob": "the browser plays r(alpha) = w0 d + w05 r(0.5) + w1 r1 with w0 = 2 (alpha - 0.5) (alpha - 1), w05 = 4 alpha (1 - alpha), w1 = 2 alpha (alpha - 0.5): the quadratic through alpha = 0 (d, the lensing signal), 0.5 (r(0.5)) and 1 (r1, the delensing residual), Lagrange form, pixel by pixel from the three decoded value maps. The delensed CMB at alpha is T_unl + r(alpha) = T_len - d + r(alpha). interpolation_check gives its error against the true r(alpha).",
   "r05_method": "r(0.5) = T_len remapped by 0.5 grad(phi) (the same geodesic step at half length) minus T_unl; the same recipe and own 0.05 / 99.95 clip as r1, display range of the real d",
-  "T_unl_rule": "no T_unl value map: the browser derives T_unl = T_len - d at the pixel level (real: the sky_img.json lensed CMB minus lens_d; twin: the twin CMB minus lens_d_twin), each decoded with its own vmin, vmax. Exact to the quantization where neither part is clipped; at the pixels where T_len or d is clipped it is not (T_unl_check). The T_unl display images and peak catalogues are kept (lensing.meta.derived, peaks real:dT_cmbunl and twin:dT_cmbunl).",
+  "T_unl_rule": "no T_unl value map: the browser derives T_unl = T_len - d at the pixel level (real: the sky_img.json lensed CMB minus lens_d; surrogate: the surrogate CMB minus lens_d_surrogate), each decoded with its own vmin, vmax. Exact to the quantization where neither part is clipped; at the pixels where T_len or d is clipped it is not (T_unl_check). The T_unl display images and peak catalogues are kept (lensing.meta.derived, peaks real:dT_cmbunl and surrogate:dT_cmbunl).",
   "T_unl_check": {
    "real": {
     "vs_direct_16bit": {
@@ -1536,7 +1536,7 @@
     "frac_pixels_clipped_in_direct": 0.0010000864664713542,
     "definition": "derived = decoded T_len - decoded d (each with its own vmin, vmax). vs_direct_16bit: against a T_unl value map made directly from the T_unl alm by the same recipe (own 0.05 / 99.95 clip; not stored); vs_unclipped: against the unclipped NSIDE-512 T_unl. Clipped: code 0 or 65535. Where nothing is clipped the error is within the half quantization steps (bound_uK); at the clipped pixels it is the clipped excess of T_len or d (or of the direct map)."
    },
-   "twin": {
+   "surrogate": {
     "vs_direct_16bit": {
      "rms_err_uK": 0.5505893076255655,
      "max_abs_err_uK": 59.02276934620642,
@@ -1557,49 +1557,49 @@
     "definition": "derived = decoded T_len - decoded d (each with its own vmin, vmax). vs_direct_16bit: against a T_unl value map made directly from the T_unl alm by the same recipe (own 0.05 / 99.95 clip; not stored); vs_unclipped: against the unclipped NSIDE-512 T_unl. Clipped: code 0 or 65535. Where nothing is clipped the error is within the half quantization steps (bound_uK); at the clipped pixels it is the clipped excess of T_len or d (or of the direct map)."
    }
   },
-  "twin_scoring": "as twin.scoring: centre on the twin's own median_uK, S and sigma of real_scales, same noise",
+  "surrogate_scoring": "as surrogate.scoring: centre on the surrogate's own median_uK, S and sigma of real_scales, same noise",
   "rms": {
    "rms_uK_512": {
     "d": 17.76455453527346,
     "r(0.5)": 9.15445040984761,
     "r1": 3.435034996109023,
     "T_unl": 102.98545041970141,
-    "d_twin": 17.7495482995954,
-    "r(0.5)_twin": 19.72510615854882,
-    "r1_twin": 24.599886822552318,
-    "T_unl_twin": 102.983997908773
+    "d_surrogate": 17.7495482995954,
+    "r(0.5)_surrogate": 19.72510615854882,
+    "r1_surrogate": 24.599886822552318,
+    "T_unl_surrogate": 102.983997908773
    },
    "rms_uK_2048": {
     "d": 21.184048069749718,
     "r(0.5)": 11.024133473598825,
     "r1": 4.288946038007945,
-    "d_twin": 21.18404778731294,
-    "r(0.5)_twin": 23.444375873932877,
-    "r1_twin": 29.005585413160986
+    "d_surrogate": 21.18404778731294,
+    "r(0.5)_surrogate": 23.444375873932877,
+    "r1_surrogate": 29.005585413160986
    },
    "ratios_dB_512": {
     "r1 / d": -14.27246311136285,
-    "r1_twin / d_twin": 2.83491607345188,
-    "d_twin / d": -0.007340324228136913,
+    "r1_surrogate / d_surrogate": 2.83491607345188,
+    "d_surrogate / d": -0.007340324228136913,
     "r(0.5) / d": -5.758440903059516,
-    "r(0.5)_twin / d_twin": 0.9166408770734586
+    "r(0.5)_surrogate / d_surrogate": 0.9166408770734586
    },
    "ratios_dB_2048": {
     "r1 / d": -13.873167422089487,
-    "r1_twin / d_twin": 2.729453754202105,
+    "r1_surrogate / d_surrogate": 2.729453754202105,
     "r(0.5) / d": -5.673289809335486,
-    "r(0.5)_twin / d_twin": 0.8805945635832964
+    "r(0.5)_surrogate / d_surrogate": 0.8805945635832964
    },
    "deflection_rms_arcmin": {
     "real": 2.522884694796788,
-    "twin": 2.522884682955121
+    "surrogate": 2.522884682955121
    },
    "interpolation_floor_rms_uK": {
     "real": {
      "nside2048": 0.4460113783422288,
      "nside512": 0.29794126020941053
     },
-    "twin": {
+    "surrogate": {
      "nside2048": 0.4458935169761537,
      "nside512": 0.2978788171560071
     }
@@ -1634,7 +1634,7 @@
      "rel_err_linear_unclipped": 0.26639414761346314
     }
    },
-   "twin": {
+   "surrogate": {
     "0.25": {
      "rms_true_uK": 18.23580329543977,
      "rel_err_unclipped": 0.010666500899170624,
@@ -1665,7 +1665,7 @@
       "decoded_16bit": 0.04814653462093117
      }
     },
-    "twin": {
+    "surrogate": {
      "0.25": {
       "unclipped": 0.010666500899170624,
       "decoded_16bit": 0.01573313855423169
@@ -1687,20 +1687,20 @@
     "lens_r05",
     "lens_r1",
     "kappa",
-    "lens_d_twin",
-    "lens_r05_twin",
-    "lens_r1_twin",
-    "kappa_twin"
+    "lens_d_surrogate",
+    "lens_r05_surrogate",
+    "lens_r1_surrogate",
+    "kappa_surrogate"
    ],
    "components": [
     "lens_d",
     "lens_r05",
     "lens_r1",
     "kappa",
-    "lens_d_twin",
-    "lens_r05_twin",
-    "lens_r1_twin",
-    "kappa_twin"
+    "lens_d_surrogate",
+    "lens_r05_surrogate",
+    "lens_r1_surrogate",
+    "kappa_surrogate"
    ],
    "coords": "simulation HEALPix (theta, phi) of the HalfDome lightcone, the same frame for the display images and the value maps; NOT Galactic (l, b)",
    "projection": {
@@ -1949,9 +1949,9 @@
      }
     },
     {
-     "component": "lens_d_twin",
+     "component": "lens_d_surrogate",
      "band": null,
-     "file": "lens_d_twin_val16_n512.png",
+     "file": "lens_d_surrogate_val16_n512.png",
      "vmin": -58.314835502002836,
      "vmax": 58.46939901304902,
      "clip_frac": 0.0010000864664713542,
@@ -1969,14 +1969,14 @@
      },
      "provisional": false,
      "sigma_field_uK": 21.183293194912928,
-     "world": "twin",
-     "label": "lensing signal d = T_len - T_unl (twin)",
+     "world": "surrogate",
+     "label": "lensing signal d = T_len - T_unl (surrogate)",
      "units": "muK",
      "sha256": "c28a5773e6340ebf24c23b22a5928edde48bcafe3ae5a7031bbb28406f2f8848",
      "display": {
-      "hi": "lens_d_twin_md.jpg",
-      "md": "lens_d_twin_md.jpg",
-      "lo": "lens_d_twin_lo.jpg",
+      "hi": "lens_d_surrogate_md.jpg",
+      "md": "lens_d_surrogate_md.jpg",
+      "lo": "lens_d_surrogate_lo.jpg",
       "cmap": "RdBu_r",
       "mode": "sym",
       "range_uK": [
@@ -1990,7 +1990,7 @@
       "hi_is_md": true,
       "range_from": "the real lens_d map (99.5th percentile of |v| on the display grid)"
      },
-     "twin_of": {
+     "surrogate_of": {
       "component": "lens_d",
       "band": null,
       "file": "lens_d_val16_n512.png"
@@ -2006,9 +2006,9 @@
      }
     },
     {
-     "component": "lens_r05_twin",
+     "component": "lens_r05_surrogate",
      "band": null,
-     "file": "lens_r05_twin_val16_n512.png",
+     "file": "lens_r05_surrogate_val16_n512.png",
      "vmin": -67.554764425588,
      "vmax": 67.43492265245105,
      "clip_frac": 0.0010000864664713542,
@@ -2026,15 +2026,15 @@
      },
      "provisional": false,
      "sigma_field_uK": 23.444199794021653,
-     "world": "twin",
-     "label": "half-delensing residual r(0.5) = T_len remapped by 0.5 grad(phi) - T_unl (twin)",
+     "world": "surrogate",
+     "label": "half-delensing residual r(0.5) = T_len remapped by 0.5 grad(phi) - T_unl (surrogate)",
      "units": "muK",
      "sigma_field_note": "std of the NSIDE-2048 remapped field (r(alpha) has no alm)",
      "sha256": "85614884c952e6e3d671799c0ca9a4fd2a21ed94e807256dfe704198a1f78f16",
      "display": {
-      "hi": "lens_r05_twin_md.jpg",
-      "md": "lens_r05_twin_md.jpg",
-      "lo": "lens_r05_twin_lo.jpg",
+      "hi": "lens_r05_surrogate_md.jpg",
+      "md": "lens_r05_surrogate_md.jpg",
+      "lo": "lens_r05_surrogate_lo.jpg",
       "cmap": "RdBu_r",
       "mode": "sym",
       "range_uK": [
@@ -2048,7 +2048,7 @@
       "hi_is_md": true,
       "range_from": "the real lens_d map (99.5th percentile of |v| on the display grid)"
      },
-     "twin_of": {
+     "surrogate_of": {
       "component": "lens_r05",
       "band": null,
       "file": "lens_r05_val16_n512.png"
@@ -2064,9 +2064,9 @@
      }
     },
     {
-     "component": "lens_r1_twin",
+     "component": "lens_r1_surrogate",
      "band": null,
-     "file": "lens_r1_twin_val16_n512.png",
+     "file": "lens_r1_surrogate_val16_n512.png",
      "vmin": -95.669822742748,
      "vmax": 95.14616127639623,
      "clip_frac": 0.0010000864664713542,
@@ -2084,15 +2084,15 @@
      },
      "provisional": false,
      "sigma_field_uK": 29.005584823472635,
-     "world": "twin",
-     "label": "delensing residual r1 = T_del - T_unl (twin)",
+     "world": "surrogate",
+     "label": "delensing residual r1 = T_del - T_unl (surrogate)",
      "units": "muK",
      "sigma_field_note": "std of the NSIDE-2048 remapped field (r(alpha) has no alm)",
      "sha256": "39d34024b828d8d209dd7de4da9e5a1b6dd876cfeb7ec885c4db32ab6df9a42f",
      "display": {
-      "hi": "lens_r1_twin_md.jpg",
-      "md": "lens_r1_twin_md.jpg",
-      "lo": "lens_r1_twin_lo.jpg",
+      "hi": "lens_r1_surrogate_md.jpg",
+      "md": "lens_r1_surrogate_md.jpg",
+      "lo": "lens_r1_surrogate_lo.jpg",
       "cmap": "RdBu_r",
       "mode": "sym",
       "range_uK": [
@@ -2106,7 +2106,7 @@
       "hi_is_md": true,
       "range_from": "the real lens_d map (99.5th percentile of |v| on the display grid)"
      },
-     "twin_of": {
+     "surrogate_of": {
       "component": "lens_r1",
       "band": null,
       "file": "lens_r1_val16_n512.png"
@@ -2122,9 +2122,9 @@
      }
     },
     {
-     "component": "kappa_twin",
+     "component": "kappa_surrogate",
      "band": null,
-     "file": "kappa_twin_val16_n512.png",
+     "file": "kappa_surrogate_val16_n512.png",
      "vmin": -0.16642428080807475,
      "vmax": 0.1678518613964902,
      "clip_frac": 0.0010000864664713542,
@@ -2142,14 +2142,14 @@
      },
      "provisional": false,
      "sigma_field_uK": 0.061372526173004385,
-     "world": "twin",
-     "label": "CMB lensing convergence kappa (twin)",
+     "world": "surrogate",
+     "label": "CMB lensing convergence kappa (surrogate)",
      "units": "dimensionless",
      "sha256": "24deaaaa8cacd5c6f21177f4d9bd19991f9f29a3674b2e13b999c8c874f11e4c",
      "display": {
-      "hi": "kappa_twin_md.jpg",
-      "md": "kappa_twin_md.jpg",
-      "lo": "kappa_twin_lo.jpg",
+      "hi": "kappa_surrogate_md.jpg",
+      "md": "kappa_surrogate_md.jpg",
+      "lo": "kappa_surrogate_lo.jpg",
       "cmap": "RdBu_r",
       "mode": "sym",
       "range_uK": [
@@ -2163,7 +2163,7 @@
       "hi_is_md": true,
       "range_from": "the real kappa map (99.5th percentile of |v| on the display grid)"
      },
-     "twin_of": {
+     "surrogate_of": {
       "component": "kappa",
       "band": null,
       "file": "kappa_val16_n512.png"
@@ -2236,20 +2236,20 @@
      }
     },
     {
-     "component": "dT_cmbunl_twin",
+     "component": "dT_cmbunl_surrogate",
      "band": null,
      "file": null,
      "derived": {
       "rule": "T_unl = T_len - d",
       "T_len": {
-       "index": "field_level.json twin.meta",
+       "index": "field_level.json surrogate.meta",
        "component": "dT_cmblens",
-       "file": "dT_cmblens_twin_val16_n512.png"
+       "file": "dT_cmblens_surrogate_val16_n512.png"
       },
       "d": {
        "index": "field_level.json lensing.meta",
-       "component": "lens_d_twin",
-       "file": "lens_d_twin_val16_n512.png"
+       "component": "lens_d_surrogate",
+       "file": "lens_d_surrogate_val16_n512.png"
       }
      },
      "vmin": -333.1055515269856,
@@ -2269,10 +2269,10 @@
      },
      "provisional": false,
      "sigma_field_uK": 105.48268067171531,
-     "world": "twin",
-     "label": "unlensed CMB T_unl = T_len - d (twin)",
+     "world": "surrogate",
+     "label": "unlensed CMB T_unl = T_len - d (surrogate)",
      "units": "muK",
-     "twin_of": {
+     "surrogate_of": {
       "component": "dT_cmbunl",
       "band": null,
       "file": null
@@ -2289,7 +2289,7 @@
     }
    ],
    "derived_note": "maps with no value map (file null), in the entry layout: T_unl = T_len - d per world (derived gives the two files; decode each with its own vmin, vmax and subtract). Not in maps, so SkyCore.findMap and createMapStore never try to fetch them; their statistics are of the derived map, and the real one has display images.",
-   "units_note": "kappa and kappa_twin are dimensionless: their vmin, vmax and *_uK statistics hold kappa (the key names are kept so SkyCore.makeValueMap reads them)"
+   "units_note": "kappa and kappa_surrogate are dimensionless: their vmin, vmax and *_uK statistics hold kappa (the key names are kept so SkyCore.makeValueMap reads them)"
   }
  },
  "peaks": {
@@ -2769,12 +2769,12 @@
     "max_abs_h": 6.161612198494591
    },
    {
-    "key": "twin:dT_cmblens",
-    "world": "twin",
+    "key": "surrogate:dT_cmblens",
+    "world": "surrogate",
     "field": "dT_cmblens",
     "component": "dT_cmblens",
     "band": null,
-    "value_map": "dT_cmblens_twin_val16_n512.png",
+    "value_map": "dT_cmblens_surrogate_val16_n512.png",
     "units": "muK",
     "median": -0.04633314890972984,
     "sigma": 102.96938341686965,
@@ -2793,12 +2793,12 @@
     }
    },
    {
-    "key": "twin:dT_ksz",
-    "world": "twin",
+    "key": "surrogate:dT_ksz",
+    "world": "surrogate",
     "field": "dT_ksz",
     "component": "dT_ksz",
     "band": null,
-    "value_map": "dT_ksz_twin_val16_n512.png",
+    "value_map": "dT_ksz_surrogate_val16_n512.png",
     "units": "muK",
     "median": -0.18450940781122793,
     "sigma": 0.8215694912799251,
@@ -2817,12 +2817,12 @@
     }
    },
    {
-    "key": "twin:dT_tsz_inc",
-    "world": "twin",
+    "key": "surrogate:dT_tsz_inc",
+    "world": "surrogate",
     "field": "dT_tsz_inc",
     "component": "dT_tsz",
     "band": null,
-    "value_map": "dT_tsz_inc_twin_val16_n512.png",
+    "value_map": "dT_tsz_inc_surrogate_val16_n512.png",
     "units": "muK per unit g(x) (T_CMB y)",
     "median": 2.8107156984630057,
     "sigma": 2.8719380005819826,
@@ -2859,8 +2859,8 @@
     "note": "one catalogue for every band whose tSZ is the +y map: in band nu the map is |g(nu)| times this field, so the pixels and h are the same and median / sigma scale by |g| (bands)"
    },
    {
-    "key": "twin:dT_tsz_dec",
-    "world": "twin",
+    "key": "surrogate:dT_tsz_dec",
+    "world": "surrogate",
     "field": "dT_tsz_dec",
     "component": "dT_tsz",
     "band": null,
@@ -2877,7 +2877,7 @@
     "max_abs_h": 5.104906072876072,
     "derived": {
      "rule": "u = 65535 - u_from",
-     "codes_from": "dT_tsz_inc_twin_val16_n512.png"
+     "codes_from": "dT_tsz_inc_surrogate_val16_n512.png"
     },
     "bands": {
      "93": {
@@ -2910,12 +2910,12 @@
     "note": "one catalogue for every band whose tSZ is the -y map: in band nu the map is |g(nu)| times this field, so the pixels and h are the same and median / sigma scale by |g| (bands)"
    },
    {
-    "key": "twin:dT_cib_f93",
-    "world": "twin",
+    "key": "surrogate:dT_cib_f93",
+    "world": "surrogate",
     "field": "dT_cib_f93",
     "component": "dT_cib",
     "band": 93,
-    "value_map": "dT_cib_f93_twin_val16_n512.png",
+    "value_map": "dT_cib_f93_surrogate_val16_n512.png",
     "units": "muK",
     "median": 2.9703551908313734,
     "sigma": 0.8315480438394347,
@@ -2934,12 +2934,12 @@
     }
    },
    {
-    "key": "twin:dT_cib_f143",
-    "world": "twin",
+    "key": "surrogate:dT_cib_f143",
+    "world": "surrogate",
     "field": "dT_cib_f143",
     "component": "dT_cib",
     "band": 143,
-    "value_map": "dT_cib_f143_twin_val16_n512.png",
+    "value_map": "dT_cib_f143_surrogate_val16_n512.png",
     "units": "muK",
     "median": 6.925866752334645,
     "sigma": 1.9646941344293571,
@@ -2958,12 +2958,12 @@
     }
    },
    {
-    "key": "twin:dT_cib_f145",
-    "world": "twin",
+    "key": "surrogate:dT_cib_f145",
+    "world": "surrogate",
     "field": "dT_cib_f145",
     "component": "dT_cib",
     "band": 145,
-    "value_map": "dT_cib_f145_twin_val16_n512.png",
+    "value_map": "dT_cib_f145_surrogate_val16_n512.png",
     "units": "muK",
     "median": 7.141104659592111,
     "sigma": 2.026946133115287,
@@ -2982,12 +2982,12 @@
     }
    },
    {
-    "key": "twin:dT_cib_f217",
-    "world": "twin",
+    "key": "surrogate:dT_cib_f217",
+    "world": "surrogate",
     "field": "dT_cib_f217",
     "component": "dT_cib",
     "band": 217,
-    "value_map": "dT_cib_f217_twin_val16_n512.png",
+    "value_map": "dT_cib_f217_surrogate_val16_n512.png",
     "units": "muK",
     "median": 20.139251835720785,
     "sigma": 5.857408164048809,
@@ -3006,12 +3006,12 @@
     }
    },
    {
-    "key": "twin:dT_cib_f225",
-    "world": "twin",
+    "key": "surrogate:dT_cib_f225",
+    "world": "surrogate",
     "field": "dT_cib_f225",
     "component": "dT_cib",
     "band": 225,
-    "value_map": "dT_cib_f225_twin_val16_n512.png",
+    "value_map": "dT_cib_f225_surrogate_val16_n512.png",
     "units": "muK",
     "median": 22.50426442829603,
     "sigma": 6.565769694331957,
@@ -3030,12 +3030,12 @@
     }
    },
    {
-    "key": "twin:dT_cib_f280",
-    "world": "twin",
+    "key": "surrogate:dT_cib_f280",
+    "world": "surrogate",
     "field": "dT_cib_f280",
     "component": "dT_cib",
     "band": 280,
-    "value_map": "dT_cib_f280_twin_val16_n512.png",
+    "value_map": "dT_cib_f280_surrogate_val16_n512.png",
     "units": "muK",
     "median": 47.97336094015513,
     "sigma": 14.336392048360393,
@@ -3054,12 +3054,12 @@
     }
    },
    {
-    "key": "twin:dT_cib_f353",
-    "world": "twin",
+    "key": "surrogate:dT_cib_f353",
+    "world": "surrogate",
     "field": "dT_cib_f353",
     "component": "dT_cib",
     "band": 353,
-    "value_map": "dT_cib_f353_twin_val16_n512.png",
+    "value_map": "dT_cib_f353_surrogate_val16_n512.png",
     "units": "muK",
     "median": 130.6966356978542,
     "sigma": 40.59000678476162,
@@ -3078,8 +3078,8 @@
     }
    },
    {
-    "key": "twin:T_tot_f93",
-    "world": "twin",
+    "key": "surrogate:T_tot_f93",
+    "world": "surrogate",
     "field": "T_tot_f93",
     "component": "T_tot",
     "band": 93,
@@ -3095,7 +3095,7 @@
     "h_unit_sigma": 0.01,
     "max_abs_h": 5.069506200544881,
     "derived": {
-     "rule": "T_tot_twin = sum of the decoded twin parts",
+     "rule": "T_tot_surrogate = sum of the decoded surrogate parts",
      "parts": [
       "dT_cmblens",
       "dT_tsz",
@@ -3111,8 +3111,8 @@
     }
    },
    {
-    "key": "twin:T_tot_f143",
-    "world": "twin",
+    "key": "surrogate:T_tot_f143",
+    "world": "surrogate",
     "field": "T_tot_f143",
     "component": "T_tot",
     "band": 143,
@@ -3128,7 +3128,7 @@
     "h_unit_sigma": 0.01,
     "max_abs_h": 5.065466122726844,
     "derived": {
-     "rule": "T_tot_twin = sum of the decoded twin parts",
+     "rule": "T_tot_surrogate = sum of the decoded surrogate parts",
      "parts": [
       "dT_cmblens",
       "dT_tsz",
@@ -3144,8 +3144,8 @@
     }
    },
    {
-    "key": "twin:T_tot_f145",
-    "world": "twin",
+    "key": "surrogate:T_tot_f145",
+    "world": "surrogate",
     "field": "T_tot_f145",
     "component": "T_tot",
     "band": 145,
@@ -3161,7 +3161,7 @@
     "h_unit_sigma": 0.01,
     "max_abs_h": 5.06524531434854,
     "derived": {
-     "rule": "T_tot_twin = sum of the decoded twin parts",
+     "rule": "T_tot_surrogate = sum of the decoded surrogate parts",
      "parts": [
       "dT_cmblens",
       "dT_tsz",
@@ -3177,8 +3177,8 @@
     }
    },
    {
-    "key": "twin:T_tot_f217",
-    "world": "twin",
+    "key": "surrogate:T_tot_f217",
+    "world": "surrogate",
     "field": "T_tot_f217",
     "component": "T_tot",
     "band": 217,
@@ -3194,7 +3194,7 @@
     "h_unit_sigma": 0.01,
     "max_abs_h": 5.0495160461107025,
     "derived": {
-     "rule": "T_tot_twin = sum of the decoded twin parts",
+     "rule": "T_tot_surrogate = sum of the decoded surrogate parts",
      "parts": [
       "dT_cmblens",
       "dT_tsz",
@@ -3210,8 +3210,8 @@
     }
    },
    {
-    "key": "twin:T_tot_f225",
-    "world": "twin",
+    "key": "surrogate:T_tot_f225",
+    "world": "surrogate",
     "field": "T_tot_f225",
     "component": "T_tot",
     "band": 225,
@@ -3227,7 +3227,7 @@
     "h_unit_sigma": 0.01,
     "max_abs_h": 5.046210178554351,
     "derived": {
-     "rule": "T_tot_twin = sum of the decoded twin parts",
+     "rule": "T_tot_surrogate = sum of the decoded surrogate parts",
      "parts": [
       "dT_cmblens",
       "dT_tsz",
@@ -3243,8 +3243,8 @@
     }
    },
    {
-    "key": "twin:T_tot_f280",
-    "world": "twin",
+    "key": "surrogate:T_tot_f280",
+    "world": "surrogate",
     "field": "T_tot_f280",
     "component": "T_tot",
     "band": 280,
@@ -3260,7 +3260,7 @@
     "h_unit_sigma": 0.01,
     "max_abs_h": 4.997922407780594,
     "derived": {
-     "rule": "T_tot_twin = sum of the decoded twin parts",
+     "rule": "T_tot_surrogate = sum of the decoded surrogate parts",
      "parts": [
       "dT_cmblens",
       "dT_tsz",
@@ -3276,8 +3276,8 @@
     }
    },
    {
-    "key": "twin:T_tot_f353",
-    "world": "twin",
+    "key": "surrogate:T_tot_f353",
+    "world": "surrogate",
     "field": "T_tot_f353",
     "component": "T_tot",
     "band": 353,
@@ -3293,7 +3293,7 @@
     "h_unit_sigma": 0.01,
     "max_abs_h": 4.983642334840152,
     "derived": {
-     "rule": "T_tot_twin = sum of the decoded twin parts",
+     "rule": "T_tot_surrogate = sum of the decoded surrogate parts",
      "parts": [
       "dT_cmblens",
       "dT_tsz",
@@ -3309,8 +3309,8 @@
     }
    },
    {
-    "key": "twin:dT_cmbunl",
-    "world": "twin",
+    "key": "surrogate:dT_cmbunl",
+    "world": "surrogate",
     "field": "dT_cmbunl",
     "component": "dT_cmbunl",
     "band": null,
@@ -3327,9 +3327,9 @@
     "max_abs_h": 4.902225524959144,
     "derived": {
      "rule": "T_unl = T_len - d",
-     "T_len": "dT_cmblens_twin_val16_n512.png",
-     "d": "lens_d_twin_val16_n512.png",
-     "entry": "lensing.meta.derived: dT_cmbunl_twin"
+     "T_len": "dT_cmblens_surrogate_val16_n512.png",
+     "d": "lens_d_surrogate_val16_n512.png",
+     "entry": "lensing.meta.derived: dT_cmbunl_surrogate"
     },
     "pairs_with": "real:dT_cmbunl",
     "on_real_scale": {
@@ -3339,12 +3339,12 @@
     }
    },
    {
-    "key": "twin:lens_d",
-    "world": "twin",
+    "key": "surrogate:lens_d",
+    "world": "surrogate",
     "field": "lens_d",
     "component": "lens_d",
     "band": null,
-    "value_map": "lens_d_twin_val16_n512.png",
+    "value_map": "lens_d_surrogate_val16_n512.png",
     "units": "muK",
     "median": 0.1868524395310358,
     "sigma": 17.74864930398341,
@@ -3363,12 +3363,12 @@
     }
    },
    {
-    "key": "twin:lens_r05",
-    "world": "twin",
+    "key": "surrogate:lens_r05",
+    "world": "surrogate",
     "field": "lens_r05",
     "component": "lens_r05",
     "band": null,
-    "value_map": "lens_r05_twin_val16_n512.png",
+    "value_map": "lens_r05_surrogate_val16_n512.png",
     "units": "muK",
     "median": 0.08959232828187391,
     "sigma": 19.72489691849134,
@@ -3387,12 +3387,12 @@
     }
    },
    {
-    "key": "twin:lens_r1",
-    "world": "twin",
+    "key": "surrogate:lens_r1",
+    "world": "surrogate",
     "field": "lens_r1",
     "component": "lens_r1",
     "band": null,
-    "value_map": "lens_r1_twin_val16_n512.png",
+    "value_map": "lens_r1_surrogate_val16_n512.png",
     "units": "muK",
     "median": 0.04133715995610188,
     "sigma": 24.599911725394932,
@@ -3411,12 +3411,12 @@
     }
    },
    {
-    "key": "twin:kappa",
-    "world": "twin",
+    "key": "surrogate:kappa",
+    "world": "surrogate",
     "field": "kappa",
     "component": "kappa",
     "band": null,
-    "value_map": "kappa_twin_val16_n512.png",
+    "value_map": "kappa_surrogate_val16_n512.png",
     "units": "dimensionless",
     "median": 0.0002382777052030759,
     "sigma": 0.050830411440021664,
@@ -3643,232 +3643,232 @@
    "sha256": "7faaa50ce58be405edd8831421146527583e83a962a75d980c96c672d7a20893",
    "kind": "display lo"
   },
-  "dT_cmblens_twin_val16_n512.png": {
+  "dT_cmblens_surrogate_val16_n512.png": {
    "bytes": 5983617,
    "sha256": "0eea91792c30fcc38a030fe15f359dd26b15910d27fdb8e26db84967bff0fce0",
    "kind": "value map"
   },
-  "dT_cmblens_twin_md.jpg": {
+  "dT_cmblens_surrogate_md.jpg": {
    "bytes": 1026906,
    "sha256": "00520f56f52e0bb1aecd6e56481df479b3718df5a187f4abc83cca201d7299b8",
    "kind": "display md"
   },
-  "dT_cmblens_twin_lo.jpg": {
+  "dT_cmblens_surrogate_lo.jpg": {
    "bytes": 245024,
    "sha256": "1b5e476216c36d58a2734c8a598254a7c92daa7bc620055df44117a563f36535",
    "kind": "display lo"
   },
-  "dT_cmblens_twin_dk_md.jpg": {
+  "dT_cmblens_surrogate_dk_md.jpg": {
    "bytes": 710032,
    "sha256": "3e05870b12f12fc55e3a077c25e4fbcde7636a83b04ffa8b04ce8f7bc512a8e9",
    "kind": "display md"
   },
-  "dT_cmblens_twin_dk_lo.jpg": {
+  "dT_cmblens_surrogate_dk_lo.jpg": {
    "bytes": 161672,
    "sha256": "32660e1fbb200fbaf25aed790c0b174d2102be3e013bc644d24bf3f301b2c8e0",
    "kind": "display lo"
   },
-  "dT_ksz_twin_val16_n512.png": {
+  "dT_ksz_surrogate_val16_n512.png": {
    "bytes": 6203076,
    "sha256": "bcc588334258c35c9302c9837044b96b21d8faefab6e32844325e25d586530e1",
    "kind": "value map"
   },
-  "dT_ksz_twin_md.jpg": {
+  "dT_ksz_surrogate_md.jpg": {
    "bytes": 709379,
    "sha256": "be657559aef354237a053b815325500b7adbe61fbadd6281c65a5afb5b9deaac",
    "kind": "display md"
   },
-  "dT_ksz_twin_lo.jpg": {
+  "dT_ksz_surrogate_lo.jpg": {
    "bytes": 107882,
    "sha256": "8f236c59d4927eeb95ebcd377758836a1175a72b9df2a870e17d388b9ddcdf83",
    "kind": "display lo"
   },
-  "dT_ksz_twin_dk_md.jpg": {
+  "dT_ksz_surrogate_dk_md.jpg": {
    "bytes": 561841,
    "sha256": "c6b17b4fada075da884b190abbd712251b37d02b9bc7a02681527dd4b0977a1d",
    "kind": "display md"
   },
-  "dT_ksz_twin_dk_lo.jpg": {
+  "dT_ksz_surrogate_dk_lo.jpg": {
    "bytes": 78108,
    "sha256": "e835267f02c1ab150ccddbeaf88ac6ac5e24e50b61e178b5138f566651d75605",
    "kind": "display lo"
   },
-  "dT_tsz_twin_md.jpg": {
+  "dT_tsz_surrogate_md.jpg": {
    "bytes": 689352,
    "sha256": "f6f989b75bd66f013a7dd77805892e6dc292e2e69cd85fe9cac9039f48d48e17",
    "kind": "display md"
   },
-  "dT_tsz_twin_lo.jpg": {
+  "dT_tsz_surrogate_lo.jpg": {
    "bytes": 120985,
    "sha256": "4977da4b18eea11d8820a4d5d5c80a376923e09012b64781e5fdad6eab147745",
    "kind": "display lo"
   },
-  "dT_tsz_inc_twin_val16_n512.png": {
+  "dT_tsz_inc_surrogate_val16_n512.png": {
    "bytes": 6192063,
    "sha256": "279d1a8e99664152a854e90ae9fd33be2b3cc52aa533720ebbdaf01e4d31bda1",
    "kind": "value map"
   },
-  "dT_cib_f93_twin_val16_n512.png": {
+  "dT_cib_f93_surrogate_val16_n512.png": {
    "bytes": 6239250,
    "sha256": "31a2be4e30fbf569ac980c98ce1882f9cf4514712d246f223868227d824db412",
    "kind": "value map"
   },
-  "dT_cib_f93_twin_md.jpg": {
+  "dT_cib_f93_surrogate_md.jpg": {
    "bytes": 923066,
    "sha256": "fbeaaef9763c717f41292a33dcb5f581f3477520336d91ab92933d7f0cc50366",
    "kind": "display md"
   },
-  "dT_cib_f93_twin_lo.jpg": {
+  "dT_cib_f93_surrogate_lo.jpg": {
    "bytes": 155276,
    "sha256": "5562d5be957a18360b4a5a0fbd27e60cd271282c64426b3b60b0c6091966090f",
    "kind": "display lo"
   },
-  "dT_cib_f143_twin_val16_n512.png": {
+  "dT_cib_f143_surrogate_val16_n512.png": {
    "bytes": 6239679,
    "sha256": "273867ac211921ecbf43265967e907373f531366aab409e5c91d0d744bab816b",
    "kind": "value map"
   },
-  "dT_cib_f143_twin_md.jpg": {
+  "dT_cib_f143_surrogate_md.jpg": {
    "bytes": 926722,
    "sha256": "5a656b9fa8132b9c1fe1faa978827f6eafa3ddb7814a9677bb770b688f1ade27",
    "kind": "display md"
   },
-  "dT_cib_f143_twin_lo.jpg": {
+  "dT_cib_f143_surrogate_lo.jpg": {
    "bytes": 155892,
    "sha256": "4e8666e00db87ca110e0b8a64ce41c3eb19799a43b25a5da5fd7c7d7e5484439",
    "kind": "display lo"
   },
-  "dT_cib_f145_twin_val16_n512.png": {
+  "dT_cib_f145_surrogate_val16_n512.png": {
    "bytes": 6239707,
    "sha256": "77b1dd8bd2f3694881f39cbd1e407b6ce7e695bd79e826288adf71a2e55e42f7",
    "kind": "value map"
   },
-  "dT_cib_f145_twin_md.jpg": {
+  "dT_cib_f145_surrogate_md.jpg": {
    "bytes": 926999,
    "sha256": "081cb4c8e284474efa188327653a6138df8cfea156c775fcd8dd04f401cb1025",
    "kind": "display md"
   },
-  "dT_cib_f145_twin_lo.jpg": {
+  "dT_cib_f145_surrogate_lo.jpg": {
    "bytes": 155925,
    "sha256": "491b6d146de9b0a27696ce2344b817f87829e2a69edec9ffb34d2914e5b2e82c",
    "kind": "display lo"
   },
-  "dT_cib_f217_twin_val16_n512.png": {
+  "dT_cib_f217_surrogate_val16_n512.png": {
    "bytes": 6240569,
    "sha256": "4acb0f57fd5f2e7639afc724098208c70418de33e1ff1b7305460cd691532c49",
    "kind": "value map"
   },
-  "dT_cib_f217_twin_md.jpg": {
+  "dT_cib_f217_surrogate_md.jpg": {
    "bytes": 932330,
    "sha256": "3311d9e060626a5ce8c9cc135174f051410b32b8b8f206cf89e65dbcc279c3a0",
    "kind": "display md"
   },
-  "dT_cib_f217_twin_lo.jpg": {
+  "dT_cib_f217_surrogate_lo.jpg": {
    "bytes": 156900,
    "sha256": "6cb9fabac247885cbcf56c10c0ffb77ab89f26e173a4f918ee59177f1d254e88",
    "kind": "display lo"
   },
-  "dT_cib_f225_twin_val16_n512.png": {
+  "dT_cib_f225_surrogate_val16_n512.png": {
    "bytes": 6240793,
    "sha256": "a92ce8d00c4a165d4a9c5b677b3ac55c9194e3fba9371cc35390c79eff5b31b1",
    "kind": "value map"
   },
-  "dT_cib_f225_twin_md.jpg": {
+  "dT_cib_f225_surrogate_md.jpg": {
    "bytes": 932933,
    "sha256": "e575152e726be4b6f21727bbebad18b8e12b5eb3198233538ff2c643670182bc",
    "kind": "display md"
   },
-  "dT_cib_f225_twin_lo.jpg": {
+  "dT_cib_f225_surrogate_lo.jpg": {
    "bytes": 156961,
    "sha256": "8f8a2439e2e3506a89bd33884a7a1647a59ca9460c754c8e0d6d4c59c80345b0",
    "kind": "display lo"
   },
-  "dT_cib_f280_twin_val16_n512.png": {
+  "dT_cib_f280_surrogate_val16_n512.png": {
    "bytes": 6241653,
    "sha256": "06d91968a7b34f3ad204555d2eb3a2f512dbaef750bdc11ce330442a766a0c82",
    "kind": "value map"
   },
-  "dT_cib_f280_twin_md.jpg": {
+  "dT_cib_f280_surrogate_md.jpg": {
    "bytes": 937677,
    "sha256": "168df73c8ea32eccfb2684eec89d0c49ab52fb7e5edd6ed94b659be5b615cc45",
    "kind": "display md"
   },
-  "dT_cib_f280_twin_lo.jpg": {
+  "dT_cib_f280_surrogate_lo.jpg": {
    "bytes": 157606,
    "sha256": "27ac4941cfa6e2ae60e251d7ffdc85a2ed7b335cb439f5619ede5b683c2aae9b",
    "kind": "display lo"
   },
-  "dT_cib_f353_twin_val16_n512.png": {
+  "dT_cib_f353_surrogate_val16_n512.png": {
    "bytes": 6242993,
    "sha256": "6cacf4b80c9cde671e9d791d33aadeff234603575634e2b7a838be487500e371",
    "kind": "value map"
   },
-  "dT_cib_f353_twin_md.jpg": {
+  "dT_cib_f353_surrogate_md.jpg": {
    "bytes": 943948,
    "sha256": "b79010b5cf0ba8cc6648a1a5ebcd19009080c8f55d267a10733a4886aa70bf9b",
    "kind": "display md"
   },
-  "dT_cib_f353_twin_lo.jpg": {
+  "dT_cib_f353_surrogate_lo.jpg": {
    "bytes": 158406,
    "sha256": "180498f5658b4557ec3e59adc3204a0ccd294e2ee07362dcc51e2315dcbb2a04",
    "kind": "display lo"
   },
-  "lens_d_twin_val16_n512.png": {
+  "lens_d_surrogate_val16_n512.png": {
    "bytes": 6215254,
    "sha256": "c28a5773e6340ebf24c23b22a5928edde48bcafe3ae5a7031bbb28406f2f8848",
    "kind": "value map"
   },
-  "lens_d_twin_md.jpg": {
+  "lens_d_surrogate_md.jpg": {
    "bytes": 812720,
    "sha256": "84d5c8e4cffc6da13802274b1ce77c79d32b4fdc42fe9f203721fbf6b57b3d50",
    "kind": "display md"
   },
-  "lens_d_twin_lo.jpg": {
+  "lens_d_surrogate_lo.jpg": {
    "bytes": 119068,
    "sha256": "e73afc786d131b45861e85fd1e049de6c0424650523b15df57b38164860b89a8",
    "kind": "display lo"
   },
-  "lens_r05_twin_val16_n512.png": {
+  "lens_r05_surrogate_val16_n512.png": {
    "bytes": 6202185,
    "sha256": "85614884c952e6e3d671799c0ca9a4fd2a21ed94e807256dfe704198a1f78f16",
    "kind": "value map"
   },
-  "lens_r05_twin_md.jpg": {
+  "lens_r05_surrogate_md.jpg": {
    "bytes": 875569,
    "sha256": "399f87f17e36533852cb66850fd3c5d577eb1982b1752995a87debd46e7838fc",
    "kind": "display md"
   },
-  "lens_r05_twin_lo.jpg": {
+  "lens_r05_surrogate_lo.jpg": {
    "bytes": 135419,
    "sha256": "1145f5457a443b8a2c85903f778045a02c2290b6a58ec7ecdc9d945889d5dd94",
    "kind": "display lo"
   },
-  "lens_r1_twin_val16_n512.png": {
+  "lens_r1_surrogate_val16_n512.png": {
    "bytes": 6159661,
    "sha256": "39d34024b828d8d209dd7de4da9e5a1b6dd876cfeb7ec885c4db32ab6df9a42f",
    "kind": "value map"
   },
-  "lens_r1_twin_md.jpg": {
+  "lens_r1_surrogate_md.jpg": {
    "bytes": 978439,
    "sha256": "f0d0a636f51009d03d820d048204c99cfe9d0e390b20508fa2ef176d7fd7d1e9",
    "kind": "display md"
   },
-  "lens_r1_twin_lo.jpg": {
+  "lens_r1_surrogate_lo.jpg": {
    "bytes": 165319,
    "sha256": "03ffe9cd7ac5aa0d850ff40f9a94a781db82c27b04df7677dc458b4f199f57ce",
    "kind": "display lo"
   },
-  "kappa_twin_val16_n512.png": {
+  "kappa_surrogate_val16_n512.png": {
    "bytes": 6187651,
    "sha256": "24deaaaa8cacd5c6f21177f4d9bd19991f9f29a3674b2e13b999c8c874f11e4c",
    "kind": "value map"
   },
-  "kappa_twin_md.jpg": {
+  "kappa_surrogate_md.jpg": {
    "bytes": 951961,
    "sha256": "ea51b64670261ac3fedb00e36b82b258393f2d57d20845df0a876b9380fb6150",
    "kind": "display md"
   },
-  "kappa_twin_lo.jpg": {
+  "kappa_surrogate_lo.jpg": {
    "bytes": 163582,
    "sha256": "4b8cb35d5543431f676eae8740a48cfd9aad6e65b132f711b778b878a9e5c288",
    "kind": "display lo"
@@ -3890,9 +3890,9 @@
   "budget_MB": 135.0,
   "budget_applies": true,
   "budget_note": "the new files plus this index (index_bytes; total_with_index_bytes), for the default run; --display-hi and --ttot-display add images beyond it",
-  "index_bytes": 139257,
-  "total_with_index_bytes": 133935774,
-  "total_line": "61 new files, 133.8 MB (value maps 111.3, display images 20.2, peaks 2.30 MB), plus this index (139 kB): 133.9 MB of 135"
+  "index_bytes": 141032,
+  "total_with_index_bytes": 133937549,
+  "total_line": "61 new files, 133.8 MB (value maps 111.3, display images 20.2, peaks 2.30 MB), plus this index (141 kB): 133.9 MB of 135"
  },
  "existing_sky_img_sha256": {
   "T_tot_f143.jpg": "9294dbe83fe13e31380cb70ee6cd34c4f466a0ec1cba123fca0348008f21ed99",

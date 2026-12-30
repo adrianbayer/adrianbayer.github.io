@@ -42,17 +42,17 @@
 .demo-banner__close { flex: none; min-width: 26px; min-height: 26px; padding: 0; font-size: 17px; line-height: 1; color: var(--text); }
 @media (pointer: coarse) { .demo-banner__close { min-width: 32px; min-height: 32px; } }
 @media (max-width: 740px) { #wrap.is-demo .hint, #wrap.is-tour .hint { top: auto; bottom: calc(var(--mapctl-h) + 20px); } }
-/* the demo on the twin on phones and short screens: the demo's note says what the ring marks and that its sound is off, so
-   the twin's note (above the colour bar) shrinks to its Hear clusters button, its words left to screen readers, and the
+/* the demo on the surrogate on phones and short screens: the demo's note says what the ring marks and that its sound is off, so
+   the surrogate's note (above the colour bar) shrinks to its Hear clusters button, its words left to screen readers, and the
    ringed cluster in the middle of the view stays in sight and under the finger; on a landscape phone the demo's note is
-   wider (three lines), clear of it. Dismissing the demo's note gives the twin's note its words back */
+   wider (three lines), clear of it. Dismissing the demo's note gives the surrogate's note its words back */
 @media (max-width: 720px), (max-height: 500px) {
-  #wrap.is-demo .twin-note:has(#twinHalo:not([hidden])) > p:first-child,
-  #wrap.is-demo .twin-note:has(#twinHalo:not([hidden])) #twinHaloText {
+  #wrap.is-demo .surrogate-note:has(#surrogateHalo:not([hidden])) > p:first-child,
+  #wrap.is-demo .surrogate-note:has(#surrogateHalo:not([hidden])) #surrogateHaloText {
     position: absolute; width: 1px; height: 1px; margin: -1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap;
   }
-  #wrap.is-demo .twin-note:has(#twinHalo:not([hidden])) { padding: 3px; }
-  #wrap.is-demo .twin-note:has(#twinHalo:not([hidden])) .twin-note__row { margin-top: 0; }
+  #wrap.is-demo .surrogate-note:has(#surrogateHalo:not([hidden])) { padding: 3px; }
+  #wrap.is-demo .surrogate-note:has(#surrogateHalo:not([hidden])) .surrogate-note__row { margin-top: 0; }
 }
 @media (max-height: 500px) and (min-width: 600px) { .demo-banner { max-width: min(560px, calc(100% - 20px)); } }
 /* a tour on a landscape phone (the dock in a column at the left: sky.css .is-tour-left): the status hint under the dock */
@@ -73,7 +73,14 @@
     <a href="lightcone.html">Lightcone</a>
     <a href="about.html">How it works</a>
   </nav>
-  <div class="topbar__actions"></div>
+  <div class="topbar__actions">
+    <!-- the universe (universe.js): HalfDome, the default, or the DESI digital twin; the same on every page -->
+    <div class="uni" id="uni" role="group" aria-labelledby="uniLabel">
+      <span class="uni__label" id="uniLabel">Universe</span>
+      <span class="seg"><button type="button" class="btn uni__btn active" id="uniHalfdome" data-universe="halfdome" aria-pressed="true" title="HalfDome: the simulated microwave sky of the HalfDome simulations (the default)">HalfDome</button><button type="button" class="btn uni__btn" id="uniDesi" data-universe="desi" aria-pressed="false" title="DESI digital twin: a model of our Universe, not an observation (a FastPM resimulation from initial conditions that LiFT inferred from DESI DR1 LRGs)">DESI<span class="uni__x"> digital</span> twin</button></span>
+      <span class="uni__note" id="uniNote" role="status" aria-live="polite"></span>
+    </div>
+  </div>
 </header>
 
 <div class="pagehead">
@@ -89,10 +96,10 @@
     <div class="rain-note" id="rainNote" hidden></div>
     <!-- the scale chord (Field tools: Strike): on, clicks play the first two voices as three partials (SkyCore strikeMapText) -->
     <div class="rain-note" id="strikeMapNote" hidden></div>
-    <!-- the surrogate sky (Sky: Surrogate, world id 'twin'): what it is, and its clusters' opt-in (SkyCore twinMeta; showWorld in the script) -->
-    <div class="twin-note" id="twinNote" hidden>
-      <p>Surrogate: same power spectra and cross-spectra as the original sky, random phases. The Sonifier cannot tell them apart.</p>
-      <p class="twin-note__row" id="twinHalo"><span id="twinHaloText">Cluster sounds belong to the original sky, so they are off on the surrogate.</span><button class="btn" id="twinHaloBtn" aria-pressed="false" title="Play the original sky's cluster sounds on the surrogate too">Hear clusters</button></p>
+    <!-- the surrogate sky (Sky: Surrogate, world id 'surrogate'): what it is, and its clusters' opt-in (SkyCore surrogateMeta; showWorld in the script) -->
+    <div class="surrogate-note" id="surrogateNote" hidden>
+      <p id="surrogateNoteText">Surrogate: same power spectra and cross-spectra as the original sky, random phases. The Sonifier cannot tell them apart.</p>
+      <p class="surrogate-note__row" id="surrogateHalo"><span id="surrogateHaloText">Cluster sounds belong to the original sky, so they are off on the surrogate.</span><button class="btn" id="surrogateHaloBtn" aria-pressed="false" title="Play the original sky's cluster sounds on the surrogate too">Hear clusters</button></p>
     </div>
     <div class="legend" id="legend" hidden></div>
     <div class="readout" id="readout" aria-hidden="true"><span class="for-mouse">Click the map to listen &middot; drag to pan &middot; wheel or +/&minus; to zoom &middot; on the focused map, arrow keys move the ear</span><span class="for-touch">Tap to listen &middot; drag to pan &middot; pinch to zoom</span></div>
@@ -104,8 +111,10 @@
     </div>
     <button class="btn" id="zoomReset" title="Fit the whole sky in the view">Whole sky</button>
     <button class="btn active" id="haloBtn" aria-pressed="true" title="Show or hide the clusters; hidden clusters are silent"><span class="ring-ico" aria-hidden="true"></span>Clusters</button>
+    <!-- the DESI digital twin's LRG layer (observed positions, the digital twin's velocities; off by default, hidden on HalfDome) -->
+    <button class="btn" id="lrgBtn" aria-pressed="false" hidden title="DESI LRGs in the ACT overlap: observed positions, each sounding the digital twin's radial velocity there (up approaching, down receding); 2 MB, loaded when first shown"><span class="dot-ico" aria-hidden="true"></span>LRGs</button>
   </div>
-  <div class="empty" id="twinNoImg" hidden>No surrogate image of the Total. You hear the sum of the surrogate parts.</div>
+  <div class="empty" id="surrogateNoImg" hidden>No surrogate image of the Total. You hear the sum of the surrogate parts.</div>
   <div class="empty" id="empty" hidden>Turn on a component to see and hear it<div class="empty__row"><button class="chip" id="emptyCmb" style="--chip-c: var(--cmb)">Show CMB</button><button class="chip" id="emptyTsz" style="--chip-c: var(--tsz)">Show tSZ</button></div></div>
   <div class="hint" id="hint" role="status" aria-live="polite"></div>
   <!-- the paper's cluster demo (sky.html#demo=cluster): what to do, until dismissed (DEMO in the script) -->
@@ -137,7 +146,7 @@
   <div class="cgroup" id="bandGroup" role="group" aria-label="Band (GHz)"><span class="band-label" aria-hidden="true">Band (GHz)</span><span class="band-unit" aria-hidden="true">GHz</span></div>
   <div class="cgroup" id="skyGroup" role="group" aria-labelledby="skyLabel">
     <span class="sky-label" id="skyLabel">Sky</span>
-    <span class="seg"><button class="btn sky-btn active" id="skyReal" data-sky="real" aria-pressed="true" title="The original sky: the simulation">Original</button><button class="btn sky-btn" id="skyTwin" data-sky="twin" aria-pressed="false" title="The surrogate: same power spectra and cross-spectra as the original sky, random phases (S on the map)">Surrogate</button></span>
+    <span class="seg"><button class="btn sky-btn active" id="skyReal" data-sky="real" aria-pressed="true" title="The original sky: the simulation">Original</button><button class="btn sky-btn" id="skySurrogate" data-sky="surrogate" aria-pressed="false" title="The surrogate: same power spectra and cross-spectra as the original sky, random phases (S on the map)">Surrogate</button></span>
   </div>
   <div class="cgroup" role="group" aria-label="Audio">
     <button class="btn" id="scanBtn" aria-pressed="false" title="Drag (or use the arrow keys) to move a continuous 'ear' along a path">Scan</button>
@@ -271,7 +280,7 @@
           <button class="btn ft-btn" id="ftCond" aria-pressed="false" aria-label="Original, then surrogate: conditional sweep" aria-describedby="ftCondNote" title="The conditional sweep on the original sky, then on its surrogate, 5 s each; press again to stop">Original, then surrogate</button>
         </div>
         <p class="note" id="ftCondNote">One voice walks the first field towards its tail in 16 equal parts of the sky; a second plays the other field's spread (a noise band) or mean (a tone) there. Then the surrogate.</p>
-        <p class="note">Beyond the power spectrum: summaries of the whole sky, not positions. The surrogate has the same spectra.</p>
+        <p class="note" id="ftSpecNote">Beyond the power spectrum: summaries of the whole sky, not positions. The surrogate has the same spectra.</p>
         <span class="clabel ft__sec" id="ftStrikeLabel">Scale chord</span>
         <span class="clabel" id="ftStrikeOnLabel">Strike</span>
         <div class="more__row" role="group" aria-labelledby="ftStrikeLabel ftStrikeOnLabel">
@@ -327,6 +336,17 @@
 </div>
 <div class="note skynote" id="note">loading&hellip;</div>
 
+<script src="universe.js"></script>
+<script>
+// The universe (universe.js): HalfDome (the default) or the DESI digital twin (#u=desi, or the remembered choice), whose data
+// this page reads under desi/; switching reloads the page. SKY_UNI: the universe this page plays (the script below reads it).
+(function () {
+  'use strict';
+  var U = window.SonifyUniverse;
+  window.SKY_UNI = U ? U.current(window, {}) : { id: 'halfdome', base: '' };
+  if (U) { U.wire(document, window, { current: window.SKY_UNI }); if (window.SKY_UNI.id !== U.DEFAULT) U.markAddress(window, window.SKY_UNI.id); }
+}());
+</script>
 <script src="sonify_core.js"></script>
 <script src="sky_core.js"></script>
 <script src="sky_audio.js"></script>
@@ -339,8 +359,12 @@ if (typeof SkyCore === 'undefined' || typeof SkyAudio === 'undefined') {
 }
 const C = SkyCore;
 const audio = SkyAudio.createSkyAudio({ volume: 0.7 });
+// the universe (universe.js, the block above): TW = the DESI digital twin, its files under BASE ('desi/'), its frame equatorial
+// (RA, Dec); HalfDome reads the site's own files, in the simulation's (theta, phi)
+const UNI = window.SKY_UNI || { id: 'halfdome', base: '' }, TW = UNI.id === 'desi', BASE = TW ? UNI.base || 'desi/' : '', FRAME = TW ? 'equatorial' : 'sim';
 const COMPS = ['dT_cmblens', 'dT_tsz', 'dT_cib', 'dT_ksz', 'T_tot'];
-const DRAW_ORDER = ['dT_cmblens', 'T_tot', 'dT_cmbunl', 'lens_d', 'lens_r', 'kappa', 'dT_ksz', 'dT_tsz', 'dT_cib'];   // background-like first (the CMB voices, kappa), emission on top
+const DRAW_ORDER = ['dT_cmblens', 'T_tot', 'dT_cmbunl', 'lens_d', 'lens_r', 'kappa', 'kappa_cmb', 'kappa_planck', 'kappa_act', 'kappa_gal', 'kappa_slice',
+  'dT_ksz', 'dT_tsz', 'dT_cib'];   // background-like first (the CMB voices, kappa), emission on top
 const PICK_PX = 6, PICK_PX_TOUCH = 14;        // halo pick radius in CSS pixels (zoom-aware angle)
 const SCAN_PX = 5;                             // scan sample spacing in CSS pixels at the current zoom
 const KEY_STEP_PX = 8;
@@ -360,12 +384,12 @@ const V = {
   viewMode: 'open',     // 'open' (the opening view) or 'whole' (whole sky) follow the box on a resize; 'user': moved by hand
                         // ('demo': the cluster demo's view, centred on V.demoHalo, the catalogue index of its cluster)
   demoHalo: null, demoOn: false, demoHeard: new Set(), demoCue: false,   // the demo's note, the bands heard, the map cue
-  // the sky (Sky: Original | Surrogate, ids 'real' | 'twin'): world = the sky heard and shown, worldWant = the one chosen (they differ while it loads);
-  // tw = {meta, store} of the twin once field_level.json is in; twinHalos: the twin's clusters sound (off by default);
+  // the sky (Sky: Original | Surrogate, ids 'real' | 'surrogate'): world = the sky heard and shown, worldWant = the one chosen (they differ while it loads);
+  // sur = {meta, store} of the surrogate once field_level.json is in; surrogateHalos: the surrogate's clusters sound (off by default);
   // lastPoint: the point of the last click notes (a swap crossfades them)
-  world: C.DEFAULT_SKY_WORLD, worldWant: C.DEFAULT_SKY_WORLD, tw: null, twLoad: null, twinHalos: false, lastPoint: null,
-  twinFail: null,       // why the twin could not be loaded (the status keeps it until the next choice of a sky), or null
-  flLoad: null,         // field_level.json (the twin and the rain read it), fetched once when first needed
+  world: C.DEFAULT_SKY_WORLD, worldWant: C.DEFAULT_SKY_WORLD, sur: null, surLoad: null, surrogateHalos: false, lastPoint: null,
+  surrogateFail: null,       // why the surrogate could not be loaded (the status keeps it until the next choice of a sky), or null
+  flLoad: null,         // field_level.json (the surrogate and the rain read it), fetched once when first needed
   // the sky rain (Rain, off by default): peaks = the peak store once field_level_peaks.bin is in (fetched the first time
   // Rain is turned on); tracker = the rain of the moving ear; rates = its last rates per voice; thinned = the voices the
   // cap thins now; flashes = the grains drawn fading at their peaks. The sweep: sweep = its SweepPath while it runs,
@@ -379,6 +403,12 @@ const V = {
   lens: null, lensLoad: null, alpha: C.DEFAULT_ALPHA, lensBusy: null,
   // a tour on a phone: the dock's strip ('top' or 'left': tourStrip), the map beside it; null otherwise
   strip: null,
+  // the DESI digital twin (TW): raw = its sky_img.json, rawStore = its value maps by data name (the store V.store reads through,
+  // SkyCore createTwinStore), sel = the map chosen for each voice (SkyCore twinSelection), info = universe.json, haloPitch = its
+  // clusters' mass to pitch (SkyCore haloPitchOf); the LRG layer (off by default): gal (decoded), gidx, showLrg, lrgLoad, lrgImg (the
+  // layer drawn once), lrgLast (when each galaxy last sounded), lrgT (the last glide)
+  notice: '',           // a standing status once nothing loads (the DESI digital twin: the demo link it cannot play)
+  raw: null, rawStore: null, sel: null, info: null, haloPitch: null, gal: null, gidx: null, showLrg: false, lrgLoad: null, lrgImg: null, lrgLast: new Map(), lrgT: 0,
 };
 // Field tools (closed, nothing fetched by default): the popover's controller (field_tools.js), once the page is wired
 let FT = null;
@@ -490,16 +520,16 @@ function loadTier(f, L, t) {
   im.decoding = 'async'; im.fetchPriority = 'high';               // requested only when it is on screen
   im.onload = () => { L.img[t] = im; L.loading[t] = false; draw(); updateHint(); };
   im.onerror = () => { L.loading[t] = false; };
-  im.src = 'sky_img/' + f[t];
+  im.src = BASE + 'sky_img/' + f[t];
 }
 function setHint(t) { if ($('hint').textContent !== t) $('hint').textContent = t; }   // a live region: announce changes only
 function updateHint() {
   const st = skyStore();
-  const missing = V.comps.some((c) => { const f = displayFiles(c); return f && !layerImg(f); });   // (the twin Total has no image)
+  const missing = V.comps.some((c) => { const f = displayFiles(c); return f && !layerImg(f); });   // (the surrogate Total has no image)
   const failed = V.comps.map((c) => st.error(c, V.band)).find(Boolean);
   const vm = V.comps.some((c) => !st.isReady(c, V.band));
-  setHint(failed ? 'sky values unavailable: ' + failed.message : V.twinFail ? 'surrogate sky unavailable: ' + V.twinFail   // kept until a sky is chosen again
-    : V.worldWant !== V.world ? 'loading the ' + C.skyWorldName(V.worldWant) + ' sky…' : missing ? 'loading images…' : vm ? 'loading sky values…' : '');
+  setHint(failed ? 'sky values unavailable: ' + failed.message : V.surrogateFail ? 'surrogate sky unavailable: ' + V.surrogateFail   // kept until a sky is chosen again
+    : V.worldWant !== V.world ? 'loading the ' + C.skyWorldName(V.worldWant) + ' sky…' : missing ? 'loading images…' : vm ? 'loading sky values…' : V.notice || '');
 }
 
 // ============================== draw ==============================
@@ -508,7 +538,8 @@ function draw() {
   const tier = wantTier();
   if (tier !== V.tier) { V.tier = tier; ensureLayers(); }       // a view that needs the 4096-px image fetches it
   ctx.globalCompositeOperation = 'source-over';
-  ctx.fillStyle = '#04060c'; ctx.fillRect(0, 0, V.cw, V.ch);
+  // (the DESI digital twin with maps overlaid: their outsides are cut away, so a dark grey shows the sky there, as its images do)
+  ctx.fillStyle = TW && V.comps.length >= 2 ? '#1c1f28' : '#04060c'; ctx.fillRect(0, 0, V.cw, V.ch);
   const sW = V.dispW * V.scale, sH = V.dispH * V.scale, tiles = tileXs();
   // copies abut on device pixels (no partly covered pixel at a seam, which would show a dark line)
   const dpr = window.devicePixelRatio || 1, snap = (v) => Math.round(v * dpr) / dpr, y0 = snap(V.panY), y1 = snap(V.panY + sH);
@@ -527,6 +558,7 @@ function draw() {
   }
   for (const k in V.layers) if (V.layers[k].tint && !used.has(V.layers[k])) V.layers[k].tint = null;   // free unused copies
   ctx.globalCompositeOperation = 'source-over';
+  if (V.showLrg && V.lrgImg) for (const x of tiles) { const x0 = snap(x); ctx.drawImage(V.lrgImg, x0, y0, snap(x + sW) - x0, y1 - y0); }   // the LRGs (TW)
   drawHalos(tiles, sW, sH);
   if (clip) ctx.restore();
   drawOverlay();
@@ -538,7 +570,8 @@ function draw() {
  *  component's colour again ('color'), so its centre is dark as in the variants (legendRows: invertHex). One tinted copy
  *  per layer, made again only when the image drawn changes (the preview, md or the 4096-px image). Display only. */
 function tintedImg(L, img, comp, invert) {
-  if (L.tint && L.tint.src === img && L.tint.invert === invert) return L.tint.canvas;
+  const mask = TW ? outsideMask(comp) : null;     // the DESI digital twin: the map's outside cut away, so it adds nothing there
+  if (L.tint && L.tint.src === img && L.tint.invert === invert && L.tint.mask === mask) return L.tint.canvas;
   const c = document.createElement('canvas');
   c.width = img.naturalWidth || img.width; c.height = img.naturalHeight || img.height;
   const x = c.getContext('2d');
@@ -548,8 +581,27 @@ function tintedImg(L, img, comp, invert) {
     x.globalCompositeOperation = 'difference'; x.fillStyle = '#ffffff'; x.fillRect(0, 0, c.width, c.height);
     x.globalCompositeOperation = 'color'; x.fillStyle = C.COMP_HEX[comp]; x.fillRect(0, 0, c.width, c.height);
   }
-  L.tint = { src: img, canvas: c, invert };
+  if (mask) { x.globalCompositeOperation = 'destination-out'; x.drawImage(mask, 0, 0, c.width, c.height); }
+  L.tint = { src: img, canvas: c, invert, mask };
   return c;
+}
+/** The DESI digital twin: a voice's outside (its gate map's code 0) as an opaque 2048 x 1024 equirectangular canvas,
+ *  transparent inside, made once per gate when the gate is in (null until then). Display only: an overlaid map's grey outside,
+ *  inverted, would otherwise light the whole sky. */
+function outsideMask(comp) {
+  const e = entryOf(comp), g = e && V.rawStore ? V.rawStore.get(e.gate, null) : null;
+  if (!g) return null;
+  V.masks = V.masks || {};
+  if (V.masks[e.gate] !== undefined) return V.masks[e.gate];
+  const w = 2048, h = 1024, c = document.createElement('canvas'); c.width = w; c.height = h;
+  const x = c.getContext('2d'), im = x && x.createImageData ? x.createImageData(w, h) : null;
+  if (!im || !im.data) { V.masks[e.gate] = null; return null; }
+  for (let i = 0; i < h; i++) {
+    const th = (i + 0.5) * Math.PI / h;
+    for (let j = 0; j < w; j++) if (g.u16[C.ang2pixRing(g.nside, th, (j + 0.5) * 2 * Math.PI / w)] === 0) im.data[4 * (i * w + j) + 3] = 255;
+  }
+  x.putImageData(im, 0, 0);
+  return (V.masks[e.gate] = c);
 }
 // ------------------------------ clusters ------------------------------
 // Gold rings sized by mass that grow with the zoom like the Globe's (radius ~ the square root of the map's width), so
@@ -627,8 +679,8 @@ function mapinfoTop() {
 function drawOverlay() {
   octx.clearRect(0, 0, V.cw, V.ch);
   if (!V.meta) return;
-  // coordinate labels: simulation (theta, phi), theta = 0 at the top, phi increasing to the right; light text with a
-  // dark halo, readable over any colour map
+  // coordinate labels: simulation (theta, phi), theta = 0 at the top, phi increasing to the right (the DESI digital twin:
+  // RA and Dec, RA increasing to the right); light text with a dark halo, readable over any colour map
   const ppd = pxPerRad() * C.DEG, step = niceStep(ppd);
   octx.font = '12px ' + (getComputedStyleSafe() || 'system-ui, sans-serif'); octx.textBaseline = 'top'; octx.lineJoin = 'round';
   const label = (t, x, y) => {
@@ -643,7 +695,7 @@ function drawOverlay() {
   for (let p = 0; p < 360; p += step) {
     for (const x of skyToScreen(Math.PI / 2, p * C.DEG).xs) {
       if (x < left || x > V.cw - 40) continue;
-      tick(x, top, x, top + 6); label('φ=' + p + '°', x + 3, top + 2);
+      tick(x, top, x, top + 6); label(C.coordTick('lon', p, FRAME), x + 3, top + 2);
     }
   }
   octx.textBaseline = 'middle';
@@ -651,7 +703,7 @@ function drawOverlay() {
   for (let t = step; t < 180; t += step) {
     const y = V.panY + t / 180 * V.dispH * V.scale;
     if (y < 20 || y > yMax) continue;
-    tick(left, y, left + 6, y); label('θ=' + t + '°', left + 9, y);
+    tick(left, y, left + 6, y); label(C.coordTick('lat', t, FRAME), left + 9, y);
   }
   if (V.sweepCircle) drawSweepPath(V.sweepCircle);
   if (TOUR.draw) drawTourPath(TOUR.draw);
@@ -740,58 +792,108 @@ function getComputedStyleSafe() {
 }
 
 // ============================== value maps + audio ==============================
-function orderedComps() { return C.VOICE_ORDER.filter((c) => V.comps.indexOf(c) >= 0); }
+function orderedComps() { return C.VOICE_ORDER_ALL.filter((c) => V.comps.indexOf(c) >= 0); }
 /** One voice sample per active component at (theta, phi) (SkyCore.voiceSample): uK = the value
- *  (null until its map is loaded), and the pitch centre/scales of the current Scale mode and band. */
+ *  (null until its map is loaded), and the pitch centre/scales of the current Scale mode and band. The DESI digital twin:
+ *  SkyCore.gatedSample, silent outside a map's mask and fading at its edge, for the voices this sky has (the surrogate has no
+ *  tSZ, kSZ, slices or LSST bins). */
 function samplesAt(theta, phi) {
   const st = skyStore();
+  if (TW) {
+    return orderedComps().filter((c) => entryOf(c) && V.scales[c]).map((c) => C.gatedSample(c, st.get(c, V.band), st.gate(c), entryOf(c), V.scales[c], theta, phi));
+  }
   return orderedComps().map((c) => {
     const m = st.get(c, V.band);
     return C.voiceSample(c, m ? C.sampleMap(m, theta, phi) : null, entryOf(c), V.scales[c]);
   });
 }
-/** The voices' scales: the real sky's, or the twin's (SkyCore.twinScaleTable: the real maps' pitch range and sigma,
- *  centred on the twin's own empty sky); with the lensing index in, its voices' (SkyCore.lensScaleTable: one level
+/** The voices' scales: the real sky's, or the surrogate's (SkyCore.surrogateScaleTable: the real maps' pitch range and sigma,
+ *  centred on the surrogate's own empty sky); with the lensing index in, its voices' (SkyCore.lensScaleTable: one level
  *  reference per comparison, d's for the residual whatever the knob). */
 function updateScales() {
-  V.scales = V.world === 'twin' ? C.twinScaleTable(V.meta, V.tw.meta, V.band, V.scaleMode, V.mapNoise)
+  if (TW) {     // the DESI digital twin: noise-free model maps, scored on its own maps (the surrogate on the digital twin's scales)
+    V.scales = V.world === 'surrogate' ? C.surrogateScaleTable(V.meta, V.sur.meta, V.band, V.scaleMode, 'none') : C.scaleTable(V.meta, V.band, V.scaleMode, 'none');
+    return;
+  }
+  V.scales = V.world === 'surrogate' ? C.surrogateScaleTable(V.meta, V.sur.meta, V.band, V.scaleMode, V.mapNoise)
     : C.scaleTable(V.meta, V.band, V.scaleMode, V.mapNoise);
   if (V.lens) Object.assign(V.scales, C.lensScaleTable(V.meta, V.lens.fl, V.world, V.band, V.scaleMode, V.mapNoise, V.alpha));
 }
-function loadValueMaps() { const st = skyStore(); for (const c of V.comps) st.get(c, V.band); }
+function loadValueMaps() { const st = skyStore(); for (const c of V.comps) { st.get(c, V.band); if (TW) st.gate(c); } }   // (TW: and each voice's gate)
 function haloAt(theta, phi, radiusPx) {
-  if (!V.hidx || !V.showHalos || clustersSilent()) return null;  // hidden clusters are silent (as on the globe), and on the twin
+  if (!V.hidx || !V.showHalos || clustersSilent()) return null;  // hidden clusters are silent (as on the globe), and on the surrogate
   // while a tour's step plays, its own radius (V.earRadius), whatever the zoom
   return C.pickHalo(V.hidx, theta, phi, V.earRadius || C.pickRadiusAngle(radiusPx, pxPerRad()));
 }
 function haloText(p, verbose) {
   const H = V.halos, i = p.index;
+  if (TW) return C.twinHaloText(H, i, verbose ? p.dist : undefined);    // the digital twin's FoF haloes
   const s = 'cluster: log₁₀ M₂₀₀c = ' + H.log_mass[i].toFixed(2) + ' (M⊙/h), z = ' + H.redshift[i].toFixed(2) +
     (H.chi ? ', χ = ' + Math.round(H.chi[i]) + ' Mpc/h' : '');
   return verbose ? s + ', ' + (p.dist / C.DEG * 60).toFixed(1) + ' arcmin away' : s;
 }
 function playHaloIdx(i) {
   const H = V.halos;
-  audio.playHalo({ logM: H.log_mass[i], chi: H.chi ? H.chi[i] : C.comovingDistance(H.redshift[i]) });
+  audio.playHalo({ logM: H.log_mass[i], chi: H.chi ? H.chi[i] : C.comovingDistance(H.redshift[i]), hz: TW ? C.massToFreq(H.log_mass[i], V.haloPitch) : undefined });
 }
 function valueText(s) {
-  return s.uK !== null ? C.formatSampleValue(s) : skyStore().error(s.comp, V.band) ? '(unavailable)' : '(loading)';
+  return s.outside ? '(outside its mask)' : s.uK !== null ? C.formatSampleValue(s) : skyStore().error(s.comp, V.band) ? '(unavailable)' : '(loading)';
 }
-function valuesText(samples) { return samples.map((s) => C.VOICE_LABELS[s.comp] + ' ' + valueText(s)).join(', '); }
-function setReadout(sky, samples, halo) {
-  const seg = [C.formatSkyCoords(sky.theta, sky.phi)];               // no empty field when no component is on
-  if (V.world === 'twin') seg.unshift('<b>Surrogate</b>');            // the values are the surrogate's
+function voiceName(c) { return C.VOICE_LABELS[c] + (TW ? C.twinTagText(c) : ''); }   // (the digital twin: its tags, observed, model, illustrative)
+function valuesText(samples) { return samples.map((s) => voiceName(s.comp) + ' ' + valueText(s)).join(', '); }
+/** The DESI digital twin: whether (theta, phi) is inside its footprint (the voice gate > 0; true until the gate is in). */
+function twinInside(theta, phi) { const g = TW && V.rawStore ? V.rawStore.get('gate', null) : null; return !g || C.sampleMap(g, theta, phi) > 0; }
+function setReadout(sky, samples, halo, lrg) {
+  const seg = [C.formatCoords(sky.theta, sky.phi, FRAME)];               // no empty field when no component is on
+  if (V.world === 'surrogate') seg.unshift('<b>Surrogate</b>');            // the values are the surrogate's
   if (samples.length) {
-    seg.push(samples.map((s) => '<b style="color:var(--' + cssVar(s.comp) + ')">' + C.VOICE_LABELS[s.comp] + '</b> ' +
-      (s.uK === null ? '&hellip;' : C.formatSampleValue(s))).join(' &nbsp; '));
+    seg.push(samples.map((s) => '<b style="color:var(--' + cssVar(s.comp) + ')">' + voiceName(s.comp) + '</b> ' +
+      (s.outside ? 'outside' : s.uK === null ? '&hellip;' : C.formatSampleValue(s))).join(' &nbsp; '));
   }
+  if (TW && !twinInside(sky.theta, sky.phi)) seg.push('<span class="warn">outside the DESI footprint</span>');
   if (halo) seg.push('<span style="color:#ffd58a">&#9679; ' + haloText(halo, false) + '</span>');
+  if (lrg) seg.push(C.lrgText(V.gal, lrg.index));
   $('readout').innerHTML = seg.join(' &nbsp;|&nbsp; ');
   V.shown = { sky, halo };
 }
-function announce(sky, samples, halo, strikes) {
-  $('live').textContent = [V.world === 'twin' ? 'Surrogate sky' : '', C.formatSkyCoords(sky.theta, sky.phi), samples.length ? valuesText(samples) : '',
-    halo ? haloText(halo, true) : '', strikes || ''].filter(Boolean).join('. ');
+function announce(sky, samples, halo, strikes, lrg) {
+  const out = TW ? C.twinOutsideText({ samples, inside: twinInside(sky.theta, sky.phi) }) : '';
+  $('live').textContent = [V.world === 'surrogate' ? 'Surrogate sky' : '', C.formatCoords(sky.theta, sky.phi, FRAME), out, samples.length ? valuesText(samples) : '',
+    halo ? haloText(halo, true) : '', lrg ? C.lrgText(V.gal, lrg.index, lrg.dist) : '', strikes || ''].filter(Boolean).join('. ');
+}
+// ------------------------------ the DESI digital twin's LRGs (the LRGs button; TW only) ------------------------------
+/** galaxies.json and galaxies.bin, once: decoded (SkyCore decodeGalaxies), indexed and drawn into one layer image. */
+function loadLrgs() {
+  if (!V.lrgLoad) {
+    V.lrgLoad = fetch(BASE + 'galaxies.json').then((r) => { if (!r.ok) throw new Error('galaxies.json HTTP ' + r.status); return r.json(); })
+      .then((ix) => fetch(BASE + ix.file).then((r) => { if (!r.ok) throw new Error(ix.file + ' HTTP ' + r.status); return r.arrayBuffer(); })
+        .then((ab) => { V.gal = C.decodeGalaxies(ix, ab); V.gidx = C.galaxyIndex(V.gal); V.lrgImg = lrgLayer(V.gal); return V.gal; }));
+    V.lrgLoad.catch(() => { V.lrgLoad = null; });
+  }
+  return V.lrgLoad;
+}
+/** The LRG layer: one dot per galaxy on a 2048 x 1024 equirectangular canvas, red approaching and blue receding (the kSZ
+ *  map's colours: an approaching galaxy's gas is a kSZ increment). Display only. */
+function lrgLayer(G) {
+  const c = document.createElement('canvas'), w = 2048, h = 1024; c.width = w; c.height = h;
+  const x = c.getContext('2d');
+  if (!x) return null;
+  const px = (i) => [Math.floor(G.phi[i] / 360 * w), Math.floor(G.theta[i] / 180 * h)];
+  x.fillStyle = 'rgba(4, 6, 12, 0.7)';                       // a dark edge first, so a dot reads over any colour map
+  for (let i = 0; i < G.n; i++) { const p = px(i); x.fillRect(p[0], p[1], 2, 2); }
+  for (const [col, sel] of [['#ff6e5a', (v) => v < 0], ['#6eaaff', (v) => v >= 0]]) {
+    x.fillStyle = col;
+    for (let i = 0; i < G.n; i++) if (sel(G.vr[i])) { const p = px(i); x.fillRect(p[0], p[1], 1, 1); }
+  }
+  return c;
+}
+function lrgAt(theta, phi, radiusPx) { return V.showLrg && V.gidx ? C.pickGalaxy(V.gidx, theta, phi, V.earRadius || C.pickRadiusAngle(radiusPx, pxPerRad())) : null; }
+function playLrg(i) { V.lrgT = performance.now(); V.lrgLast.set(i, V.lrgT); audio.playGlide(C.lrgTone(V.gal.vr[i], V.gal.vrms)); }
+function setLrg(on) {
+  V.showLrg = on; setToggle('lrgBtn', on);
+  if (on && !V.gal) { $('lrgBtn').setAttribute('aria-busy', 'true'); loadLrgs().then(() => { $('lrgBtn').removeAttribute('aria-busy'); draw(); renderLegend(); renderKey(); },
+    (err) => { $('lrgBtn').removeAttribute('aria-busy'); V.showLrg = false; setToggle('lrgBtn', false); setHint('LRGs unavailable: ' + err.message); }); }
+  draw(); renderLegend(); renderKey();
 }
 /** After the components, the band, the sky or the Clusters toggle change (and when a value map arrives): the readout
  *  states the values of the maps now on at the point last listened to, so it never shows a value of a map that is off.
@@ -800,7 +902,7 @@ function refreshReadout() {
   if (!V.shown || audio.scanning) return;
   const p = V.shown.sky, h = V.shown.halo;
   setReadout(p, samplesAt(p.theta, p.phi), V.showHalos && !clustersSilent() ? h : null);
-  if (V.showHalos) V.shown.halo = h;        // silent on the twin: remembered, so the real sky lists it again
+  if (V.showHalos) V.shown.halo = h;        // silent on the surrogate: remembered, so the real sky lists it again
 }
 function cssVar(c) { return C.CSS_VAR[c]; }
 
@@ -811,11 +913,12 @@ function listenAt(sky, radiusPx) {
   const samples = samplesAt(sky.theta, sky.phi);
   const struck = FT && FT.strikeMode() ? FT.strike(sky) : null;
   if (!struck) audio.playPoint(samples);
-  const halo = haloAt(sky.theta, sky.phi, radiusPx);
+  const halo = haloAt(sky.theta, sky.phi, radiusPx), lrg = lrgAt(sky.theta, sky.phi, radiusPx);
   if (halo) playHaloIdx(halo.index);
+  if (lrg) playLrg(lrg.index);
   if (halo && halo.index === V.demoHalo) demoHeard();            // the cluster demo: this band done, the cue moves on
   V.ear = sky; V.target = sky; V.lastPoint = sky; drawOverlay();
-  setReadout(sky, samples, halo); announce(sky, samples, halo, struck && struck.say);
+  setReadout(sky, samples, halo, lrg); announce(sky, samples, halo, struck && struck.say, lrg);
   if (samples.some((s) => s.uK === null)) loadValueMaps();
 }
 
@@ -846,7 +949,12 @@ function onScanSample(s, samples, params, grains) {
       V.haloLast.set(halo.index, t); V.lastEarcon = t; playHaloIdx(halo.index);
     }
   }
-  setReadout(s, samples, halo);
+  const lrg = lrgAt(s.theta, s.phi, V.touch ? PICK_PX_TOUCH : PICK_PX);
+  if (lrg) {         // an LRG the ear passes (TW): once per galaxy per LRG.repeatMs, at most one per LRG.minGapMs
+    const t = performance.now();
+    if (t - (V.lrgLast.get(lrg.index) || -1e9) > C.LRG.repeatMs && t - V.lrgT > C.LRG.minGapMs) playLrg(lrg.index);
+  }
+  setReadout(s, samples, halo, lrg);
 }
 
 // ============================== interaction ==============================
@@ -962,13 +1070,14 @@ canvas.addEventListener('keydown', (e) => {
   } else if (e.key === '+' || e.key === '=') { e.preventDefault(); zoomAt(V.cw / 2, V.ch / 2, 1.4); }
   else if (e.key === '-' || e.key === '_') { e.preventDefault(); zoomAt(V.cw / 2, V.ch / 2, 1 / 1.4); }
   else if ((e.key === 's' || e.key === 'S') && !e.ctrlKey && !e.metaKey && !e.altKey) {   // S: the other sky (S for surrogate), the ear kept
-    e.preventDefault(); chooseWorld(V.worldWant === 'twin' ? 'real' : 'twin');
+    e.preventDefault(); chooseWorld(V.worldWant === 'surrogate' ? 'real' : 'surrogate');
   }
 });
 
 // ============================== controls ==============================
 function buildComponentButtons() {
   const g = $('compGroup');
+  if (TW) { buildTwinButtons(g); return; }
   for (const c of COMPS) {
     if ((V.meta.components || []).indexOf(c) < 0) continue;
     const b = document.createElement('button');
@@ -978,6 +1087,96 @@ function buildComponentButtons() {
     g.appendChild(b);
     addVoiceMS(c);
   }
+}
+/** The DESI digital twin's voices (SkyCore twinChips: from its sky_img.json), one row of the toolbar from 1280 px as
+ *  HalfDome's: one chip per register where voices share one (CMB κ: the digital twin's, linear, Planck or ACT; the nearer
+ *  matter's κ: a Galaxy κ source bin or a Slice κ redshift slice), else a chip per voice, tagged model or illustrative; a
+ *  chip with several maps has its menu right after it (#var_<chip>), shown while it is on, its label left to screen readers. */
+function buildTwinButtons(g) {
+  V.chips = C.twinChips(C.twinVoices(V.raw, null)); V.pick = {};
+  for (const ch of V.chips) {
+    ch.voices.forEach((c) => addVoiceMS(c));
+    const v = V.pick[ch.id] = C.twinChipOn(ch, V.comps) || ch.voices[0];
+    const b = document.createElement('button');
+    b.className = 'chip comp-btn'; b.id = 'chip_' + ch.id; b.dataset.chip = ch.id; b.dataset.comp = v;
+    b.innerHTML = C.twinChipHTML(ch, v); b.title = C.twinChipTitle(ch, v);
+    b.addEventListener('click', () => {
+      if (b.getAttribute('aria-disabled') === 'true') { setHint(b.title); return; }
+      V.comps = toggledComps(b.dataset.comp); refreshComponents();
+    });
+    g.appendChild(b);
+    if (ch.id === 'dT_tsz') g.appendChild($('bandGroup'));    // the band right after the tSZ's chip (buildTwinBand fills it)
+    if (!ch.options.length) continue;
+    const w = document.createElement('span'), lab = document.createElement('label'), sel = document.createElement('select'), id = 'var_' + ch.id;
+    w.className = 'var'; w.dataset.chip = ch.id; w.hidden = true;
+    lab.className = 'clabel sr-only'; lab.htmlFor = id; lab.textContent = ch.menu;
+    sel.id = id; sel.className = 'var-sel';
+    sel.title = ch.id === 'cmb' ? 'The CMB κ the chip plays: the digital twin\'s, its linear version, or the observed Planck or ACT lensing map'
+      : ch.id === 'near' ? 'The κ the chip plays: the galaxy-lensing κ of a source bin (Galaxy κ), or the CMB lensing κ of the matter in one redshift slice (Slice κ; the five add up to the CMB κ)'
+      : 'The map the ' + C.VOICE_LABELS[ch.voices[0]] + ' voice plays';
+    let og = null;
+    for (const o of ch.options) {
+      if (o.group && (!og || og.label !== o.group)) { og = document.createElement('optgroup'); og.label = o.group; sel.appendChild(og); }
+      const e = document.createElement('option'); e.value = o.value; e.textContent = o.label; (o.group ? og : sel).appendChild(e);
+    }
+    sel.value = C.twinChipValue(v, V.sel);
+    sel.addEventListener('change', () => chooseMap(ch, sel.value));
+    w.append(lab, sel); g.appendChild(w);
+  }
+}
+/** A chip's menu choice (the DESI digital twin): the chip plays that map from now on. While the chip is on, a map of the
+ *  voice that plays changes as a voice's map does (chooseVariant; a voice that sounds crossfades), and another voice of the
+ *  chip takes its place in the register (as a press of its own chip did when each voice had one). */
+function chooseMap(ch, value) {
+  const o = ch.options.find((x) => x.value === value);
+  if (!o) return;
+  const on = C.twinChipOn(ch, V.comps);
+  V.pick[ch.id] = o.voice;
+  if (V.sel[o.voice] !== value) {
+    if (on === o.voice) { chooseVariant(o.voice, value); showChips(); return; }
+    V.sel[o.voice] = value; twinRebuild(); updateScales();
+  }
+  if (on && on !== o.voice) { V.comps = toggledComps(o.voice); refreshComponents(); return; }
+  showChips(); showWorld();
+}
+/** The chips of the DESI digital twin: the voice each plays (the one on, else the one chosen last), as its name, colour
+ *  (data-comp: sky.css) and title, and its menu's value; then each menu shown while its chip is on (showVars). */
+function showChips() {
+  for (const ch of (V.chips || [])) {
+    const b = $('chip_' + ch.id);
+    if (!b) continue;
+    const on = C.twinChipOn(ch, V.comps);
+    if (on) V.pick[ch.id] = on;
+    const v = V.pick[ch.id];
+    if (b.dataset.comp !== v) {
+      b.dataset.comp = v; b.innerHTML = C.twinChipHTML(ch, v);
+      if (b.getAttribute('aria-disabled') !== 'true') b.title = C.twinChipTitle(ch, v);
+    }
+    const sel = $('var_' + ch.id);
+    if (sel) sel.value = C.twinChipValue(v, V.sel);
+  }
+  showVars();
+}
+/** Each chip's menu: shown while the chip is on, or while it is greyed on the surrogate (so another of its maps, one the
+ *  surrogate has, can be chosen). */
+function showVars() {
+  document.querySelectorAll('.var').forEach((w) => {
+    const ch = (V.chips || []).find((x) => x.id === w.dataset.chip), b = $('chip_' + w.dataset.chip);
+    w.hidden = !(ch && (C.twinChipOn(ch, V.comps) || (b && b.getAttribute('aria-disabled') === 'true')));
+  });
+}
+/** A voice's map chosen (the DESI digital twin): both skies' indexes again, the scales, the sound (a voice that sounds
+ *  crossfades to the new map), the image, the legend and the readout. */
+function chooseVariant(voice, comp) {
+  if (!V.sel || V.sel[voice] === comp) return;
+  V.sel[voice] = comp; twinRebuild(); updateScales(); loadValueMaps();
+  if (V.comps.indexOf(voice) >= 0) audio.crossfade(V.lastPoint ? samplesAt(V.lastPoint.theta, V.lastPoint.phi) : [], 0, [voice]);
+  ensureLayers(); draw(); updateNote(); renderKey(); renderLegend(); refreshReadout(); showWorld(); showRain(); ftRefresh();
+}
+/** Each loaded sky's index of the digital twin with the maps chosen (SkyCore twinVoiceMeta). */
+function twinRebuild() {
+  V.meta = C.twinVoiceMeta(V.raw, V.sel);
+  if (V.sur) V.sur.meta = C.twinVoiceMeta(V.sur.raw, V.sel, { observed: V.raw });
 }
 /** A voice's Mute and Solo (audio only), in Sound settings, shown while it is on. */
 function addVoiceMS(c) {
@@ -1005,6 +1204,7 @@ function applyMuteSolo() {
   updateSettingsSummary();
 }
 function refreshComponents() {
+  if (TW) showChips();                  // (a chip of the digital twin plays the voice of its register on, or the one chosen last)
   document.querySelectorAll('.comp-btn').forEach((b) => {
     const on = V.comps.indexOf(b.dataset.comp) >= 0;
     b.classList.toggle('active', on); b.setAttribute('aria-pressed', on);
@@ -1019,11 +1219,25 @@ function refreshComponents() {
   document.querySelectorAll('.voice').forEach((w) => { w.hidden = V.comps.indexOf(w.dataset.voice) < 0; });
   $('voiceNone').hidden = V.comps.length > 0;
   $('empty').hidden = V.comps.length > 0;
+  if (TW) $('bandGroup').hidden = !C.twinBandShown(V.comps);   // (the band: the tSZ's alone on the digital twin; V.band is kept)
   loadValueMaps(); ensureLayers(); draw(); updateNote(); renderKey(); renderLegend(); refreshReadout(); showWorld(); showRain(); showLens();   // the sound's data first
   if (audio.scanning) audio.scanSetComps(scanComps());
   ftRefresh();                                   // the Field tools' menu follows the first voice on until one is chosen
 }
+/** The DESI digital twin's band: a menu ('143 GHz': SkyCore twinBandOptions) in the band group, which sits right after the
+ *  tSZ's chip (buildTwinButtons) and is shown only while the tSZ, its one voice that depends on the band, is on
+ *  (refreshComponents); the band is kept while it is hidden. */
+function buildTwinBand(g) {
+  const sel = document.createElement('select');
+  sel.id = 'bandSel'; sel.className = 'band-sel'; sel.setAttribute('aria-label', 'tSZ band (GHz)');
+  sel.title = 'The band of the model tSZ, the one voice of the DESI digital twin that depends on it (HalfDome\'s bands): shown while the tSZ is on';
+  for (const o of C.twinBandOptions(V.meta)) { const e = document.createElement('option'); e.value = o.value; e.textContent = o.label; sel.appendChild(e); }
+  sel.value = V.band;
+  sel.addEventListener('change', () => { V.band = sel.value; refreshBand(); });
+  g.appendChild(sel);
+}
 function buildBandButtons() {
+  if (TW) { buildTwinBand($('bandGroup')); return; }
   const g = $('bandGroup'), groups = {};
   for (const b of C.bandList(V.meta)) {
     const name = C.bandGroup(b);
@@ -1040,6 +1254,7 @@ function buildBandButtons() {
   }
 }
 function refreshBand() {
+  if ($('bandSel')) $('bandSel').value = V.band;      // (the DESI digital twin's band menu)
   document.querySelectorAll('.freq-btn').forEach((x) => {
     const on = x.dataset.band === V.band; x.classList.toggle('active', on); x.setAttribute('aria-pressed', on);
   });
@@ -1051,7 +1266,8 @@ $('zoomIn').addEventListener('click', () => zoomAt(V.cw / 2, V.ch / 2, 1.4));
 $('zoomOut').addEventListener('click', () => zoomAt(V.cw / 2, V.ch / 2, 1 / 1.4));
 $('zoomReset').addEventListener('click', () => { V.viewMode = 'whole'; openView(true); clampView(); draw(); });
 $('haloBtn').addEventListener('click', () => { V.showHalos = !V.showHalos; setToggle('haloBtn', V.showHalos); draw(); renderLegend(); refreshReadout(); showWorld(); });
-$('emptyCmb').addEventListener('click', () => { V.comps = ['dT_cmblens']; refreshComponents(); });
+$('emptyCmb').addEventListener('click', () => { V.comps = TW ? ['kappa_cmb'] : ['dT_cmblens']; refreshComponents(); });
+$('lrgBtn').addEventListener('click', () => setLrg(!V.showLrg));
 $('emptyTsz').addEventListener('click', () => { V.comps = ['dT_tsz']; refreshComponents(); });
 $('scanBtn').addEventListener('click', () => {
   V.scan = !V.scan; setToggle('scanBtn', V.scan);
@@ -1067,7 +1283,7 @@ $('sweepSel').addEventListener('change', (e) => {
 });
 $('refBtn').addEventListener('click', () => { const on = !audio.state.ref; audio.setRef(on); setToggle('refBtn', on); renderKey(); updateSettingsSummary(); });
 $('eqBtn').addEventListener('click', () => { const on = !audio.state.eq; audio.setEq(on); setToggle('eqBtn', on); renderKey(); updateSettingsSummary(); });
-$('scaleSel').addEventListener('change', (e) => { V.scaleMode = e.target.value; updateScales(); updateNote(); renderKey(); updateSettingsSummary(); });
+$('scaleSel').addEventListener('change', (e) => { V.scaleMode = e.target.value; updateScales(); updateNote(); renderKey(); updateSettingsSummary(); refreshReadout(); });
 $('noiseSel').addEventListener('change', (e) => { V.mapNoise = e.target.value; updateScales(); renderKey(); updateSettingsSummary(); });
 $('haloSel').addEventListener('change', (e) => { audio.setArtistic(e.target.value === 'artistic'); renderKey(); updateSettingsSummary(); });
 $('vol').addEventListener('input', (e) => { audio.setVolume(e.target.value / 100); updateSettingsSummary(); });
@@ -1114,7 +1330,7 @@ document.addEventListener('keydown', (e) => {
   else if (FT) FT.stop();                      // then a Field tools sweep
 });
 function updateSettingsSummary() {
-  const r = C.settingsSummary({ scaleMode: V.scaleMode, mapNoise: V.mapNoise, solo: V.solo, mute: V.mute, ref: audio.state.ref, eq: audio.state.eq,
+  const r = C.settingsSummary({ scaleMode: V.scaleMode, mapNoise: TW ? undefined : V.mapNoise, solo: V.solo, mute: V.mute, ref: audio.state.ref, eq: audio.state.eq,
     artistic: audio.state.artistic, vol: $('vol').value, vol0: V.vol0, sweep: V.sweepDeg, sweep0: C.DEFAULT_SWEEP_DEG });
   $('moreChips').innerHTML = r.html; $('moreSum').title = r.title;
   $('moreCount').textContent = r.n ? String(r.n) : ''; $('moreCount').hidden = !r.n;   // shown instead of the words at 1280-1699 px (sky.css)
@@ -1123,7 +1339,8 @@ window.addEventListener('resize', resize);
 
 // ============================== text: polarity note + sound key ==============================
 function updateNote() {
-  $('note').innerHTML = C.noteShortHTML({ meta: skyMeta(), band: V.band, comps: V.comps, scaleMode: V.scaleMode });
+  $('note').innerHTML = TW ? C.twinNoteHTML({ meta: skyMeta(), tszMeta: V.meta, band: V.band, comps: V.comps, scaleMode: V.scaleMode, info: V.info })
+    : C.noteShortHTML({ meta: skyMeta(), band: V.band, comps: V.comps, scaleMode: V.scaleMode });
 }
 /** The colour bar of each displayed map (component, band, the display range in muK from sky_img.json, cold to hot;
  *  overlaid maps in their component colours), the tSZ sign at this band, and the cluster marker, bottom left on the
@@ -1133,20 +1350,23 @@ function updateNote() {
 const PHONE = window.matchMedia ? window.matchMedia('(max-width: 480px)') : null;
 if (PHONE && PHONE.addEventListener) PHONE.addEventListener('change', () => renderLegend());
 function renderLegend() {
-  // the twin: the markers are the real sky's clusters (silent unless Hear clusters is on); phones: short
-  const cl = !(V.showHalos && V.halos) ? '' : V.world === 'twin' ? (V.twinHalos ? 'original-sky clusters' : 'original-sky clusters (silent)')
-    : PHONE && PHONE.matches ? 'clusters' : 'clusters (bigger = heavier)';
-  const html = V.meta ? C.legendHTML(C.legendRows(skyMeta(), V.comps, V.band), { clusters: cl }) : '';
+  // the surrogate: the markers are the real sky's clusters (silent unless Hear clusters is on); phones: short
+  const cl = !(V.showHalos && V.halos) ? '' : V.world === 'surrogate' ? (TW ? (V.surrogateHalos ? 'the digital twin\'s clusters' : 'the digital twin\'s clusters (silent)')
+    : V.surrogateHalos ? 'original-sky clusters' : 'original-sky clusters (silent)')
+    : TW ? (PHONE && PHONE.matches ? 'clusters (FoF)' : 'clusters: FoF haloes, about 200 times fewer than a full simulation') : PHONE && PHONE.matches ? 'clusters' : 'clusters (bigger = heavier)';
+  let html = V.meta ? C.legendHTML(C.legendRows(skyMeta(), V.comps, V.band), { clusters: cl }) : '';
+  if (TW && V.showLrg && V.gal) html += '<div class="legend__row legend__row--note"><span class="dot-ico" aria-hidden="true"></span>LRGs (the ACT overlap): observed positions; the digital twin\'s velocities, red approaching, blue receding</div>';
   $('legend').innerHTML = html; $('legend').hidden = !html;
 }
 const KEY_CLOSE = '<button class="btn key__close" id="keyClose" aria-label="Close the Sound key" title="Close (Esc)">&times;</button>';
 function renderKey() {
   const k = $('key'); if (k.hidden || !V.meta) return;
-  k.innerHTML = KEY_CLOSE + C.keyHTML({ meta: skyMeta(), band: V.band, comps: V.comps, scales: V.scales, scaleMode: V.scaleMode, mapNoise: V.mapNoise,
+  k.innerHTML = KEY_CLOSE + C.keyHTML({ meta: skyMeta(), tszMeta: TW ? V.meta : undefined, band: V.band, comps: V.comps, scales: V.scales, scaleMode: V.scaleMode, mapNoise: V.mapNoise,
     ref: audio.state.ref, eq: audio.state.eq, artistic: audio.state.artistic, pickPx: PICK_PX, pickMode: 'angle', scanPx: SCAN_PX,
     controlRate: SkyAudio.CONTROL_RATE, stagger: SkyAudio.STAGGER, maxLagS: SCAN_QUEUE / SkyAudio.CONTROL_RATE, view: 'map', note: true,
-    world: V.world, twinHalos: V.twinHalos, sweepDeg: V.sweepDeg, rain: V.rain ? { radius: rainRadius(), px: PICK_PX } : null,
-    lens: { alpha: V.alpha, db: lensDb() }, strike: FT && FT.strikeMode() ? { mode: FT.strikeMode() } : null });
+    world: V.world, surrogateHalos: V.surrogateHalos, sweepDeg: V.sweepDeg, rain: V.rain ? { radius: rainRadius(), px: PICK_PX } : null,
+    lens: { alpha: V.alpha, db: lensDb() }, strike: FT && FT.strikeMode() ? { mode: FT.strikeMode() } : null,
+    twin: TW ? { info: V.info, fl: V.sur && V.sur.fl, pitch: V.haloPitch, nHalos: V.halos && V.halos.n, lrg: { on: V.showLrg && !!V.gal, vrms: V.gal && V.gal.vrms }, view: 'map' } : null });
   keyMoreCue();
 }
 /** The Sound key's 'more below' cue (sky.css .key--more): on while the panel has more to scroll. */
@@ -1159,30 +1379,30 @@ if (typeof ResizeObserver === 'function') new ResizeObserver(() => keyMoreCue())
 
 // ============================== the sky: Original or Surrogate ==============================
 // Sky: Original | Surrogate (the toolbar, S on the focused map, #sky=surrogate in the address, #sky=twin read as it too;
-// an address without it opens on the original sky). The world ids are 'real' (the original sky) and 'twin' (the
-// surrogate; the comments below call it the twin, as the data files do). The twin (field_level.json, fetched the first
+// an address without it opens on the original sky). The world ids are 'real' (the original sky) and 'surrogate', as in
+// the data files. The surrogate (field_level.json, fetched the first
 // time Surrogate is chosen) has the same power spectra and cross-spectra as the real sky and random phases. A swap keeps everything else (the ear, the view, the components, the band, the
 // scale and the settings) and happens once the other sky's value maps of the voices on are in, so the ear hears an
-// instant A/B; a voice that is sounding crossfades (SkyAudio XFADE, 20 ms). The twin is scored on the real maps' scales
-// (SkyCore.twinScaleTable), its Total is the sum of the twin parts at the pixel (no image: a note says so), its images
+// instant A/B; a voice that is sounding crossfades (SkyAudio XFADE, 20 ms). The surrogate is scored on the real maps' scales
+// (SkyCore.surrogateScaleTable), its Total is the sum of the surrogate parts at the pixel (no image: a note says so), its images
 // use the real maps' colour ranges, and its clusters are silent unless Hear clusters is on (the catalogue belongs to
 // the real sky).
-/** The sky's index (sky_img.json or the twin's), with the Lensing panel's voices once the lensing index is in. */
-function skyMeta() { return V.lens && V.lens.meta[V.world] ? V.lens.meta[V.world] : V.world === 'twin' ? V.tw.meta : V.meta; }
+/** The sky's index (sky_img.json or the surrogate's), with the Lensing panel's voices once the lensing index is in. */
+function skyMeta() { return V.lens && V.lens.meta[V.world] ? V.lens.meta[V.world] : V.world === 'surrogate' ? V.sur.meta : V.meta; }   // (TW: never V.lens)
 /** The value maps of sky w (default: the sky heard), with the Lensing panel's voices once the lensing index is in
  *  (SkyCore.createLensStore over the sky's store and the lensing store). */
 function skyStore(w) {
   w = w || V.world;
-  const raw = w === 'twin' ? V.tw && V.tw.store : V.store;
+  const raw = w === 'surrogate' ? V.sur && V.sur.store : V.store;
   if (!V.lens || !raw) return raw;
   return V.lens.facade[w] || (V.lens.facade[w] = C.createLensStore({ sky: raw, lens: V.lens.store, fl: V.lens.fl, world: w, alpha: () => V.alpha }));
 }
 function entryOf(comp) { return C.findMap(skyMeta(), comp, V.band); }
-function clustersSilent() { return V.world === 'twin' && !V.twinHalos; }
-/** field_level.json, once (the twin and the rain read it; a failure lets the next request try again). */
+function clustersSilent() { return V.world === 'surrogate' && !V.surrogateHalos; }
+/** field_level.json, once (the surrogate and the rain read it; a failure lets the next request try again). */
 function loadFieldLevel() {
   if (!V.flLoad) {
-    V.flLoad = fetch('sky_img/field_level.json').then((r) => {
+    V.flLoad = fetch(BASE + 'sky_img/field_level.json').then((r) => {
       if (!r.ok) throw new Error('field_level.json HTTP ' + r.status);
       return r.json();
     });
@@ -1190,33 +1410,40 @@ function loadFieldLevel() {
   }
   return V.flLoad;
 }
-/** The twin's index and its value-map store, once (a failure lets the next press try again). */
-function loadTwin() {
-  if (!V.twLoad) {
-    V.twLoad = loadFieldLevel().then((fl) => {
-      const meta = C.twinMeta(fl, V.meta);
-      V.tw = { meta, store: C.createMapStore(meta, { base: 'sky_img/', fetch: (u) => fetch(u), inflate: C.inflateStream,
+/** The surrogate's index and its value-map store, once (a failure lets the next press try again). */
+function loadSurrogate() {
+  if (!V.surLoad) {
+    V.surLoad = loadFieldLevel().then((fl) => {
+      if (TW) {        // the digital twin's surrogate (the phase-randomized resimulation): its raw index by voice, the observed maps the original's
+        const raw = C.surrogateMeta(fl, V.raw), own = C.createMapStore(raw, { base: BASE + 'sky_img/', fetch: (u) => fetch(u), inflate: C.inflateStream,
+          onLoad: () => { ensureLayers(); refreshReadout(); }, onError: () => ensureLayers() });
+        V.sur = { fl, raw, meta: C.twinVoiceMeta(raw, V.sel, { observed: V.raw }), rawStore: own };
+        V.sur.store = C.createTwinStore({ own, observed: V.rawStore, meta: () => V.sur.meta, world: 'surrogate' });
+        return V.sur;
+      }
+      const meta = C.surrogateMeta(fl, V.meta);
+      V.sur = { meta, store: C.createMapStore(meta, { base: 'sky_img/', fetch: (u) => fetch(u), inflate: C.inflateStream,
         onLoad: () => { ensureLayers(); refreshReadout(); }, onError: () => ensureLayers() }) };
-      lensRebuild();                              // the twin's lensing voices, if the lensing index is in
-      return V.tw;
+      lensRebuild();                              // the surrogate's lensing voices, if the lensing index is in
+      return V.sur;
     });
-    V.twLoad.catch(() => { V.twLoad = null; });
+    V.surLoad.catch(() => { V.surLoad = null; });
   }
-  return V.twLoad;
+  return V.surLoad;
 }
 /** Choose a sky: it is shown and heard once its index and the value maps of the voices on are in (or failed). Returns a
  *  promise, settled once that is done (or another sky was chosen meanwhile, or it failed: V.world says which). */
 function chooseWorld(w) {
   if (C.SKY_WORLDS.indexOf(w) < 0) return Promise.resolve();
-  V.worldWant = w; V.twinFail = null; showWorld();
-  // the sky shown already (a link's #sky=twin overruled while the twin loads, as by a tour's real-sky step): the address says so
+  V.worldWant = w; V.surrogateFail = null; showWorld();
+  // the sky shown already (a link's #sky=surrogate overruled while the surrogate loads, as by a tour's real-sky step): the address says so
   if (w === V.world) { fixWorldHash(); return Promise.resolve(); }
-  return (w === 'twin' ? loadTwin() : Promise.resolve()).then(() => {
+  return (w === 'surrogate' ? loadSurrogate() : Promise.resolve()).then(() => {
     const st = skyStore(w);
-    return Promise.all(V.comps.map((c) => st.request(c, V.band).catch(() => null)));   // a failed map: the status says so
+    return Promise.all(V.comps.map((c) => st.request(c, V.band).catch(() => null)).concat(TW ? V.comps.map((c) => st.requestGate(c).catch(() => null)) : []));   // a failed map: the status says so
   }).then(() => { if (V.worldWant === w && V.world !== w) applyWorld(w); }, (err) => {
     if (V.worldWant !== w) return;
-    V.worldWant = V.world; V.twinFail = err.message; showWorld(); setHint('surrogate sky unavailable: ' + err.message);   // (updateHint keeps it)
+    V.worldWant = V.world; V.surrogateFail = err.message; showWorld(); setHint('surrogate sky unavailable: ' + err.message);   // (updateHint keeps it)
     fixWorldHash();                              // the real sky stays: a #sky=surrogate (or #sky=twin) link loses its parameter
   });
 }
@@ -1225,32 +1452,52 @@ function applyWorld(w) {
   audio.crossfade(V.lastPoint ? samplesAt(V.lastPoint.theta, V.lastPoint.phi) : []);   // the voices sounding: the new sky, before the redraw
   ensureLayers(); draw(); updateNote(); renderKey(); renderLegend(); refreshReadout(); showWorld(); showRain(); showLens(); ftRefresh();
   writeWorldHash(); updateDemoNote();
-  if (!TOUR.on) $('live').textContent = w === 'twin' ? 'Surrogate sky' : 'Original sky';   // (a tour's step says itself, once)
+  if (!TOUR.on) $('live').textContent = w === 'surrogate' ? 'Surrogate sky' : 'Original sky';   // (a tour's step says itself, once)
 }
-/** The Sky buttons (the chosen one pressed; busy while it loads), the twin's note and the Total's missing image. */
+/** The Sky buttons (the chosen one pressed; busy while it loads), the surrogate's note and the Total's missing image. */
 function showWorld() {
-  const busy = V.worldWant !== V.world, twin = V.world === 'twin';
+  const busy = V.worldWant !== V.world, surrogate = V.world === 'surrogate';
   document.querySelectorAll('.sky-btn').forEach((b) => {
     const on = b.dataset.sky === V.worldWant;
     b.classList.toggle('active', on); b.setAttribute('aria-pressed', on);
     if (on && busy) b.setAttribute('aria-busy', 'true'); else b.removeAttribute('aria-busy');
   });
-  $('twinNote').hidden = !twin;
-  $('twinHalo').hidden = !(V.showHalos && V.halos);
-  $('twinHaloText').textContent = V.twinHalos ? 'Cluster sounds belong to the original sky; you hear them on the surrogate too.'
-    : 'Cluster sounds belong to the original sky, so they are off on the surrogate.';
-  setToggle('twinHaloBtn', V.twinHalos);
-  // the twin has no image of the Total or of the unlensed CMB (both derived at the pixel): a note says so
-  const noImg = twin ? V.comps.filter((c) => entryOf(c) && !displayFiles(c)) : [];
-  $('twinNoImg').hidden = !noImg.length;
+  $('surrogateNote').hidden = !surrogate;
+  $('surrogateHalo').hidden = !(V.showHalos && V.halos);
+  const owner = TW ? 'the digital twin' : 'the original sky';
+  $('surrogateHaloText').textContent = V.surrogateHalos ? 'Cluster sounds belong to ' + owner + '; you hear them on the surrogate too.'
+    : 'Cluster sounds belong to ' + owner + ', so they are off on the surrogate.';
+  if (TW) {       // the digital twin: what its surrogate is, and the voices it has none of (greyed, with the reason, on the surrogate)
+    const t = C.twinSurrogateText(V.info, V.sur && V.sur.fl), p0 = $('surrogateNoteText');
+    if (p0 && p0.textContent !== t) p0.textContent = t;
+    const sn = C.twinSpectraNote(V.info, V.sur && V.sur.fl), p1 = $('ftSpecNote');   // (Field tools: not HalfDome's 'same spectra')
+    if (p1 && p1.textContent !== sn) p1.textContent = sn;
+    document.querySelectorAll('.comp-btn').forEach((b) => {
+      const c = b.dataset.comp, none = surrogate && V.sur && !C.findMap(V.sur.meta, c, V.band);
+      if (none) {     // (the map's menu name when the voice has several: 'Slice κ (z 0.59–0.72)'; never a file id)
+        const vc = (V.sel && V.sel[c]) || c, many = C.twinVoice(c) && C.twinVoice(c).variants.length > 1;
+        const vl = many ? ' (' + C.twinVariantLabel(vc, (V.raw.maps || []).find((e) => e.component === vc)) + ')' : '';
+        b.setAttribute('aria-disabled', 'true'); b.title = 'No surrogate of ' + C.VOICE_LABELS[c] + vl + ': silent on the surrogate';
+      }
+      else if (b.getAttribute('aria-disabled') === 'true') { b.removeAttribute('aria-disabled'); b.title = C.twinChipTitle((V.chips || []).find((x) => x.id === b.dataset.chip), c); }
+    });
+    document.querySelectorAll('.var-sel').forEach((sel) => {
+      for (const o of (sel.options || [])) { o.disabled = surrogate && !!V.sur && !(V.sur.raw.maps || []).some((e) => e.component === o.value) && !/planck|act/.test(o.value); }
+    });
+    showVars();
+  }
+  setToggle('surrogateHaloBtn', V.surrogateHalos);
+  // the surrogate has no image of the Total or of the unlensed CMB (both derived at the pixel): a note says so
+  const noImg = surrogate ? V.comps.filter((c) => entryOf(c) && !displayFiles(c)) : [];
+  $('surrogateNoImg').hidden = !noImg.length;
   if (noImg.length) {
-    $('twinNoImg').textContent = noImg[0] === 'dT_cmbunl' ? 'No surrogate image of the unlensed CMB. You hear the surrogate CMB minus the surrogate d.'
+    $('surrogateNoImg').textContent = noImg[0] === 'dT_cmbunl' ? 'No surrogate image of the unlensed CMB. You hear the surrogate CMB minus the surrogate d.'
       : 'No surrogate image of the Total. You hear the sum of the surrogate parts.';
   }
-  $('tourSky').hidden = !(TOUR.on && twin);    // a tour: the dock says it, the twin's note gives way (sky.css)
+  $('tourSky').hidden = !(TOUR.on && surrogate);    // a tour: the dock says it, the surrogate's note gives way (sky.css)
   if (V.store) updateHint();
 }
-/** The address: #sky=surrogate on the twin (the other parameters kept), nothing for the real sky; no new history entry. */
+/** The address: #sky=surrogate on the surrogate (the other parameters kept), nothing for the real sky; no new history entry. */
 function writeWorldHash() {
   try {
     if (!window.history || !window.history.replaceState) return;
@@ -1260,7 +1507,7 @@ function writeWorldHash() {
 /** The address, only when it names another sky than the one shown (so an address that is right is not written again). */
 function fixWorldHash() { if (C.hashWithSkyWorld(location.hash, V.world) !== (location.hash || '')) writeWorldHash(); }
 document.querySelectorAll('.sky-btn').forEach((b) => b.addEventListener('click', () => chooseWorld(b.dataset.sky)));
-$('twinHaloBtn').addEventListener('click', () => { V.twinHalos = !V.twinHalos; showWorld(); renderLegend(); renderKey(); refreshReadout(); updateDemoNote(); });
+$('surrogateHaloBtn').addEventListener('click', () => { V.surrogateHalos = !V.surrogateHalos; showWorld(); renderLegend(); renderKey(); refreshReadout(); updateDemoNote(); });
 
 // ============================== the sky rain (Rain) and the sweep ==============================
 // Rain (the toolbar; off by default): while the ear moves (Scan or Sweep), every extremum beyond 3 sigma of the maps on
@@ -1277,7 +1524,7 @@ function rainRadius() { return V.earRadius || C.pickRadiusAngle(PICK_PX, pxPerRa
 function loadPeaks() {
   if (!V.peaksLoad) {
     V.peaksErr = null;
-    V.peaksLoad = loadFieldLevel().then((fl) => fetch('sky_img/' + fl.peaks.file).then((r) => {
+    V.peaksLoad = loadFieldLevel().then((fl) => fetch(BASE + 'sky_img/' + fl.peaks.file).then((r) => {
       if (!r.ok) throw new Error(fl.peaks.file + ' HTTP ' + r.status);
       return r.arrayBuffer();
     }).then((ab) => { V.peaks = C.createPeakStore(fl, ab); return V.peaks; }));
@@ -1291,10 +1538,15 @@ function rainSources() {
   if (!V.rain || !V.peaks) return [];
   try {
     // the residual r(alpha) rains the peaks of its nearest computed step (SkyCore.lensRainComp)
-    return orderedComps().map((c) => { const p = V.peaks.get(V.world, C.lensRainComp(c, V.alpha), V.band); return p && { comp: c, key: p.key, index: p.index, sigma: p.sigma }; })
+    // the DESI digital twin: a voice rains its chosen map's catalogue (only the CMB κ and HSC bin 4 have peaks)
+    return orderedComps().map((c) => { const p = V.peaks.get(V.world, TW ? rainComp(c) : C.lensRainComp(c, V.alpha), V.band); return p && { comp: c, key: p.key, index: p.index, sigma: p.sigma }; })
       .filter(Boolean);
   } catch (err) { V.peaks = null; V.peaksErr = err; return []; }
 }
+/** The data map a voice of the digital twin rains (its chosen variant on this sky), or null. */
+function rainComp(c) { const e = entryOf(c); return e ? e.index_component : null; }
+/** The voices on that have no peak catalogue on this sky (the digital twin), for the Rain note. */
+function rainMissing() { return TW && V.peaks ? orderedComps().filter((c) => !V.peaks.get(V.world, rainComp(c), V.band)) : []; }
 /** The scan's grains at the ear's next sample. The tracker steps on every sample, Rain on or off, so Rain turned on (or a
  *  voice, band or sky changed) during a pass rings only what the ear reaches from then on. */
 function rainGrains(s) {
@@ -1310,7 +1562,7 @@ function showRain() {
   if (!V.rain) { V.thinned = new Set(); return; }
   if (V.peaks) rainSources();                    // the voices' catalogues decoded now, not in the audio clock's tick
   const st = C.rainStatus({ state: V.peaksErr ? 'error' : !V.peaks ? 'loading' : audio.scanning ? 'moving' : 'idle',
-    error: V.peaksErr && V.peaksErr.message, radius: rainRadius(), comps: V.comps, rates: V.rates, alpha: V.alpha });
+    error: V.peaksErr && V.peaksErr.message, radius: rainRadius(), comps: V.comps, rates: V.rates, alpha: V.alpha, missing: rainMissing() });
   if ($('rainNote').textContent !== st.text) $('rainNote').textContent = st.text;
   const fresh = st.thinned.filter((c) => !V.thinned.has(c));
   V.thinned = new Set(st.thinned);
@@ -1322,13 +1574,16 @@ function sweepStart() {
   const from = V.target || V.ear || screenToSky(V.cw / 2, V.ch / 2) || { theta: Math.PI / 2, phi: Math.PI };
   audio.ensure(); clearTimeout(V.keyTimer);
   if (V.path) { V.path.queue.length = 0; V.path.end(); }   // a key scan's pending path is dropped
-  V.sweep = new C.SweepPath(from, V.sweepDeg * C.DEG, SkyAudio.CONTROL_RATE);
+  // the DESI digital twin: the great circle through the ear that stays longest inside its footprint (east when that ties)
+  const best = TW ? C.bestSweepHeading(from, twinInside) : null;
+  V.sweep = new C.SweepPath(from, V.sweepDeg * C.DEG, SkyAudio.CONTROL_RATE, best ? best.heading : 0);
   V.sweepCircle = V.sweep.circle(720);
   V.tracker.reset(); V.rates = {}; V.target = null; V.ear = from;
   if (FT) FT.resetStrikes();                     // with Strike on, the sweep strikes at once
   if (!audio.scanStart(V.sweep, scanComps(), { sample: samplesAt, onSample: onScanSample, grains: rainGrains, strikes: ftStrikes, onStop: sweepEnded })) { sweepEnded(); return; }
   setToggle('sweepBtn', true); loadValueMaps(); drawOverlay(); showRain();
-  $('live').textContent = 'Sweep: the ear moves east at ' + V.sweepDeg + ' degrees per second, once round.';
+  $('live').textContent = best ? 'Sweep: the ear moves along the great circle that stays longest in the DESI footprint (' + Math.round(100 * best.frac) + '% of it inside), at ' +
+    V.sweepDeg + ' degrees per second, once round.' : 'Sweep: the ear moves east at ' + V.sweepDeg + ' degrees per second, once round.';
 }
 /** The sweep is over: once round, stopped, or taken over. */
 function sweepEnded() {
@@ -1354,7 +1609,7 @@ function followEar(p) {
 // interpolated between the computed steps 0, 0.5 and 1 (SkyCore.lagrangeWeights); its image and its rain are the nearest
 // step's. One level reference per comparison (SkyCore.lensVoiceScales): the unlensed CMB on the lensed CMB's scales, d and
 // r(alpha) on d's at alpha = 0, so the residual's level falls by its rms re d, which the panel reads out
-// (SkyCore.lensGram, computed once per sky when the three steps are in, and lensResidualDb). On the twin: its own maps,
+// (SkyCore.lensGram, computed once per sky when the three steps are in, and lensResidualDb). On the surrogate: its own maps,
 // scored on the real ones.
 /** field_level.json's lensing index and its value-map store, once (a failure lets the next press try again). */
 function loadLens() {
@@ -1375,7 +1630,7 @@ function loadLens() {
 /** Each loaded sky's index with the Lensing panel's voices at the knob's alpha (SkyCore.lensMeta). */
 function lensRebuild() {
   if (!V.lens) return;
-  V.lens.meta = { real: C.lensMeta(V.meta, V.lens.fl, 'real', V.alpha), twin: V.tw ? C.lensMeta(V.tw.meta, V.lens.fl, 'twin', V.alpha) : null };
+  V.lens.meta = { real: C.lensMeta(V.meta, V.lens.fl, 'real', V.alpha), surrogate: V.sur ? C.lensMeta(V.sur.meta, V.lens.fl, 'surrogate', V.alpha) : null };
 }
 /** A press on a Lensing voice: the lensed CMB at once (it is the CMB); the others once the lensing index is in. */
 function chooseLensVoice(c) {
@@ -1398,7 +1653,7 @@ function setAlpha(a) {
   if (!(a >= 0 && a <= 1)) return;
   const was = V.alpha;
   V.alpha = a; lensRebuild(); updateScales();
-  // a sounding residual crossfades to r at the new alpha (XFADE, as at a Real/Twin swap); the other voices play on
+  // a sounding residual crossfades to r at the new alpha (XFADE, as at a Real/Surrogate swap); the other voices play on
   if (a !== was && V.comps.indexOf('lens_r') >= 0) audio.crossfade(V.lastPoint ? samplesAt(V.lastPoint.theta, V.lastPoint.phi) : [], 0, ['lens_r']);
   ensureLayers(); draw(); renderLegend(); renderKey(); refreshReadout(); showLens(); showRain();
   ftRefresh();
@@ -1419,12 +1674,13 @@ function showLens() {
   $('lensChips').innerHTML = r.html; $('lensSum').title = r.title || 'The lensed and unlensed CMB, the lensing signal d, the delensing residual R(λ) with its knob, and κ';
 }
 document.querySelectorAll('.lens-btn').forEach((b) => b.addEventListener('click', () => chooseLensVoice(b.dataset.lens)));
+if (TW) $('lensSet').hidden = true;    // the Lensing panel needs a CMB, and the digital twin has none (about.html says so)
 $('alphaRange').addEventListener('input', (e) => setAlpha(Number(e.target.value)));
 
 // ============================== Field tools: the histogram sweeps and the scale chord ==============================
 // Field tools (the toolbar; a popover, closed by default, as Lensing; field_tools.js): a histogram sweep plays a field's
 // one-point histogram (field_level_hist.json, fetched the first time a sweep plays), 5 s from its lowest value to its
-// highest in its voice, the real sky and then its twin, or white noise made in the browser as the Gaussian reference;
+// highest in its voice, the real sky and then its surrogate, or white noise made in the browser as the Gaussian reference;
 // a conditional sweep walks the tSZ (or a lensing gradient) while a second voice plays another field's spread or mean
 // there (SkyCore histSweepSchedule, condSweepSchedule; SkyAudio playFieldSweep). Summary statistics of the whole sky,
 // beyond the power spectrum: the ear, the view and the map's voices are untouched. One of Sound settings, Lensing and
@@ -1450,8 +1706,9 @@ function showStrike() {
 function ftRefresh() { if (FT) { FT.refresh(); showStrike(); } }
 if (typeof SkyFieldTools === 'undefined') $('ftSet').hidden = true;   // field_tools.js missing: no Field tools
 else {
-  FT = SkyFieldTools.create({ C, audio, $, fetch: (u) => fetch(u),
-    state: () => ({ comps: orderedComps(), band: V.band, alpha: V.alpha, meta: V.meta, world: V.world, store: V.store ? skyStore() : null }),
+  FT = SkyFieldTools.create({ C, audio, $, fetch: (u) => fetch(u), base: BASE, twin: TW,
+    state: () => ({ comps: orderedComps(), band: V.band, alpha: V.alpha, meta: V.meta, world: V.world, store: V.store ? skyStore() : null, sel: V.sel,
+      gate: TW ? (c, sky) => { const s = samplesAt(sky.theta, sky.phi).find((x) => x.comp === c); return s ? (s.gate || 0) : 0; } : null }),
     setHint: (t) => setHint(t), say: (t) => { $('live').textContent = t; }, onOpen: () => { closeSettings(false); closeLens(false); },
     controlRate: SkyAudio.CONTROL_RATE, onStrike: () => { if (audio.scanning) audio.scanSetComps(scanComps()); showStrike(); renderKey(); },
     onTour: (id) => tourStart(id, 0, true) });
@@ -1474,7 +1731,7 @@ else {
 // the live region, after its sound has played to its end (or at once when a link opens it, with no sound); a step left or
 // stopped early says nothing. A click, the arrow keys, a scan, Sweep or Escape stop the step's sound, as they stop a sweep;
 // Escape with nothing sounding, Close and Finish end the tour and give back the settings it changed. The address follows
-// the step (SkyCore hashWithTour; #sky=twin is written after it as before), without new history entries.
+// the step (SkyCore hashWithTour; #sky=surrogate is written after it as before), without new history entries.
 /** A data file of a tour, once: the tour paths, the histograms, the stacks (field_tools.js loads those two) or field_level.json. */
 function tourLoad(k) {
   if (!TOUR.loads[k]) {
@@ -1489,7 +1746,7 @@ function tourData() { return { meta: V.meta, fl: TOUR.data.fl, hist: TOUR.data.h
 /** The settings a tour changes, to give back at its end. */
 function tourSnapshot() {
   return { comps: V.comps.slice(), band: V.band, world: V.worldWant, scaleMode: V.scaleMode, mapNoise: V.mapNoise, mute: Array.from(V.mute), solo: Array.from(V.solo),
-    ref: audio.state.ref, eq: audio.state.eq, halo: $('haloSel').value, showHalos: V.showHalos, twinHalos: V.twinHalos, rain: V.rain, alpha: V.alpha,
+    ref: audio.state.ref, eq: audio.state.eq, halo: $('haloSel').value, showHalos: V.showHalos, surrogateHalos: V.surrogateHalos, rain: V.rain, alpha: V.alpha,
     view: { scale: V.scale, panX: V.panX, panY: V.panY, viewMode: V.viewMode }, strike: FT.strikeMode(), ft: FT.select({}) };
 }
 /** The settings the sound of a step depends on, as the preset p says (or as they were: tourRestore). */
@@ -1500,7 +1757,7 @@ function tourSettings(p) {
   if (audio.state.ref !== p.ref) { audio.setRef(p.ref); setToggle('refBtn', p.ref); }
   if (audio.state.eq !== p.eq) { audio.setEq(p.eq); setToggle('eqBtn', p.eq); }
   $('haloSel').value = p.halo; audio.setArtistic(p.halo === 'artistic');
-  V.showHalos = p.showHalos; setToggle('haloBtn', p.showHalos); V.twinHalos = p.twinHalos;
+  V.showHalos = p.showHalos; setToggle('haloBtn', p.showHalos); V.surrogateHalos = p.surrogateHalos;
   V.rain = p.rain; if (p.rain) loadPeaks().catch(() => null);
   FT.setStrikeMode(p.strike);
 }
@@ -1518,7 +1775,7 @@ function tourVoices(comps, band, alpha, world) {
 }
 /** A step's preset (SkyCore tourPreset), set on the page: a promise, settled once its sky is set. */
 function tourApply(p) {
-  tourSettings({ scaleMode: p.scale, mapNoise: p.noise, mute: [], solo: [], ref: false, eq: true, halo: 'data', showHalos: p.halos, twinHalos: false,
+  tourSettings({ scaleMode: p.scale, mapNoise: p.noise, mute: [], solo: [], ref: false, eq: true, halo: 'data', showHalos: p.halos, surrogateHalos: false,
     rain: p.rain, strike: null });
   V.viewMode = 'whole'; openView(true); clampView();
   updateScales(); updateNote(); renderKey(); renderLegend(); showRain(); updateSettingsSummary(); refreshReadout(); draw();
@@ -1536,7 +1793,7 @@ function tourRestore(s) {
 function tourPreload(plan) {
   const need = plan.kind === 'scan' ? plan.parts.map((q) => [q.world, q.comps, q.band]) : [[plan.preset.world, plan.preset.comps, plan.preset.band]];
   const lens = need.some(([, cs]) => cs.some((c) => C.LENS_COMPS.indexOf(c) >= 0)) && !V.lens ? loadLens() : Promise.resolve();
-  return lens.then(() => Promise.all(need.map(([w, cs, b]) => (w === 'twin' ? loadTwin() : Promise.resolve()).then(() => Promise.all(cs.map((c) => skyStore(w).request(c, b)))))))
+  return lens.then(() => Promise.all(need.map(([w, cs, b]) => (w === 'surrogate' ? loadSurrogate() : Promise.resolve()).then(() => Promise.all(cs.map((c) => skyStore(w).request(c, b)))))))
     .then(() => (plan.preset.rain ? loadPeaks().catch(() => null) : null));
 }
 /** Every Field tools menu as a step has it: its own (SkyCore tourMenus) over the menus' defaults, so Back and Next give the
@@ -1613,7 +1870,7 @@ function tourDockPlace(k) {
 /** The boxes on the map a tour's path keeps clear of (tourDockPlace), in the map's px: the map controls, the colour bar, the
  *  readout and the notes above it, as they are shown (a hidden one, or one with no box, is none). */
 function tourBoxes(c) {
-  const els = [document.querySelector ? document.querySelector('.mapctl') : null].concat(['legend', 'readout', 'rainNote', 'strikeMapNote', 'twinNoImg'].map($));
+  const els = [document.querySelector ? document.querySelector('.mapctl') : null].concat(['legend', 'readout', 'rainNote', 'strikeMapNote', 'surrogateNoImg'].map($));
   const out = [];
   for (const el of els) {
     if (!el || el.hidden) continue;
@@ -1665,6 +1922,7 @@ function tourSayOnce(played) {
 /** Start a tour at step i (from 0): from Start (play: the first step sounds at once) or a link (play false). */
 function tourStart(id, i, play) {
   const t = C.tourById(id);
+  if (TW) { if (t) { V.notice = C.TWIN_OFF.tours; updateHint(); } return; }    // the tours are HalfDome's (the status keeps the reason)
   if (!t || !V.meta || !FT) return;
   if (TOUR.on) tourStopSound(); else TOUR.saved = tourSnapshot();
   TOUR.on = true; TOUR.tour = t;
@@ -1807,14 +2065,14 @@ $('tourDock').addEventListener('keydown', (e) => {
 const DEMO = (() => {
   let v = null;
   try { v = new URLSearchParams(String(location.hash || '').replace(/^#/, '')).get('demo'); } catch (e) { v = null; }
-  return v === 'cluster' ? v : null;
+  return v === 'cluster' && !TW ? v : null;     // (the DESI digital twin: no demo, said at init)
 })();
 const DEMO_NOTE = "The paper's cluster demo: click the ringed cluster, then try 217 and 353 GHz.";
 // on the surrogate (sky.html#demo=cluster&sky=surrogate) the note adds that the ring marks the original sky's cluster
-const DEMO_TWIN = " On the surrogate the ringed cluster is the original sky's: its sound is off, and the tSZ under it is the surrogate's.";
-const DEMO_TWIN_HEARD = " On the surrogate the ringed cluster is the original sky's, and the tSZ under it is the surrogate's.";
-function demoNoteText() { return V.world !== 'twin' ? DEMO_NOTE : DEMO_NOTE + (clustersSilent() ? DEMO_TWIN : DEMO_TWIN_HEARD); }
-/** The demo's note follows the sky (and Hear clusters on the twin). */
+const DEMO_SURROGATE = " On the surrogate the ringed cluster is the original sky's: its sound is off, and the tSZ under it is the surrogate's.";
+const DEMO_SURROGATE_HEARD = " On the surrogate the ringed cluster is the original sky's, and the tSZ under it is the surrogate's.";
+function demoNoteText() { return V.world !== 'surrogate' ? DEMO_NOTE : DEMO_NOTE + (clustersSilent() ? DEMO_SURROGATE : DEMO_SURROGATE_HEARD); }
+/** The demo's note follows the sky (and Hear clusters on the surrogate). */
 function updateDemoNote() { if (V.demoOn && $('demoNoteText').textContent !== demoNoteText()) $('demoNoteText').textContent = demoNoteText(); }
 function demoView() {
   const H = V.halos, i = V.demoHalo;
@@ -1881,16 +2139,35 @@ function placeDemoCue() {
   if (el.hidden === show) el.hidden = !show;
 }
 
+/** The page's controls on the DESI digital twin: Map noise off and greyed (noise-free model maps), the common µK scale
+ *  greyed (κ is dimensionless), the LRG layer's button shown, the empty state's CMB button its CMB κ, the sky buttons' titles. */
+function twinControls() {
+  $('noiseSel').value = 'none'; V.mapNoise = 'none'; $('noiseSel').disabled = true; $('noiseSel').title = C.TWIN_OFF.mapNoise;
+  const common = Array.from($('scaleSel').options || []).find((o) => o.value === 'common');
+  if (common) { common.disabled = true; common.title = C.TWIN_OFF.common; common.textContent += ' (not on the DESI digital twin)'; }
+  $('lrgBtn').hidden = false;
+  $('emptyCmb').textContent = 'Show CMB κ';
+  $('skyReal').title = 'The original sky: the DESI digital twin';
+  $('skySurrogate').title = 'The surrogate: the phase-randomized resimulation, not an exact-spectrum surrogate (S on the map)';
+  const al = $('map').getAttribute('aria-label');
+  if (al) $('map').setAttribute('aria-label', al.replace('Sky map.', 'Sky map of the DESI digital twin (RA, Dec).'));
+}
+
 // ============================== init ==============================
 async function init() {
   setHint('loading…');
   try {
     // halos.json loads in parallel; the value maps (the sound) start as soon as sky_img.json names them
-    const halosP = fetch('halos.json').then((r) => (r.ok ? r.json() : null), () => null);
-    const a = await fetch('sky_img/sky_img.json');
+    const halosP = fetch(BASE + 'halos.json').then((r) => (r.ok ? r.json() : null), () => null);
+    const a = await fetch(BASE + 'sky_img/sky_img.json');
     if (!a.ok) throw new Error('sky_img.json HTTP ' + a.status);
     V.meta = await a.json();
     if (V.meta.version !== 3) throw new Error('sky_img.json version ' + V.meta.version + ' (need 3: HEALPix value maps)');
+    if (TW) {          // the DESI digital twin: its raw index, the maps chosen, its voices' index (SkyCore twinVoiceMeta), its labels
+      V.raw = V.meta; V.sel = C.twinSelection({}); V.meta = C.twinVoiceMeta(V.raw, V.sel); V.comps = C.TWIN_DEFAULT_COMPS.slice();
+      if (window.SonifyUniverse) window.SonifyUniverse.loadInfo((u) => fetch(u), 'desi').then((info) => { V.info = info; updateNote(); renderKey(); showWorld(); });
+      twinControls();
+    }
     V.dispW = V.meta.display.width; V.dispH = V.meta.display.height;
     const bands = C.bandList(V.meta).map(String);
     V.band = bands.indexOf('143') >= 0 ? '143' : bands[0];
@@ -1900,10 +2177,11 @@ async function init() {
     V.vol0 = Number($('vol').value);
     V.sweepDeg = Number($('sweepSel').value) || C.DEFAULT_SWEEP_DEG;
     updateScales();
-    V.store = C.createMapStore(V.meta, {     // a failed map is reported once (not per audio tick) and shown in the hint
-      base: 'sky_img/', fetch: (u) => fetch(u), inflate: C.inflateStream,
-      onLoad: () => { ensureLayers(); refreshReadout(); }, onError: () => ensureLayers(),   // then the large display images (and the hint)
+    V.store = C.createMapStore(TW ? V.raw : V.meta, {     // a failed map is reported once (not per audio tick) and shown in the hint
+      base: BASE + 'sky_img/', fetch: (u) => fetch(u), inflate: C.inflateStream,
+      onLoad: () => { ensureLayers(); refreshReadout(); if (TW) draw(); }, onError: () => ensureLayers(),   // then the large display images (and the hint; TW: a gate's mask)
     });
+    if (TW) { V.rawStore = V.store; V.store = C.createTwinStore({ own: V.rawStore, observed: V.rawStore, meta: () => V.meta, world: 'real' }); }
     loadValueMaps();                          // first request after the index: the value maps of the active components
     buildComponentButtons(); buildBandButtons();
     if (DEMO) {                               // the demo's first view is centred on a cluster: the catalogue first
@@ -1915,10 +2193,11 @@ async function init() {
     // components and the band, and on phones the page scrolls (sky.css)
     if (typeof ResizeObserver === 'function') new ResizeObserver(() => resize()).observe($('wrap'));
     refreshComponents(); refreshBand(); applyMuteSolo(); updateSettingsSummary();
-    if (C.skyWorldFromHash(location.hash) === 'twin') chooseWorld('twin');   // #sky=surrogate (or #sky=twin); any other address: the real sky
+    if (C.skyWorldFromHash(location.hash) === 'surrogate') chooseWorld('surrogate');   // #sky=surrogate (or #sky=twin); any other address: the real sky
     audio.loadStoredClip();
     V.halos = await halosP;
-    if (V.halos) { V.hidx = C.haloIndex(V.halos); draw(); renderLegend(); showWorld(); }
+    if (V.halos) { V.hidx = C.haloIndex(V.halos); V.haloPitch = C.haloPitchOf(V.halos); draw(); renderLegend(); showWorld(); }
+    if (TW && /(?:^#|&)demo=/.test(location.hash || '')) { V.notice = C.TWIN_OFF.demo; updateHint(); }   // (kept once the maps are in)
     if (V.demoHalo != null) {
       V.target = { theta: V.halos.theta[V.demoHalo] * C.DEG, phi: V.halos.phi[V.demoHalo] * C.DEG };   // Enter plays it
       setDemoNote(true);

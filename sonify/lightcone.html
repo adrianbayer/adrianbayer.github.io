@@ -31,6 +31,10 @@
 #cmbBtn[aria-pressed="mixed"]{background:var(--surface-3);color:var(--text);border-color:var(--select-bg);}
 @media (forced-colors: active){ #cmbBtn[aria-pressed="mixed"]{outline:2px dashed Highlight;outline-offset:-2px;} }
 #view { --mapctl-w: 132px; --mapctl-h: 204px; }
+/* the DESI digital twin: the shell's map (a menu) and the LRGs join the map controls (two more rows) */
+#view.is-twin { --mapctl-w: 168px; --mapctl-h: 288px; }
+#shellSel { width: 100%; min-height: 36px; font-size: var(--fs-13); }
+@media (pointer: coarse) { #shellSel, #lrgBtn { min-height: 44px; } }
 /* the scale caption, top left on the view */
 .caption{position:absolute;left:10px;top:10px;z-index:3;max-width:min(46%,420px);pointer-events:none;
   font-size:var(--fs-12);line-height:1.4;color:var(--text-2);background:rgba(4,6,12,.82);padding:var(--sp-1) var(--sp-2);border-radius:var(--r-sm);}
@@ -63,7 +67,14 @@
     <a href="lightcone.html" aria-current="page">Lightcone</a>
     <a href="about.html">How it works</a>
   </nav>
-  <div class="topbar__actions"></div>
+  <div class="topbar__actions">
+    <!-- the universe (universe.js): HalfDome, the default, or the DESI digital twin; the same on every page -->
+    <div class="uni" id="uni" role="group" aria-labelledby="uniLabel">
+      <span class="uni__label" id="uniLabel">Universe</span>
+      <span class="seg"><button type="button" class="btn uni__btn active" id="uniHalfdome" data-universe="halfdome" aria-pressed="true" title="HalfDome: the simulated microwave sky of the HalfDome simulations (the default)">HalfDome</button><button type="button" class="btn uni__btn" id="uniDesi" data-universe="desi" aria-pressed="false" title="DESI digital twin: a model of our Universe, not an observation (a FastPM resimulation from initial conditions that LiFT inferred from DESI DR1 LRGs)">DESI<span class="uni__x"> digital</span> twin</button></span>
+      <span class="uni__note" id="uniNote" role="status" aria-live="polite"></span>
+    </div>
+  </div>
 </header>
 <div class="pagehead">
   <h1 class="page-title">Inside the Lightcone</h1>
@@ -83,6 +94,10 @@
     <button class="btn" id="spinBtn" aria-pressed="false" title="Turn the sky around you, one revolution per 100 s">Auto-spin</button>
     <button class="btn" id="recenterBtn" title="Return to the observer (the origin), keeping the view direction">Back to centre</button>
     <button class="btn active" id="haloBtn" aria-pressed="true" title="Show or hide the clusters; hidden clusters are silent"><span class="dot-ico" aria-hidden="true"></span>Clusters</button>
+    <!-- the DESI digital twin's LRG layer (observed positions at the chi of their redshifts, the digital twin's velocities; off by default, hidden on HalfDome) -->
+    <button class="btn" id="lrgBtn" aria-pressed="false" hidden title="DESI LRGs in the ACT overlap: observed positions at the comoving distance of their redshifts, each sounding the digital twin's radial velocity there (up approaching, down receding); 2 MB, loaded when first shown"><span class="dot-ico" aria-hidden="true"></span>LRGs</button>
+    <!-- the DESI digital twin's shell map: its CMB lensing kappa or Planck's (observed); its missing CMB temperature greyed with the reason (hidden on HalfDome) -->
+    <select id="shellSel" hidden aria-label="The shell's map" title="The map on the last-scattering shell: the CMB lensing κ of the digital twin, or Planck's (observed). The digital twin has no CMB temperature."></select>
     <button class="btn" id="cmbBtn" aria-pressed="mixed" aria-label="CMB shell: dim, 20 per cent brightness; press for full brightness" title="The last-scattering shell: dim (the default, so the clusters stand out in front of it), on (full brightness) or off; click to cycle">CMB shell: dim</button>
   </div>
   <div class="empty" id="empty" hidden>Turn on the CMB shell or the clusters to see and hear them</div>
@@ -119,6 +134,17 @@
 </div>
 <div class="note skynote" id="note">loading&hellip;</div>
 
+<script src="universe.js"></script>
+<script>
+// The universe (universe.js): HalfDome (the default) or the DESI digital twin (#u=desi, or the remembered choice), whose data
+// this page reads under desi/; switching reloads the page. SKY_UNI: the universe this page plays (the script below reads it).
+(function () {
+  'use strict';
+  var U = window.SonifyUniverse;
+  window.SKY_UNI = U ? U.current(window, {}) : { id: 'halfdome', base: '' };
+  if (U) { U.wire(document, window, { current: window.SKY_UNI }); if (window.SKY_UNI.id !== U.DEFAULT) U.markAddress(window, window.SKY_UNI.id); }
+}());
+</script>
 <script src="sonify_core.js"></script>
 <script src="sky_core.js"></script>
 <script src="sky_audio.js"></script>
@@ -130,8 +156,12 @@ if (typeof SkyCore === 'undefined' || typeof SkyAudio === 'undefined') {
 }
 const C = SkyCore;
 const audio = SkyAudio.createSkyAudio({ volume: 0.7 });
+// the universe (universe.js, the block above): TW = the DESI digital twin, its files under BASE ('desi/'), its frame equatorial
+// (RA, Dec), its FoF haloes and LRGs at their chi in its own cosmology, and on the shell its CMB lensing kappa or Planck's
+// (observed; SkyCore TWIN_SHELL_VOICES); HalfDome reads the site's own files, in the simulation's (theta, phi)
+const UNI = window.SKY_UNI || { id: 'halfdome', base: '' }, TW = UNI.id === 'desi', BASE = TW ? UNI.base || 'desi/' : '', FRAME = TW ? 'equatorial' : 'sim';
 // Scene units: 1 unit = 1 Gpc/h = 1000 Mpc/h. Clusters sit at their comoving distance chi and the
-// CMB shell at chi_* (last scattering), so the picture is to scale (HalfDome cosmology).
+// CMB shell at chi_* (last scattering), so the picture is to scale (HalfDome cosmology; the DESI digital twin: its own).
 const UNIT_MPC = 1000;
 const EPS = 1e-4;                               // camera-target separation (the camera is effectively a point)
 const FLY_SPEED = 0.8;                          // units (Gpc/h) per second
@@ -155,11 +185,18 @@ const SHELL_NAMES = {                           // the button's accessible name 
   on: 'CMB shell: on, full brightness; press to hide it',
   off: 'CMB shell: off (hidden and silent); press to show it dimmed',
 };
+const LRG_PX = 2.5;                             // an LRG marker [CSS px] (display only: a click picks the nearest projected centre)
 const V = { meta: null, halos: null, store: null, scales: null, keys: {}, spin: false, touch: false,
-  chiStar: null, rShell: null, haloLocal: null, colourCam: null, shell: 'dim', vol0: 70 };
+  chiStar: null, rShell: null, haloLocal: null, colourCam: null, shell: 'dim', vol0: 70,
+  // voice: the shell's ('dT_cmblens'; the DESI digital twin: 'kappa_cmb' or 'kappa_planck'); shellTok: the latest shell images asked for;
+  // binEdges: the marker sizes' mass bins (SkyCore massBinEdgesOf). The DESI digital twin (TW): raw = its sky_img.json, rawStore = its
+  // value maps by data name (V.store reads through it: SkyCore createTwinStore), info = universe.json, haloPitch = its clusters'
+  // mass to pitch (SkyCore haloPitchOf); the LRG layer (off by default): gal (decoded), galLocal (scene positions), showLrg, lrgLoad
+  voice: TW ? 'kappa_cmb' : 'dT_cmblens', shellTok: 0, binEdges: C.MASS_BIN_EDGES,
+  raw: null, rawStore: null, info: null, haloPitch: null, gal: null, galLocal: null, showLrg: false, lrgLoad: null };
 const $ = (id) => document.getElementById(id);
 
-let scene, camera, renderer, controls, skyGroup, cmbSphere, haloGroup, haloBins = [], raycaster;
+let scene, camera, renderer, controls, skyGroup, cmbSphere, haloGroup, haloBins = [], raycaster, lrgPts = null;
 function viewSize() { const v = $('view'); return [v.clientWidth, v.clientHeight]; }
 function worldToSky(p) { const l = skyGroup.worldToLocal(p.clone()); return C.vecToSky(l.x, l.y, l.z); }
 function setHint(t) { if ($('hint').textContent !== t) $('hint').textContent = t; }   // a live region: announce changes only
@@ -192,24 +229,10 @@ function initThree() {
   if (mq && mq.addEventListener) mq.addEventListener('change', refreshLayers);   // the legend's phone and desktop wording
 
   skyGroup = new THREE.Group(); scene.add(skyGroup);
-  // CMB shell at chi_* (seen from the inside); the texture is the CMB display image: the 1024-px preview at once, the
-  // 2048-px md image once the CMB value map (the sound) is in or has failed (sky_img.json display tiers); both
-  // requested with fetchPriority 'high'
-  const img = C.displayImages(C.findMap(V.meta, 'dT_cmblens', null), false);
-  const mat = new THREE.MeshBasicMaterial({ side: THREE.BackSide });
-  const shellTexture = (src, done) => {
-    const im = new Image(); im.decoding = 'async'; im.fetchPriority = 'high';
-    im.onload = () => { const t = new THREE.Texture(im); t.format = THREE.RGBFormat; t.needsUpdate = true; done(t); };
-    im.src = 'sky_img/' + src;
-  };
-  shellTexture(img.lo, (t) => {
-    if (!mat.map) { mat.map = t; mat.needsUpdate = true; }
-    if (!V.store.error('dT_cmblens', null)) setHint('');
-  });
-  const md = () => shellTexture(img.md, (t2) => { mat.map = t2; mat.needsUpdate = true; });
-  V.store.request('dT_cmblens', null).then(md, md);       // after the value map (already requested: the same promise)
-  cmbSphere = new THREE.Mesh(new THREE.SphereGeometry(V.rShell, 192, 96), mat);
+  // CMB shell at chi_* (seen from the inside), its texture the shell voice's display image (loadShellImages)
+  cmbSphere = new THREE.Mesh(new THREE.SphereGeometry(V.rShell, 192, 96), new THREE.MeshBasicMaterial({ side: THREE.BackSide }));
   skyGroup.add(cmbSphere);
+  loadShellImages();
   setShell(V.shell);
 
   // "look around" from the observer: OrbitControls orbiting a target EPS in front of the camera
@@ -218,6 +241,10 @@ function initThree() {
   controls.enablePan = false; controls.enableZoom = false;
   controls.minDistance = EPS; controls.maxDistance = EPS;
   controls.rotateSpeed = -0.35; controls.enableDamping = true; controls.dampingFactor = 0.08;
+  if (TW && V.halos) {        // the DESI digital twin: the view opens facing its clusters (where they are densest; matter only in the footprint)
+    const d = C.densestDirection(V.halos, 30);
+    if (d) controls.target.set(...C.skyToVec(d.theta, d.phi, EPS));
+  }
   controls.update();
   raycaster = new THREE.Raycaster();
 
@@ -234,6 +261,34 @@ function initThree() {
   // the view's box, not only the window: the toolbar and the audio note change height, and on phones the page
   // scrolls (sky.css); the canvas is absolutely positioned, so resizing it never feeds back into the layout
   if (typeof ResizeObserver === 'function') new ResizeObserver(() => onResize()).observe(view);
+}
+/** The shell's texture: the display image of the shell's voice (the CMB; the DESI digital twin: its CMB κ or Planck's), the
+ *  1024-px preview at once, the 2048-px md image once its value map (the sound) is in or has failed (sky_img.json display
+ *  tiers); both requested with fetchPriority 'high'. A later choice of map wins over the images of an earlier one. */
+function loadShellImages() {
+  const v = V.voice, img = C.displayImages(C.findMap(V.meta, v, null), false), mat = cmbSphere.material, tok = ++V.shellTok;
+  if (!img) return;
+  let md = false;
+  const shellTexture = (src, done) => {
+    const im = new Image(); im.decoding = 'async'; im.fetchPriority = 'high';
+    im.onload = () => { if (tok !== V.shellTok) return; const t = new THREE.Texture(im); t.format = THREE.RGBFormat; t.needsUpdate = true; done(t); };
+    im.src = BASE + 'sky_img/' + src;
+  };
+  shellTexture(img.lo, (t) => {
+    if (!md) { mat.map = t; mat.needsUpdate = true; }
+    if (!V.store.error(v, null)) setHint('');
+  });
+  const big = () => { if (tok === V.shellTok) shellTexture(img.md, (t2) => { md = true; mat.map = t2; mat.needsUpdate = true; }); };
+  V.store.request(v, null).then(big, big);       // after the value map (already requested: the same promise)
+}
+/** The DESI digital twin: the shell's map chosen (its CMB κ or Planck's, observed): its value map and gate, its images, the
+ *  legend, the note and the Sound key. */
+function setShellVoice(v) {
+  if (!TW || v === V.voice || !C.findMap(V.meta, v, null)) return;
+  V.voice = v; $('shellSel').value = v;
+  V.store.get(v, null); V.store.gate(v);
+  loadShellImages(); refreshLayers(); updateNote(); renderKey();
+  $('live').textContent = 'The shell: ' + C.VOICE_LABELS[v] + C.twinTagText(v);
 }
 function onResize() {
   const [w, h] = viewSize();
@@ -256,12 +311,13 @@ function setShell(state) {
 /** The colour bar of the CMB shell (when shown) and the cluster marker (when shown), and the empty state when
  *  neither is shown (nothing to see or hear). */
 function refreshLayers() {
-  const shell = V.shell !== 'off', halos = !!(haloGroup && haloGroup.visible);
-  const rows = shell && V.meta ? C.legendRows(V.meta, ['dT_cmblens'], null) : [];
-  const html = C.legendHTML(rows, { dim: V.shell === 'dim', icon: 'dot',
-    clusters: halos ? (narrow() ? 'clusters' : 'clusters (bigger = heavier, dimmer = farther)') : '' });   // phones: short (the Sound key says it)
+  const shell = V.shell !== 'off', halos = !!(haloGroup && haloGroup.visible), lrgs = TW && V.showLrg && !!V.gal;
+  const rows = shell && V.meta ? C.legendRows(V.meta, [V.voice], null) : [];
+  let html = C.legendHTML(rows, { dim: V.shell === 'dim', icon: 'dot',
+    clusters: halos ? (narrow() ? (TW ? 'clusters (FoF)' : 'clusters') : TW ? 'clusters: FoF haloes, about 200 times fewer than a full simulation (bigger = heavier, dimmer = farther)' : 'clusters (bigger = heavier, dimmer = farther)') : '' });   // phones: short (the Sound key says it)
+  if (lrgs) html += '<div class="legend__row legend__row--note"><span class="dot-ico" aria-hidden="true"></span>LRGs: observed positions; the digital twin\'s velocities, red approaching, blue receding</div>';
   $('legend').innerHTML = html; $('legend').hidden = !html;
-  $('empty').hidden = shell || halos || !haloGroup;
+  $('empty').hidden = shell || halos || lrgs || !haloGroup;
 }
 
 // ============================== halos: positions to scale, size by mass, brightness by distance ==============================
@@ -274,14 +330,14 @@ function dotTexture() {   // soft round glow
   x.fillStyle = g; x.fillRect(0, 0, s, s);
   return new THREE.CanvasTexture(c);
 }
-function haloChi(i) { const H = V.halos; return H.chi ? H.chi[i] : C.comovingDistance(H.redshift[i]); }
+function haloChi(i) { const H = V.halos; return H.chi ? H.chi[i] : C.comovingDistance(H.redshift[i], TW ? H.cosmology : undefined); }
 function buildHalos() {
   if (!V.halos) return;
   const H = V.halos, tex = dotTexture();
   V.haloLocal = new Float64Array(3 * H.n);
   for (let i = 0; i < H.n; i++) V.haloLocal.set(C.skyToVec(H.theta[i] * C.DEG, H.phi[i] * C.DEG, haloChi(i) / UNIT_MPC), 3 * i);
   const bins = [[], [], [], []];
-  for (let i = 0; i < H.n; i++) bins[C.massBin(H.log_mass[i])].push(i);
+  for (let i = 0; i < H.n; i++) bins[C.massBin(H.log_mass[i], V.binEdges)].push(i);   // (the DESI digital twin: over its own mass range)
   haloGroup = new THREE.Group(); skyGroup.add(haloGroup);
   haloBins = bins.map((idx, b) => {
     const pos = new Float32Array(idx.length * 3), col = new Float32Array(idx.length * 3);
@@ -308,7 +364,7 @@ function recolourHalos() {
     bin.idx.forEach((i, k) => {
       p.set(V.haloLocal[3 * i], V.haloLocal[3 * i + 1], V.haloLocal[3 * i + 2]); skyGroup.localToWorld(p);
       const d = p.distanceTo(cam), br = Math.min(1, Math.max(0.3, Math.sqrt(0.5 / Math.max(d, 1e-3))));
-      const t = Math.min(1, Math.max(0, (H.log_mass[i] - 14.6) / 0.9));
+      const t = Math.min(1, Math.max(0, TW ? (H.log_mass[i] - V.binEdges[0]) / (V.binEdges[2] - V.binEdges[0] || 1) : (H.log_mass[i] - 14.6) / 0.9));
       bin.col[3 * k] = br; bin.col[3 * k + 1] = (0.80 + 0.08 * t) * br; bin.col[3 * k + 2] = (0.46 + 0.20 * t) * br;
     });
     bin.pts.geometry.attributes.color.needsUpdate = true;
@@ -316,13 +372,58 @@ function recolourHalos() {
   V.colourCam = cam.clone(); V.colourRot = skyGroup.rotation.y;
 }
 
-// ============================== listening ==============================
-/** The CMB voice sample at a sky point (SkyCore.voiceSample; scale 'scaled per map', which for
- *  the single CMB map is its own median, range and sigma). */
-function cmbSample(sky) {
-  const m = V.store.get('dT_cmblens', null);
-  return C.voiceSample('dT_cmblens', m ? C.sampleMap(m, sky.theta, sky.phi) : null, C.findMap(V.meta, 'dT_cmblens', null), V.scales.dT_cmblens);
+// ============================== the DESI digital twin's LRGs (the LRGs button; TW only) ==============================
+/** galaxies.json and galaxies.bin, once: decoded (SkyCore decodeGalaxies) and drawn as one Points object at the chi of their
+ *  observed redshifts (red approaching, blue receding: the kSZ map's colours). */
+function loadLrgs() {
+  if (!V.lrgLoad) {
+    V.lrgLoad = fetch(BASE + 'galaxies.json').then((r) => { if (!r.ok) throw new Error('galaxies.json HTTP ' + r.status); return r.json(); })
+      .then((ix) => fetch(BASE + ix.file).then((r) => { if (!r.ok) throw new Error(ix.file + ' HTTP ' + r.status); return r.arrayBuffer(); })
+        .then((ab) => { V.gal = C.decodeGalaxies(ix, ab); buildLrgs(); return V.gal; }));
+    V.lrgLoad.catch(() => { V.lrgLoad = null; });
+  }
+  return V.lrgLoad;
 }
+function buildLrgs() {
+  if (!skyGroup || !V.gal) return;
+  const G = V.gal, pos = new Float32Array(3 * G.n), col = new Float32Array(3 * G.n);
+  V.galLocal = new Float64Array(3 * G.n);
+  let lo = Infinity, hi = 0;
+  for (let i = 0; i < G.n; i++) {
+    V.galLocal.set(C.skyToVec(G.theta[i] * C.DEG, G.phi[i] * C.DEG, G.chi[i] / UNIT_MPC), 3 * i);
+    col.set(G.vr[i] < 0 ? [1.0, 0.43, 0.35] : [0.43, 0.67, 1.0], 3 * i);
+    lo = Math.min(lo, G.chi[i]); hi = Math.max(hi, G.chi[i]);
+  }
+  pos.set(V.galLocal); V.galChi = { chiMin: lo, chiMax: hi };
+  const g = new THREE.BufferGeometry();
+  g.setAttribute('position', new THREE.BufferAttribute(pos, 3)); g.setAttribute('color', new THREE.BufferAttribute(col, 3));
+  lrgPts = new THREE.Points(g, new THREE.PointsMaterial({ size: LRG_PX, map: dotTexture(), sizeAttenuation: false, vertexColors: true,
+    transparent: true, opacity: 0.8, depthWrite: false }));
+  lrgPts.visible = V.showLrg; skyGroup.add(lrgPts);
+}
+/** Show or hide the LRGs (loaded the first time they are shown); hidden LRGs are silent. */
+function setLrg(on) {
+  V.showLrg = on; setToggle('lrgBtn', on); if (lrgPts) lrgPts.visible = on;
+  if (on && !V.gal) {
+    $('lrgBtn').setAttribute('aria-busy', 'true');
+    loadLrgs().then(() => { $('lrgBtn').removeAttribute('aria-busy'); refreshLayers(); updateNote(); renderKey(); },
+      (err) => { $('lrgBtn').removeAttribute('aria-busy'); V.showLrg = false; setToggle('lrgBtn', false); setHint('LRGs unavailable: ' + err.message); });
+  }
+  refreshLayers(); updateNote(); renderKey();
+}
+
+// ============================== listening ==============================
+/** The shell voice's sample at a sky point (SkyCore.voiceSample; scale 'scaled per map', which for
+ *  the single CMB map is its own median, range and sigma). The DESI digital twin: SkyCore.gatedSample, its κ (or Planck's)
+ *  on its own maps, silent outside the map's mask and fading at its edge. */
+function cmbSample(sky) {
+  const v = V.voice, e = C.findMap(V.meta, v, null);
+  if (TW) return C.gatedSample(v, V.store.get(v, null), V.store.gate(v), e, V.scales[v], sky.theta, sky.phi);
+  const m = V.store.get(v, null);
+  return C.voiceSample(v, m ? C.sampleMap(m, sky.theta, sky.phi) : null, e, V.scales[v]);
+}
+/** The DESI digital twin: whether (theta, phi) is inside its footprint (the voice gate > 0; true until the gate is in). */
+function twinInside(theta, phi) { const g = TW && V.rawStore ? V.rawStore.get('gate', null) : null; return !g || C.sampleMap(g, theta, phi) > 0; }
 const _M = new THREE.Matrix4(), _P = new THREE.Vector3(), _W = new THREE.Vector3(), _CAM = new THREE.Vector3(), _FWD = new THREE.Vector3();
 /** The visible cluster whose marker is nearest to the canvas point (x, y) [CSS px] within radiusPx:
  *  every cluster in front of the camera is projected with it (screen distance, so the radius is
@@ -342,6 +443,23 @@ function pickHaloScreen(x, y, radiusPx) {
   }
   return best < 0 ? null : { index: best, px: Math.sqrt(bestD2), dist: bestD };
 }
+/** The DESI digital twin: the shown LRG whose marker is nearest to the canvas point (x, y) [CSS px] within radiusPx, as
+ *  pickHaloScreen (every galaxy in front of the camera projected): {index, px, dist}, or null. */
+function pickLrgScreen(x, y, radiusPx) {
+  if (!lrgPts || !lrgPts.visible || !V.galLocal) return null;   // hidden LRGs are silent
+  const n = V.gal.n, [w, h] = viewSize(), L = V.galLocal, Mw = skyGroup.matrixWorld;
+  _CAM.setFromMatrixPosition(camera.matrixWorld); camera.getWorldDirection(_FWD);
+  _M.multiplyMatrices(camera.projectionMatrix, camera.matrixWorldInverse).multiply(Mw);
+  let best = -1, bestD2 = radiusPx * radiusPx, bestD = 0;
+  for (let i = 0; i < n; i++) {
+    _W.set(L[3 * i], L[3 * i + 1], L[3 * i + 2]).applyMatrix4(Mw).sub(_CAM);
+    if (_W.dot(_FWD) <= camera.near) continue;
+    _P.set(L[3 * i], L[3 * i + 1], L[3 * i + 2]).applyMatrix4(_M);
+    const dx = (_P.x + 1) / 2 * w - x, dy = (1 - _P.y) / 2 * h - y, d2 = dx * dx + dy * dy;
+    if (d2 <= bestD2) { bestD2 = d2; best = i; bestD = _W.length(); }
+  }
+  return best < 0 ? null : { index: best, px: Math.sqrt(bestD2), dist: bestD };
+}
 /** Where a ray from the camera meets the CMB shell (the camera is always inside it). */
 function shellHit(dir) {
   const o = camera.position, b = o.dot(dir), c = o.lengthSq() - V.rShell * V.rShell;
@@ -350,6 +468,7 @@ function shellHit(dir) {
 }
 function haloReadout(i, distUnits) {
   const H = V.halos;
+  if (TW) return C.twinLightconeHaloText(H, i, distUnits * UNIT_MPC);    // the digital twin's FoF haloes
   return 'cluster: log₁₀ M₂₀₀c = ' + H.log_mass[i].toFixed(2) + ' (M⊙/h), z = ' + H.redshift[i].toFixed(2) +
     ', χ = ' + Math.round(haloChi(i)) + ' Mpc/h from the observer, ' + Math.round(distUnits * UNIT_MPC) + ' Mpc/h from you';
 }
@@ -357,13 +476,22 @@ function listenToward(ndc, radiusPx) {
   raycaster.setFromCamera(ndc, camera);
   const dir = raycaster.ray.direction.clone().normalize();
   const [w, h] = viewSize();
-  const hp = pickHaloScreen((ndc.x + 1) / 2 * w, (1 - ndc.y) / 2 * h, radiusPx);
+  const sx = (ndc.x + 1) / 2 * w, sy = (1 - ndc.y) / 2 * h, hp = pickHaloScreen(sx, sy, radiusPx), gp = TW ? pickLrgScreen(sx, sy, radiusPx) : null;
+  if (gp && (!hp || gp.px < hp.px)) {            // the DESI digital twin: an LRG nearer than any cluster
+    const G = V.gal, i = gp.index;
+    const p = new THREE.Vector3(V.galLocal[3 * i], V.galLocal[3 * i + 1], V.galLocal[3 * i + 2]); skyGroup.localToWorld(p);
+    audio.playGlide(C.lrgTone(G.vr[i], G.vrms), { position: [p.x, p.y, p.z] });    // its direction (HRTF), at one level
+    const txt = C.lrgLightconeText(G, i, gp.dist * UNIT_MPC);
+    $('readout').innerHTML = txt; $('live').textContent = txt;
+    return;
+  }
   if (hp) {
     const H = V.halos, i = hp.index;
     const w = new THREE.Vector3(V.haloLocal[3 * i], V.haloLocal[3 * i + 1], V.haloLocal[3 * i + 2]); skyGroup.localToWorld(w);
     // HRTF at the cluster's position; the panner's inverse-distance model gives level ~ 1/distance
-    // (refDistance = the cue's chiRef); the low-pass follows your actual distance in Mpc/h.
-    audio.playHalo({ logM: H.log_mass[i], chi: haloChi(i) },
+    // (refDistance = the cue's chiRef); the low-pass follows your actual distance in Mpc/h. (The DESI digital twin: its
+    // FoF masses on HalfDome's pitch range, SkyCore haloPitchOf.)
+    audio.playHalo({ logM: H.log_mass[i], chi: haloChi(i), hz: TW ? C.massToFreq(H.log_mass[i], V.haloPitch) : undefined },
       { position: [w.x, w.y, w.z], pannerDistance: true, refDistance: C.DIST_CUE.chiRef / UNIT_MPC, cueChi: hp.dist * UNIT_MPC });
     const txt = haloReadout(i, hp.dist);
     $('readout').innerHTML = '<span style="color:#ffd58a">&#9679; ' + txt + '</span>';
@@ -373,10 +501,21 @@ function listenToward(ndc, radiusPx) {
   if (!cmbSphere.visible) return;
   const P = shellHit(dir), sky = worldToSky(P), s = cmbSample(sky);
   audio.playPoint([s], { position: [P.x, P.y, P.z] });         // HRTF direction (the shell is 'at infinity')
+  if (TW) { twinShellReadout(sky, s); return; }
   const val = s.uK !== null ? C.formatMicroK(s.uK, s.step) : V.store.error('dT_cmblens', null) ? '(unavailable)' : '(loading)';
   $('readout').innerHTML = '<b>CMB</b> ' + val + ' &nbsp;|&nbsp; ' + C.formatSkyCoords(sky.theta, sky.phi) +
     ' &nbsp;|&nbsp; last scattering, χ<sub>*</sub> = ' + Math.round(V.chiStar) + ' Mpc/h';
   $('live').textContent = 'CMB ' + val + ' at ' + C.formatSkyCoords(sky.theta, sky.phi);
+}
+
+/** The DESI digital twin: the readout and the announcement of the shell at a point (its voice, tagged when observed; RA and
+ *  Dec; outside the DESI footprint, what still plays there). */
+function twinShellReadout(sky, s) {
+  const v = V.voice, name = C.VOICE_LABELS[v] + C.twinTagText(v), inside = twinInside(sky.theta, sky.phi), at = C.formatCoords(sky.theta, sky.phi, FRAME);
+  const val = s.outside ? '(outside its mask)' : s.uK !== null ? C.formatSampleValue(s) : V.store.error(v, null) ? '(unavailable)' : '(loading)';
+  $('readout').innerHTML = '<b style="color:var(--' + C.CSS_VAR[v] + ')">' + name + '</b> ' + val + ' &nbsp;|&nbsp; ' + at +
+    (inside ? '' : ' &nbsp;|&nbsp; <span class="warn">outside the DESI footprint</span>') + ' &nbsp;|&nbsp; the shell at χ<sub>*</sub> = ' + Math.round(V.chiStar) + ' Mpc/h';
+  $('live').textContent = [at, C.twinOutsideText({ samples: [s], inside }), name + ' ' + val].filter(Boolean).join('. ');
 }
 
 // ============================== motion (frame-rate independent) ==============================
@@ -415,10 +554,11 @@ function look(turnLeft, lookUp) {
 function viewReport() {
   const dir = new THREE.Vector3(); camera.getWorldDirection(dir);
   const sky = worldToSky(shellHit(dir)), r = camera.position.length() * UNIT_MPC;
-  const [w, h] = viewSize(), hp = pickHaloScreen(w / 2, h / 2, PICK_PX);
-  return 'Looking at ' + C.formatSkyCoords(sky.theta, sky.phi) + ' on the CMB shell; ' +
+  const [w, h] = viewSize(), hp = pickHaloScreen(w / 2, h / 2, PICK_PX), gp = TW && !hp ? pickLrgScreen(w / 2, h / 2, PICK_PX) : null;
+  return 'Looking at ' + C.formatCoords(sky.theta, sky.phi, FRAME) + ' on the CMB shell' + (TW && !twinInside(sky.theta, sky.phi) ? ', outside the DESI footprint' : '') + '; ' +
     (r < 1 ? 'you are at the observer' : 'you are ' + Math.round(r) + ' Mpc/h from the observer') + '; ' +
-    (hp ? 'under the crosshair: ' + haloReadout(hp.index, hp.dist) : 'no cluster under the crosshair') + '. Enter listens.';
+    (hp ? 'under the crosshair: ' + haloReadout(hp.index, hp.dist) : gp ? 'under the crosshair: ' + C.lrgLightconeText(V.gal, gp.index, gp.dist * UNIT_MPC)
+      : 'no cluster under the crosshair') + '. Enter listens.';
 }
 let announceTimer = null;
 function scheduleAnnounce() {
@@ -454,20 +594,24 @@ const AUDIO_TEXT = '<b>Audio:</b> the CMB voice’s pitch = signed ΔT relative 
   'halo sounds: heavier clusters lower, farther ones quieter, duller and more reverberant, from their 3D direction (HRTF; headphones help).';
 function renderKey() {
   const k = $('key'); if (k.hidden || !V.meta) return;
-  k.innerHTML = KEY_CLOSE + C.keyHTML({ meta: V.meta, band: null, comps: ['dT_cmblens'], scales: V.scales, scaleMode: C.DEFAULT_SCALE_MODE,
+  // the DESI digital twin: its paragraphs (SkyCore twinKeyParts: the universe and its level scale, the clusters, the LRGs, the
+  // frame) and its Geometry (twinLightconeGeometryHTML)
+  const twin = TW ? { info: V.info, pitch: V.haloPitch, nHalos: V.halos && V.halos.n, lrg: { on: V.showLrg && !!V.gal, vrms: V.gal && V.gal.vrms }, view: 'lightcone' } : null;
+  k.innerHTML = KEY_CLOSE + C.keyHTML({ meta: V.meta, band: null, comps: [V.voice], scales: V.scales, scaleMode: C.DEFAULT_SCALE_MODE,
     ref: audio.state.ref, eq: audio.state.eq, artistic: audio.state.artistic, pickPx: PICK_PX, pickMode: 'screen', scanPx: 0,
-    controlRate: SkyAudio.CONTROL_RATE, stagger: SkyAudio.STAGGER, maxLagS: 0, view: 'lightcone' }).replace('</h2>', '</h2><p>' + AUDIO_TEXT + '</p>') +
+    controlRate: SkyAudio.CONTROL_RATE, stagger: SkyAudio.STAGGER, maxLagS: 0, view: 'lightcone', twin }).replace('</h2>', '</h2><p>' + (TW ? C.TWIN_LIGHTCONE_AUDIO : AUDIO_TEXT) + '</p>') +
     '<h3>Keys</h3><p>I / K look up / down, J / L turn left / right (' + LOOK_STEP_DEG + '° per press at a ' + FOV0 +
     '° field of view, finer when zoomed in); W A S D or the arrows fly, Q / E (Shift / Space) down / up; + / − zoom the ' +
-    'field of view; Enter listens at the crosshair. After turning or flying, the view direction (θ, φ on the CMB shell) and ' +
-    'the cluster under the crosshair are announced to screen readers.</p>' +
+    'field of view; Enter listens at the crosshair. After turning or flying, the view direction (' + (TW ? 'RA, Dec' : 'θ, φ') + ' on the CMB shell) and ' +
+    'the cluster under the crosshair are announced to screen readers.</p>' + (TW ? C.twinLightconeGeometryHTML({ chiMin: V.chiMin, chiMax: V.chiMax, chiStar: V.chiStar,
+      zStar: V.halos && V.halos.z_star, cosmo: V.halos && V.halos.cosmology, gal: V.gal ? V.galChi : null, dimPct: Math.round(SHELL_DIM * 100) }) :
     '<h3>Geometry</h3><p>1 unit = 1 Gpc/h. Clusters sit at their comoving distance χ (' +
     Math.round(V.chiMin) + '–' + Math.round(V.chiMax) + ' Mpc/h) and the CMB shell at χ<sub>*</sub> = ' + Math.round(V.chiStar) +
     ' Mpc/h (z<sub>*</sub> = ' + (V.halos && V.halos.z_star ? V.halos.z_star : 1091.9) + '), all in the HalfDome cosmology (h = ' +
     C.HALFDOME.h + ', Ω<sub>m</sub> = ' + C.HALFDOME.Om + ', flat ΛCDM): the picture is to scale. Marker size grows with mass; ' +
     'markers get dimmer with distance from you (gold glows, as the clusters are gold rings on the map and the globe). The CMB shell opens dimmed (' + Math.round(SHELL_DIM * 100) + ' % brightness) ' +
     'so the clusters stand out in front of it; the CMB shell button cycles dim, on (full brightness) and off. ' +
-    'Clicking the shell plays the CMB voice whenever it is shown, dim or on; when it is off, only clusters sound.</p>';
+    'Clicking the shell plays the CMB voice whenever it is shown, dim or on; when it is off, only clusters sound.</p>');
   keyMoreCue();
 }
 /** The Sound key's 'more below' cue (sky.css .key--more): on while the panel has more to scroll. */
@@ -481,6 +625,8 @@ function wireControls() {
     if (!haloGroup) return; haloGroup.visible = !haloGroup.visible;
     setToggle('haloBtn', haloGroup.visible); refreshLayers();
   });
+  $('lrgBtn').addEventListener('click', () => { if (TW) setLrg(!V.showLrg); });
+  $('shellSel').addEventListener('change', (e) => setShellVoice(e.target.value));
   $('cmbBtn').addEventListener('click', () => {
     setShell(SHELL_STATES[(SHELL_STATES.indexOf(V.shell) + 1) % SHELL_STATES.length]);
   });
@@ -557,36 +703,69 @@ function updateSettingsSummary() {
   $('moreChips').innerHTML = r.html; $('moreSum').title = r.title;
 }
 
+/** The short note under the toolbar (the full mapping opens the Sound key); the DESI digital twin's: SkyCore twinLightconeNoteHTML. */
+function updateNote() {
+  if (!V.meta || V.chiStar === null) return;
+  $('note').innerHTML = TW ? C.twinLightconeNoteHTML({ voice: V.voice, info: V.info, lrg: V.showLrg && !!V.gal, chiStar: V.chiStar })
+    : '<b>Audio:</b> the CMB: hotter = higher pitch, farther from the empty sky = louder &middot; clusters: heavier = lower, ' +
+    'farther = quieter and duller, from their direction (headphones help) &middot; to scale: the shell at χ<sub>*</sub> = ' + Math.round(V.chiStar) + ' Mpc/h' +
+    (V.meta.provisional ? ' &middot; <span class="warn">sky values are PROVISIONAL</span>' : '');
+}
+/** The page on the DESI digital twin: the caption, the shell's menu (its CMB κ or Planck's, observed; the CMB temperature it
+ *  does not have greyed with the reason), the LRGs button, the map controls' box, the help texts in RA and Dec. */
+function twinControls() {
+  $('view').classList.add('is-twin');
+  $('sub').innerHTML = C.TWIN_LIGHTCONE_CAPTION;
+  const sel = $('shellSel');
+  for (const o of C.twinShellOptions(V.meta)) {
+    const op = document.createElement('option'); op.value = o.id; op.textContent = o.label; op.disabled = o.disabled; op.title = o.title;
+    sel.appendChild(op);
+  }
+  sel.value = V.voice; sel.hidden = false; $('lrgBtn').hidden = false;
+  $('refBtn').title = 'Play the shell voice\'s centre pitch (the empty-sky level, the map median) as a reference';
+  $('cmbBtn').title = 'The last-scattering shell, showing CMB lensing κ: dim (the default, so the clusters stand out in front of it), on (full brightness) or off; click to cycle';
+  // the idle hint (dropped at the first touch on a phone, replaced by the first readout): clusters, LRGs and the shell, in RA and Dec
+  $('readout').innerHTML = '<span class="for-mouse">Drag or <b>I/J/K/L</b> to look &middot; <b>WASD</b>/arrows fly, Q/E (Shift/Space) down/up &middot; wheel or +/&minus; zoom ' +
+    '(field of view) &middot; click a cluster, an LRG or the shell &middot; Enter listens at the centre (RA, Dec)</span><span class="for-touch">Drag to look around &middot; ' +
+    'tap a cluster, an LRG or the shell to listen</span>';
+}
+
 async function init() {
   if (typeof THREE === 'undefined') { setHint('Could not load the 3D library (check the connection).'); return; }
   try {
-    // halos.json loads in parallel; the CMB value map (the sound) starts as soon as sky_img.json names it
-    const halosP = fetch('halos.json').then((r) => (r.ok ? r.json() : null), () => null);
-    const a = await fetch('sky_img/sky_img.json');
+    // halos.json loads in parallel; the shell's value map (the sound) starts as soon as sky_img.json names it
+    const halosP = fetch(BASE + 'halos.json').then((r) => (r.ok ? r.json() : null), () => null);
+    const a = await fetch(BASE + 'sky_img/sky_img.json');
     if (!a.ok) throw new Error('sky_img.json HTTP ' + a.status);
     V.meta = await a.json();
     if (V.meta.version !== 3) throw new Error('sky_img.json version ' + V.meta.version + ' (need 3: HEALPix value maps)');
-    V.scales = { dT_cmblens: C.voiceScales(V.meta, 'dT_cmblens', null, C.DEFAULT_SCALE_MODE) };
-    V.store = C.createMapStore(V.meta, { base: 'sky_img/', fetch: (u) => fetch(u), inflate: C.inflateStream,   // failures reported once
+    if (TW) {          // the DESI digital twin: its raw index, its voices' index (SkyCore twinVoiceMeta), its labels (universe.json)
+      V.raw = V.meta; V.meta = C.twinVoiceMeta(V.raw, C.twinSelection({}));
+      if (window.SonifyUniverse) window.SonifyUniverse.loadInfo((u) => fetch(u), 'desi').then((info) => { V.info = info; updateNote(); renderKey(); });
+    }
+    // each universe on its own level scale: the shell's voices scored on their own maps (the DESI digital twin: noise-free)
+    V.scales = TW ? C.scaleTable(V.meta, null, C.DEFAULT_SCALE_MODE, 'none') : { dT_cmblens: C.voiceScales(V.meta, 'dT_cmblens', null, C.DEFAULT_SCALE_MODE) };
+    V.store = C.createMapStore(TW ? V.raw : V.meta, { base: BASE + 'sky_img/', fetch: (u) => fetch(u), inflate: C.inflateStream,   // failures reported once
       onError: (err) => setHint('sky values unavailable: ' + err.message) });
-    V.store.get('dT_cmblens', null);            // the value map first (the sound), then the shell images (initThree)
+    if (TW) { V.rawStore = V.store; V.store = C.createTwinStore({ own: V.rawStore, observed: V.rawStore, meta: () => V.meta, world: 'real' }); }
+    V.store.get(V.voice, null);                 // the value map first (the sound), then the shell images (initThree)
+    if (TW) { V.store.gate(V.voice); V.rawStore.get('gate', null); }    // its gate, and the footprint's (the readouts)
     V.halos = await halosP;
   } catch (err) {
     setHint('Load failed: ' + err.message + (location.protocol === 'file:' ? ' (serve over http)' : ''));
     $('note').textContent = ''; return;
   }
-  // distances in the HalfDome cosmology: chi from halos.json (fallback: computed here), chi_* with radiation
-  V.chiStar = (V.halos && V.halos.chi_star_Mpc_h) || C.comovingDistance(1091.9, C.HALFDOME, true);
+  // distances in the HalfDome cosmology (the DESI digital twin: its own): chi from halos.json (fallback: computed here), chi_* with radiation
+  V.chiStar = (V.halos && V.halos.chi_star_Mpc_h) || C.comovingDistance(1091.9, TW && V.halos ? V.halos.cosmology : C.HALFDOME, true);
   V.rShell = V.chiStar / UNIT_MPC;
   if (V.halos) {
     let lo = Infinity, hi = 0; for (let i = 0; i < V.halos.n; i++) { const c = haloChi(i); lo = Math.min(lo, c); hi = Math.max(hi, c); }
     V.chiMin = lo; V.chiMax = hi;
+    V.binEdges = C.massBinEdgesOf(V.halos); V.haloPitch = C.haloPitchOf(V.halos);
   }
   V.vol0 = Number($('vol').value);
-  // the short note (the full mapping opens the Sound key)
-  $('note').innerHTML = '<b>Audio:</b> the CMB: hotter = higher pitch, farther from the empty sky = louder &middot; clusters: heavier = lower, ' +
-    'farther = quieter and duller, from their direction (headphones help) &middot; to scale: the shell at χ<sub>*</sub> = ' + Math.round(V.chiStar) + ' Mpc/h' +
-    (V.meta.provisional ? ' &middot; <span class="warn">sky values are PROVISIONAL</span>' : '');
+  updateNote();
+  if (TW) twinControls();
   initThree(); buildHalos(); wireControls(); refreshLayers(); updateSettingsSummary();
   audio.loadStoredClip();
   requestAnimationFrame(animate);

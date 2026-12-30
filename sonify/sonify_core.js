@@ -30,7 +30,7 @@
     root.SonifyCore = api;
     root.SONIFY_API = api.API;
   }
-}(typeof self !== 'undefined' ? self : this, function () {
+}(typeof self !== 'undefined' ? self : this, function factory(opts) {
   'use strict';
 
   const VERSION = '0.1.0';
@@ -38,7 +38,11 @@
   // ==========================================================================
   // Constants
   // ==========================================================================
-  const ELL_MIN = 2, ELL_MAX = 6000, F_MIN = 40, F_MAX = 8000;
+  // The multipole range of the pitch maps: l 2-6000 (HalfDome, the default instance). Another universe can play its own
+  // range: withEllRange(lo, hi) builds a second instance with every pitch map, level reference and sweep over [lo, hi]
+  // (the DESI digital twin: 20-1000, its meaningful range; universe.js). opts is undefined for the default instance.
+  opts = opts || {};
+  const ELL_MIN = opts.ellMin || 2, ELL_MAX = opts.ellMax || 6000, F_MIN = 40, F_MAX = 8000;
   const LN_ELL_RANGE = Math.log(ELL_MAX / ELL_MIN);
   const ALPHA = Math.log(F_MAX / F_MIN) / LN_ELL_RANGE;        // 0.6618: audio octaves per l-octave
   const L_REF = 0.1;           // digital RMS assigned to REF (-20 dBFS), = sonify_cosmo.TARGET_RMS
@@ -57,7 +61,7 @@
   const UNOBSERVED_LABELS = Object.freeze({ kappa: 'κ', dT_cmbunl: 'unlensed CMB' });
   // the short names of cross_data.json's pair keys ('kappa-cib', 'cmblens-cmbunl' for the unobserved fields)
   const SHORT = { dT_cmblens: 'cmblens', dT_tsz: 'tsz', dT_cib: 'cib', dT_ksz: 'ksz', T_tot: 'ttot', kappa: 'kappa', dT_cmbunl: 'cmbunl' };
-  const LAYER_BANDS = [[2, 100], [100, 1000], [1000, 6000]];
+  const LAYER_BANDS = opts.layers || [[2, 100], [100, 1000], [1000, 6000]];
   const BUFFER_LOG2 = 19;      // loop length 2^19 samples = 11.9 s at 44.1 kHz (>= 8 s up to 65 kHz)
   // Experiment grouping of the observing bands (GHz): labels for the band buttons of the sonifier and
   // the sky views only. The band list itself always comes from the data files (cl_data.json, sky_img.json).
@@ -289,8 +293,11 @@
   function isFreqIndep(clData, comp) { return (clData.freq_indep || []).indexOf(comp) >= 0; }
   /** True for a field observed in no band (UNOBSERVED: kappa, the unlensed CMB): no instrument noise, one D_l array. */
   function isUnobserved(comp) { return UNOBSERVED.indexOf(comp) >= 0; }
-  /** True for a field without a level in muK (kappa: cl_data unobserved_info[comp].units 'dimensionless'). */
+  /** True for a field without a level in muK (kappa: cl_data unobserved_info[comp].units 'dimensionless'; in a
+   *  universe's cl_data with field_info, e.g. web/desi/, its field_info[comp].units). */
   function isDimensionless(clData, comp) {
+    const fi = clData && clData.field_info && clData.field_info[comp];
+    if (fi) return fi.units === 'dimensionless';
     const info = clData && clData.unobserved_info && clData.unobserved_info[comp];
     return info ? info.units === 'dimensionless' : comp === 'kappa';
   }
@@ -312,6 +319,142 @@
   /** 'CMB + tSZ + CIB + kSZ': the Total's parts as text. */
   function totalPartsLabel(data) { return totalParts(data).map(function (c) { return COMP_LABELS[c]; }).join(' + '); }
 
+  // ==========================================================================
+  // 2.1b The fields of another universe (a cl_data.json with field_info: the DESI digital twin, web/desi/)
+  // ==========================================================================
+  // HalfDome's cl_data.json names five components (COMPONENTS). A universe's cl_data may instead describe each of its
+  // fields in field_info (units, world: 'real', 'surrogate' or 'observed', observed, model, illustrative, label). Its
+  // 'components' are the fields that add into one sky (the twin: the tSZ and the kSZ, both in muK); every other field
+  // (the twin's kappa maps) is a quantity of its own, played alone. Nothing here changes for HalfDome's data.
+  /** True for data that describe their fields in field_info (another universe's cl_data). */
+  function hasFieldInfo(clData) { return !!(clData && clData.field_info && typeof clData.field_info === 'object'); }
+  /** The data's record of a field: field_info[comp], else unobserved_info[comp], else null. */
+  function fieldInfo(clData, comp) {
+    return (clData && clData.field_info && clData.field_info[comp]) || (clData && clData.unobserved_info && clData.unobserved_info[comp]) || null;
+  }
+  /**
+   * The fields a selection can hold: COMPONENTS for HalfDome's data; for data with field_info every field with a D_l,
+   * except an observed map whose Wiener-filtered version (comp + '_wf', the map as played on the sky pages) is there
+   * too: that one is played (its raw spectrum, signal plus reconstruction noise, is the Duet's voice: cross_data's r).
+   */
+  function componentsOf(clData) {
+    if (!hasFieldInfo(clData)) return COMPONENTS;
+    const fi = clData.field_info, Dl = clData.Dl || {};
+    return Object.keys(fi).filter(function (c) { return !!Dl[c] && !(fi[c].observed && fi[c + '_wf'] && Dl[c + '_wf']); });
+  }
+  /** The fields that add into one sky (cl_data components; COMPONENTS without it): only these mix. */
+  function skyComponents(clData) { return Array.isArray(clData && clData.components) ? clData.components : COMPONENTS; }
+  /** 'kappa' for a dimensionless field (a convergence), 'uK' for a temperature: each family has its own level reference. */
+  function unitFamily(clData, comp) { return isDimensionless(clData, comp) ? 'kappa' : 'uK'; }
+  /** The fields of one family (componentsOf, in its order). */
+  function familyComponents(clData, family) {
+    return componentsOf(clData).filter(function (c) { return unitFamily(clData, c) === family; });
+  }
+  /** True for a field with one D_l for every band (an array in Dl, or listed in freq_indep). */
+  function bandFree(clData, comp) { return isFreqIndep(clData, comp) || Array.isArray(clData && clData.Dl && clData.Dl[comp]); }
+  /**
+   * A selection of a universe with field_info, after the press of field c: a field that adds into the sky (the tSZ,
+   * the kSZ) toggles among the others of its kind; any other field (a kappa map) is played alone, so it replaces the
+   * selection, and pressing it again clears it. order: the display order of the result (default componentsOf).
+   */
+  function toggleField(clData, comps, c, order) {
+    const sky = skyComponents(clData), cur = (comps || []).slice();
+    let out;
+    if (cur.indexOf(c) >= 0) out = cur.filter(function (x) { return x !== c; });
+    else if (sky.indexOf(c) < 0) out = [c];
+    else out = cur.filter(function (x) { return sky.indexOf(x) >= 0; }).concat([c]);
+    const ord = order || componentsOf(clData);
+    return ord.filter(function (x) { return out.indexOf(x) >= 0; });
+  }
+  /** A selection made valid by toggleField's rule: the playable fields; one kappa field alone (the first), or the sky
+   *  components. */
+  function normalizeFields(clData, comps) {
+    const ok = componentsOf(clData), sky = skyComponents(clData);
+    const sel = (comps || []).filter(function (c, i, a) { return ok.indexOf(c) >= 0 && a.indexOf(c) === i; });
+    const lone = sel.filter(function (c) { return sky.indexOf(c) < 0; });
+    return lone.length ? [lone[0]] : sel;
+  }
+  // Short names of a universe's fields, for chips, menus and readouts (from the field id, else its field_info label).
+  const FIELD_KIND_LABELS = Object.freeze({ kappa: 'κ', lin: 'linear κ', galaxy: 'galaxy κ', slice: 'κ slice' });
+  /** The kind of a field of a universe: 'gas' (a sky component), 'observed', 'galaxy', 'slice', 'lin' or 'kappa'. */
+  function fieldKind(clData, comp) {
+    const fi = fieldInfo(clData, comp) || {};
+    if (skyComponents(clData).indexOf(comp) >= 0) return 'gas';
+    if (fi.observed) return 'observed';
+    if (/_(hsc_bin\d+|lsst_y\d+)/.test(comp)) return 'galaxy';
+    if (/_z\d+/.test(comp)) return 'slice';
+    if (/_lin(_|$)/.test(comp)) return 'lin';
+    return 'kappa';
+  }
+  /** The variant of a galaxy-lensing or slice field: 'HSC Y3 bin 1', 'LSST Y10', 'z 0.41–0.49'; '' for other fields. */
+  function fieldVariant(clData, comp) {
+    const fi = fieldInfo(clData, comp) || {}, lab = String(fi.label || ''), k = fieldKind(clData, comp);
+    if (k === 'galaxy') {
+      const m = /(?:kappa|κ),\s*([^()]+?)(\s*\(.*\))?$/.exec(lab);
+      if (m) return m[1].replace(/\s+sources$/, '');
+      const h = /_hsc_bin(\d+)/.exec(comp), l = /_lsst_y(\d+)/.exec(comp);
+      return h ? 'HSC Y3 bin ' + h[1] : l ? 'LSST Y' + l[1] : comp;
+    }
+    if (k === 'slice') {
+      const m = /z\s*([0-9.]+)\s*[-–]\s*([0-9.]+)/.exec(lab);
+      return m ? 'z ' + m[1] + '–' + m[2] : comp.replace(/^.*_z/, 'slice ');
+    }
+    return '';
+  }
+  /**
+   * The short name of a field: 'κ', 'linear κ', 'surrogate κ', 'galaxy κ, HSC Y3 bin 1', 'κ slice, z 0.41–0.49',
+   * 'Planck κ', 'ACT κ', 'tSZ', 'kSZ'; HalfDome's components and fields keep theirs (COMP_LABELS, UNOBSERVED_LABELS).
+   */
+  function fieldLabel(clData, comp) {
+    if (!hasFieldInfo(clData) || !(clData.field_info[comp])) return UNOBSERVED_LABELS[comp] || COMP_LABELS[comp] || comp;
+    const fi = clData.field_info[comp], k = fieldKind(clData, comp);
+    if (k === 'gas') return COMP_LABELS[comp] || String(fi.label || comp).split(' ')[0];
+    if (k === 'observed') return String(fi.label || comp).split(' ')[0] + ' κ';
+    const base = FIELD_KIND_LABELS[k], v = fieldVariant(clData, comp);
+    return (fi.world === 'surrogate' ? 'surrogate ' : '') + base + (v ? ', ' + v : '');
+  }
+  /** The tag a field always carries: 'observed' (Planck, ACT), 'illustrative' (the twin's kSZ), 'model' (the tSZ), or ''. */
+  function fieldTag(clData, comp) {
+    const fi = fieldInfo(clData, comp) || {};
+    return fi.observed ? 'observed' : fi.illustrative ? 'illustrative' : fi.model ? 'model' : '';
+  }
+  /** A label at the start of a sentence or a menu item: an all-lower-case first word capitalized ('surrogate κ' ->
+   *  'Surrogate κ'); a symbol or a name with capitals stays as it is ('κ', 'tSZ', 'Planck κ'). */
+  function capFirst(s) { s = String(s); return /^[a-z]+(\s|,|$)/.test(s) ? s.charAt(0).toUpperCase() + s.slice(1) : s; }
+  const FIELD_GROUPS = Object.freeze([
+    Object.freeze({ id: 'real', label: 'Digital twin' }), Object.freeze({ id: 'surrogate', label: 'Surrogate' }),
+    Object.freeze({ id: 'observed', label: 'Observed' }), Object.freeze({ id: 'gas', label: 'Model gas' })]);
+  /**
+   * The component chips of a universe with field_info, from its data: groups (FIELD_GROUPS order: the twin's own maps,
+   * the surrogate's, the observed ones, the model gas), each with chips { id, label, fields, variants, tag, family }.
+   * One chip per kind of field and world: the galaxy-lensing bins and the redshift slices are the variants of one chip
+   * (fields and variants in data order). Fields of no listed world go to the twin's group. [] for HalfDome's data.
+   */
+  function fieldChips(clData) {
+    if (!hasFieldInfo(clData)) return [];
+    const groups = FIELD_GROUPS.map(function (g) { return { id: g.id, label: g.label, chips: [] }; });
+    const byId = {};
+    for (const c of componentsOf(clData)) {
+      const fi = clData.field_info[c], k = fieldKind(clData, c);
+      const gid = k === 'gas' ? 'gas' : k === 'observed' ? 'observed' : fi.world === 'surrogate' ? 'surrogate' : 'real';
+      const key = k === 'gas' || k === 'observed' ? c : gid + ':' + k;
+      let chip = byId[key];
+      if (!chip) {
+        const g = groups.filter(function (x) { return x.id === gid; })[0];
+        const label = k === 'gas' || k === 'observed' ? fieldLabel(clData, c) : capFirst(FIELD_KIND_LABELS[k]);
+        chip = byId[key] = { id: key, label: label, fields: [], variants: [], tag: fieldTag(clData, c), family: unitFamily(clData, c), kind: k, group: gid };
+        g.chips.push(chip);
+      }
+      chip.fields.push(c); chip.variants.push(fieldVariant(clData, c));
+    }
+    return groups.filter(function (g) { return g.chips.length; });
+  }
+  /** The chip (fieldChips) that holds field c, or null. */
+  function chipOfField(chips, c) {
+    for (const g of chips) for (const ch of g.chips) if (ch.fields.indexOf(c) >= 0) return ch;
+    return null;
+  }
+
   const _crossCache = new WeakMap();
   function _crossLn(crossData) {
     let c = _crossCache.get(crossData);
@@ -323,11 +466,17 @@
     }
     return c;
   }
+  /** The entry of the pair (A, B) in a table keyed 'a-b' (cross_data pairs or pair_info, cl_data Dl_cross): HalfDome's short
+   *  names (SHORT: 'kappa-cib'), else the fields' own ids (a universe's cross_data: 'kappa-kappa_planck', 'kappa-dT_tsz'). */
+  function pairEntry(table, A, B) {
+    if (!table) return null;
+    const a = SHORT[A] || A, b = SHORT[B] || B;
+    return table[a + '-' + b] || table[b + '-' + a] || table[A + '-' + B] || table[B + '-' + A] || null;
+  }
   /** r_l array of the pair (A, B) at a band ('all' for band-independent pairs), or null. */
   function crossArray(crossData, A, B, band) {
     if (!crossData || !crossData.pairs) return null;
-    const a = SHORT[A], b = SHORT[B];
-    const v = crossData.pairs[a + '-' + b] || crossData.pairs[b + '-' + a];
+    const v = pairEntry(crossData.pairs, A, B);
     if (!v) return null;
     if (Array.isArray(v)) return v;                       // v1 layout
     return v.all || v[String(band)] || null;
@@ -349,7 +498,7 @@
   function exactCross(clData, A, B, band) {
     const dc = clData.Dl_cross;
     if (!dc) return null;
-    const a = SHORT[A], b = SHORT[B], v = dc[a + '-' + b] || dc[b + '-' + a];
+    const v = pairEntry(dc, A, B);
     if (!v) return null;
     if (Array.isArray(v)) return v;
     return v.all || v[String(band)] || null;
@@ -360,8 +509,8 @@
   // ==========================================================================
   /** Check an active set: T_tot and its parts (totalParts(data)) are mutually exclusive. Returns a cleaned list. */
   function validateSelection(comps, data) {
-    const out = [], parts = totalParts(data);
-    for (const c of comps) if (COMPONENTS.indexOf(c) >= 0 && out.indexOf(c) < 0) out.push(c);
+    const out = [], parts = totalParts(data), ok = componentsOf(data);
+    for (const c of comps) if (ok.indexOf(c) >= 0 && out.indexOf(c) < 0) out.push(c);
     if (out.indexOf('T_tot') >= 0 && out.some(function (c) { return parts.indexOf(c) >= 0; })) {
       throw new Error('T_tot and its components (' + parts.map(function (c) { return COMP_LABELS[c]; }).join(', ') + ') are mutually exclusive');
     }
@@ -738,6 +887,9 @@
   function LevelModel(clData, crossData, opts) {
     this.cl = clData; this.cross = crossData;
     this.o = Object.assign({ deconvolve: false, loudComp: false, logVolume: false, windowOct: 0.5, phon: 60, capDb: 30 }, opts || {});
+    // 'All spectra' (the references' maximum): opts.comps, e.g. one unit family of a universe (familyComponents: the
+    // twin's kappa maps, or its tSZ and kSZ), else componentsOf(clData) (HalfDome: COMPONENTS)
+    this.comps = Array.isArray(this.o.comps) ? this.o.comps.slice() : componentsOf(clData).slice();
     this.grid = gridOf(clData);
     this.bands = bandsOf(clData);
     this.fine = fineGrid(1024);
@@ -770,8 +922,8 @@
   };
   LevelModel.prototype._spectraList = function () {
     const list = [];
-    for (const c of COMPONENTS) {
-      if (isFreqIndep(this.cl, c)) { if (getSpectrum(this.cl, c, null)) list.push({ comps: [c], band: this.bands[0], label: c }); }
+    for (const c of this.comps) {
+      if (bandFree(this.cl, c)) { if (getSpectrum(this.cl, c, null)) list.push({ comps: [c], band: this.bands[0], label: c }); }
       else for (const b of this.bands) if (getSpectrum(this.cl, c, b)) list.push({ comps: [c], band: b, label: c + '@' + b });
     }
     return list;
@@ -824,7 +976,7 @@
     comps = validateSelection(comps, this.cl);
     const k = 'sel:' + comps.slice().sort().join('+');
     if (!this._cache.has(k)) {
-      const indep = comps.every(function (c) { return (this.cl.freq_indep || []).indexOf(c) >= 0; }, this);
+      const indep = comps.every(function (c) { return bandFree(this.cl, c); }, this);
       const bands = indep ? [this.bands[0]] : this.bands;
       this._cache.set(k, this._refsOver(bands.map(function (b) { return { comps: comps, band: b, label: comps.join('+') + '@' + b }; })));
     }
@@ -865,7 +1017,7 @@
     const k = 'veq:' + comp + (duet ? ':duet' : '');
     if (!this._cache.has(k)) {
       let m = 0;
-      const bands = isFreqIndep(this.cl, comp) || isUnobserved(comp) ? [this.bands[0]] : this.bands;
+      const bands = bandFree(this.cl, comp) || isUnobserved(comp) ? [this.bands[0]] : this.bands;
       for (const b of bands) {
         for (const up of (duet ? DUET_PITCH_OFFSETS : [0])) {
           const a = this.voiceAmpArray(comp, b, map, up);
@@ -1412,7 +1564,7 @@
   function duetStats(clData, crossData, A, B, band, ell, w, o) {
     const bandB = o && o.bandB != null ? o.bandB : band;
     const twoBand = A === B && String(bandB) !== String(band);
-    const same = !twoBand && SHORT[A] === SHORT[B];
+    const same = !twoBand && (SHORT[A] || A) === (SHORT[B] || B);
     const w0 = w > 0 ? w : 0, wA = isUnobserved(A) ? 0 : w0;
     const wB = isUnobserved(B) ? 0 : (o && o.wB != null ? (o.wB > 0 ? o.wB : 0) : w0);
     const rx = twoBand ? twoBandR(clData, A, band, bandB) : null;
@@ -1423,10 +1575,24 @@
       alpha = noiseFactor(clData, A, band, ell, wA); beta = noiseFactor(clData, B, bandB, ell, wB);
       DN = Math.max(wA, wB) > 0 ? noiseDl(Math.max(wA, wB), ell) : 0;
     }
-    const sig = n ? duetSigmaR(r, n, alpha, beta) : Infinity;
+    // a universe's cross_data with pair_info: its own sigma_r (f_sky of the pair's mask, the observed maps' noise in r)
+    const sigData = !same && !twoBand ? pairSigmaR(crossData, A, B, ell) : null;
+    const sig = sigData != null ? sigData : n ? duetSigmaR(r, n, alpha, beta) : Infinity;
     const s = same ? 1 : (n ? duetGate(r, sig) : 0);
     return { r: r, n: n, sig: sig, s: s, alpha: alpha, beta: beta, DN: DN, w: same ? w0 : Math.max(wA, wB),
-      wA: same ? w0 : wA, wB: same ? w0 : wB, exact: same || (twoBand && rx != null), twoBand: twoBand };
+      wA: same ? w0 : wA, wB: same ? w0 : wB, exact: same || (twoBand && rx != null), twoBand: twoBand, sigmaFromData: sigData != null };
+  }
+  /** The pair's record in cross_data pair_info (a universe's cross_data: mask, f_sky, observed, sigma_r), or null. */
+  function pairInfo(crossData, A, B) { return pairEntry(crossData && crossData.pair_info, A, B); }
+  /**
+   * sigma_r of the pair at l from cross_data pair_info.sigma_r (interpolated in ln l like r), or null without it. In a
+   * universe's cross_data sigma_r = (1 - r^2)/sqrt(f_sky n_modes) on the pair's mask, and for an observed map r already
+   * holds its noise (its auto-spectrum is signal plus noise): the Duet's gate then uses it as it is (no Map noise).
+   */
+  function pairSigmaR(crossData, A, B, ell) {
+    const info = pairInfo(crossData, A, B);
+    if (!info || !Array.isArray(info.sigma_r) || !crossData.ell || info.sigma_r.length !== crossData.ell.length) return null;
+    return Math.max(interpLn(_crossLn(crossData).lnEll, info.sigma_r, Math.log(ell)), 0);
   }
   /** False when a voice has no level in muK (kappa): the duet's Data levels do not apply, it plays at the common level. */
   function duetDataLevels(clData, A, B) { return !isDimensionless(clData, A) && !isDimensionless(clData, B); }
@@ -1477,6 +1643,169 @@
   }
   /** The display name of a duet voice: COMP_LABELS, or UNOBSERVED_LABELS for kappa and the unlensed CMB. */
   function duetVoiceLabel(comp) { return UNOBSERVED_LABELS[comp] || COMP_LABELS[comp] || comp; }
+
+  // ==========================================================================
+  // 2.6c Duet pairs of another universe (a cl_data.json with field_info and its cross_data.json: the DESI digital twin)
+  // ==========================================================================
+  // Every pair of its cross_data (pairs, with pair_info: mask, f_sky, sigma_r), then one component in two bands where
+  // the data allow it (the tSZ at 143 x 353 GHz: one y map times g(nu), r = -1 exactly), then HalfDome's pairs that the
+  // data cannot play, disabled, each with its reason. Groups: 'observed' (a pair with an observed map: Planck, ACT),
+  // 'model' (both fields the universe's own), 'halfdome' (not in this universe). The pair id is the cross_data key
+  // ('kappa-kappa_planck'), or HalfDome's id for the two-band and HalfDome-only pairs.
+  const DUET_PAIR_GROUPS = Object.freeze([
+    Object.freeze({ id: 'observed', label: 'The digital twin and the observed sky' }),
+    Object.freeze({ id: 'model', label: 'Within the digital twin' }),
+    Object.freeze({ id: 'halfdome', label: 'HalfDome only' })]);
+  /** A pair's menu label: 'κ × Planck κ (observed)', 'Planck κ × ACT κ (both observed)', 'κ × kSZ (illustrative)'. */
+  function fieldPairLabel(clData, A, B) {
+    const tA = fieldTag(clData, A), tB = fieldTag(clData, B), tags = [];
+    if (tA === 'observed' && tB === 'observed') tags.push('both observed');
+    else for (const t of [tA, tB]) if (t && t !== 'model' && tags.indexOf(t) < 0) tags.push(t);
+    return capFirst(fieldLabel(clData, A)) + ' × ' + fieldLabel(clData, B) + (tags.length ? ' (' + tags.join(', ') + ')' : '');
+  }
+  /** Sort rank of a universe's pair within its group (the order of the author's list: the twin x Planck first). */
+  function _pairRank(clData, A, B) {
+    const kA = fieldKind(clData, A), kB = fieldKind(clData, B), wA = (fieldInfo(clData, A) || {}).world;
+    const obs = kB === 'observed' ? B : kA === 'observed' ? A : null, other = obs === B ? A : B;
+    if (obs) {
+      if (kA === 'observed' && kB === 'observed') return 90;
+      const ko = fieldKind(clData, other), wo = (fieldInfo(clData, other) || {}).world, act = /act/.test(obs) ? 1 : 0;
+      const base = ko === 'kappa' ? (wo === 'surrogate' ? 10 : 0) : ko === 'lin' ? 20 : ko === 'slice' ? 30 : ko === 'gas' ? 40 : 50;
+      return base + act;
+    }
+    if (A === B) return 80;
+    if (kA === 'gas' && kB === 'gas') return 70;
+    if (kA === 'gas' || kB === 'gas') return 60 + (kA === 'gas' ? 0 : skyComponents(clData).indexOf(B) / 10);
+    if (wA === 'surrogate') return 40 + (kB === 'galaxy' ? 1 : 0);
+    if (kB === 'galaxy') return 10;
+    if (kB === 'lin') return 20;
+    if ((fieldInfo(clData, B) || {}).world === 'surrogate') return 30;
+    return 50;
+  }
+  /**
+   * The Duet's Pair menu for some data: HalfDome's (DUET_PAIRS, each with available and reason '' or why not) for its
+   * data; for data with field_info, the universe's pairs (see above), each { id, A, B, bandA, bandB, label, group,
+   * available, reason, perBand }. name: the universe's name in the reasons (default 'this universe').
+   */
+  function duetPairsOf(clData, crossData, name) {
+    if (!hasFieldInfo(clData)) {
+      return DUET_PAIRS.map(function (p) { return Object.assign({}, p, { group: null, available: duetPairAvailable(clData, crossData, p.id), reason: '' }); });
+    }
+    name = name || 'this universe';
+    const fi = clData.field_info, Dl = clData.Dl || {}, out = [];
+    const keys = crossData && crossData.pairs ? Object.keys(crossData.pairs) : [];
+    keys.forEach(function (key, k) {
+      const ab = key.split('-');
+      if (ab.length !== 2 || !fi[ab[0]] || !fi[ab[1]] || !Dl[ab[0]] || !Dl[ab[1]]) return;
+      const A = ab[0], B = ab[1], v = crossData.pairs[key];
+      const obs = !!(fi[A].observed || fi[B].observed);
+      out.push({ id: key, A: A, B: B, label: fieldPairLabel(clData, A, B), group: obs ? 'observed' : 'model', available: true, reason: '',
+        perBand: !!(v && !Array.isArray(v) && !v.all), rank: _pairRank(clData, A, B), k: k });
+    });
+    // one component in two bands: a temperature component that is one map times a band factor (the tSZ), at 143 x 353 GHz
+    const bands = bandsOf(clData);
+    for (const p of DUET_PAIRS) {
+      if (p.bandA == null || p.A !== p.B || !Dl[p.A] || bandFree(clData, p.A)) continue;
+      if (bands.indexOf(p.bandA) < 0 || bands.indexOf(p.bandB) < 0 || twoBandR(clData, p.A, p.bandA, p.bandB) == null) continue;
+      out.push({ id: p.id, A: p.A, B: p.B, bandA: p.bandA, bandB: p.bandB, label: p.label, group: 'model', available: true, reason: '',
+        perBand: false, rank: 80, k: keys.length });
+    }
+    out.sort(function (x, y) { return (x.group === y.group ? 0 : x.group === 'observed' ? -1 : 1) || x.rank - y.rank || x.k - y.k; });
+    // HalfDome's pairs this universe cannot play: shown, disabled, with the reason
+    const have = out.map(function (p) { return p.id; });
+    for (const p of DUET_PAIRS) {
+      if (have.indexOf(p.id) >= 0) continue;
+      const miss = p.id === 'one-band' ? ['dT_cmblens', 'dT_cib'].filter(function (c) { return !Dl[c]; })
+        : [p.A, p.B].filter(function (c, i, a) { return !Dl[c] && a.indexOf(c) === i; });
+      const what = miss.map(function (c) { return c === 'dT_cmbunl' ? 'unlensed CMB' : COMP_LABELS[c] || UNOBSERVED_LABELS[c] || c; });
+      const sky = skyComponents(clData).map(function (c) { return COMP_LABELS[c] || c; });
+      const why = p.id === 'one-band'
+        ? 'the ' + name + '\u2019s components are the ' + sky.join(' and the ') + ' only: ' + sky.join(' × ') + ' is above'
+        : 'there is no ' + (what.length ? what.join(' and no ') : 'such pair') + ' in the ' + name;
+      out.push({ id: p.id, A: p.A || null, B: p.B || null, bandA: p.bandA, bandB: p.bandB, label: p.label, group: 'halfdome', available: false,
+        reason: capFirst(why) + '.', perBand: false });
+    }
+    return out.map(function (p) { const q = Object.assign({}, p); delete q.rank; delete q.k; return q; });
+  }
+  /** The id of the pair (A, B) with voice bands bandA, bandB (0 or null: the band buttons') in a duetPairsOf list, or null. */
+  function duetPairIdIn(list, A, B, bandA, bandB) {
+    const a = Number(bandA) || 0, b = Number(bandB) || 0;
+    for (const p of list || []) {
+      if (!p.available || p.A !== A || p.B !== B) continue;
+      if ((p.bandA || 0) === a && (p.bandB || 0) === b) return p.id;
+    }
+    return null;
+  }
+  /**
+   * What some data cannot play, each with a one-line reason ('' or absent: supported): HalfDome's data support every
+   * feature ({}). Keys: buildup (needs the Total and its parts), bigbang and layers (the CMB's acoustic peaks), tour
+   * (HalfDome's CMB, tSZ and CIB), beam (beam_B2), mapNoise (data that carry their own sigma_r), cib (an instrument slot).
+   * name: the universe's name in the reasons.
+   */
+  function unsupportedFeatures(clData, crossData, name) {
+    const out = {}, Dl = (clData && clData.Dl) || {};
+    if (!hasFieldInfo(clData)) return out;
+    name = name || 'this universe';
+    const no = function (cs) { return cs.filter(function (c) { return !Dl[c]; }).map(function (c) { return COMP_LABELS[c]; }); };
+    const missTot = no(['dT_cmblens', 'dT_cib']);
+    if (!Dl.T_tot || !(clData.T_tot_parts || []).length) {
+      out.buildup = 'There is no Total to build up: the ' + name + (missTot.length ? ' has no ' + missTot.join(' and no ') : ' has no total sky') + '.';
+    }
+    if (!Dl.dT_cmblens) {
+      out.bigbang = 'Big Bang plays the CMB acoustic peaks, and the ' + name + ' has no CMB.';
+      out.layers = 'Scale Layers tunes its middle layer to the CMB acoustic peaks, and the ' + name + ' has no CMB.';
+    }
+    const missTour = no(['dT_cmblens', 'dT_cib']);
+    // a universe without HalfDome's sky has its own tour when its data hold the pairs of TWIN_TOUR_PAIRS (the DESI digital twin)
+    if ((missTour.length || !Dl.T_tot) && !twinTourOk(clData, crossData)) out.tour = 'The tour is written for HalfDome\u2019s sky: the ' + name + ' has no ' + (missTour.length ? missTour.join(' and no ') : 'Total') + '.';
+    if (!Array.isArray(clData.beam_B2)) out.beam = 'Its \u03ba maps carry no beam (only the pixel window of their maps), so there is none to deconvolve.';
+    if (crossData && crossData.pair_info) out.mapNoise = 'Its model maps are noise-free, and Planck and ACT carry their own measured noise, already in r and its uncertainty.';
+    if (!Dl.dT_cib) out.cib = 'There is no CIB in the ' + name + '.';
+    return out;
+  }
+  /**
+   * The sentence on a universe's surrogate power (universe.json checks.surrogate_power: kappa's power relative to the
+   * original's at 20 <= l < 300 and 300 <= l <= 1000): 'Unlike HalfDome\u2019s, its spectra are not matched: its \u03ba power is
+   * 0.98 of the DESI digital twin\u2019s at ... and 0.72 at ....' (the Sonifier's universe line, as the sky views' surrogate note); ''
+   * without the numbers. name: the universe's name.
+   */
+  function surrogatePowerText(info, name) {
+    const p = info && info.checks && info.checks.surrogate_power, k = p && p.kappa;
+    const num = function (x) { return typeof x === 'number' && isFinite(x); };
+    if (!k || !num(k['20-300']) || !num(k['300-1000'])) return '';
+    return 'Unlike HalfDome\u2019s, its spectra are not matched: its \u03ba power is ' + Number(k['20-300']).toFixed(2) + ' of the ' +
+      (name || 'original') + '\u2019s at 20 \u2264 \u2113 < 300 and ' + Number(k['300-1000']).toFixed(2) + ' at 300 \u2264 \u2113 \u2264 1000.';
+  }
+  // The DESI digital twin's own Tour (sonifier.html twinTourSteps): its CMB kappa, a sweep, its duets with the observed Planck
+  // and ACT kappa, and the null, its surrogate against Planck. TWIN_TOUR_PAIRS: the pairs it plays, in order (the null last).
+  const TWIN_TOUR_PAIRS = Object.freeze([Object.freeze(['kappa', 'kappa_planck']), Object.freeze(['kappa', 'kappa_act']), Object.freeze(['kappa_surrogate', 'kappa_planck'])]);
+  /** Whether a universe's data can play its own Tour: its CMB kappa, and r with sigma_r (pair_info) for every TWIN_TOUR_PAIRS pair. */
+  function twinTourOk(clData, crossData) {
+    const Dl = (clData && clData.Dl) || {};
+    return !!(Dl.kappa && crossData && crossData.pair_info && TWIN_TOUR_PAIRS.every(function (p) {
+      return !!crossArray(crossData, p[0], p[1], null) && !!pairInfo(crossData, p[0], p[1]);
+    }));
+  }
+  /**
+   * A duet pair over lo <= l <= hi as a Tour caption says it (a universe's cross_data with pair_info): n points evenly
+   * spaced in ln l (default 25), r and sigma_r at each (crossR, pairSigmaR). Returns {rMax (the largest r), ellAtMax,
+   * snrMax (the largest r / sigma_r), median (the median r), iv (duetInterval of the median), open (the fraction of the
+   * points where |r| >= 2 sigma_r: where voice B's tone sounds, duetGate > 0)} or null without sigma_r.
+   */
+  function duetPairSummary(crossData, A, B, lo, hi, n) {
+    n = n > 1 ? n : 25;
+    if (pairSigmaR(crossData, A, B, lo) == null) return null;
+    const rs = [];
+    let rMax = -Infinity, ellAtMax = lo, snrMax = -Infinity, open = 0;
+    for (let k = 0; k < n; k++) {
+      const ell = lo * Math.pow(hi / lo, k / (n - 1)), r = crossR(crossData, A, B, null, ell), sg = pairSigmaR(crossData, A, B, ell);
+      rs.push(r);
+      if (r > rMax) { rMax = r; ellAtMax = ell; }
+      if (sg > 0) { snrMax = Math.max(snrMax, r / sg); if (Math.abs(r) >= 2 * sg) open++; }
+    }
+    const sorted = rs.slice().sort(function (a, b) { return a - b; }), median = sorted[Math.floor(n / 2)];
+    return { rMax: rMax, ellAtMax: ellAtMax, snrMax: snrMax, median: median, iv: duetInterval(median), open: open / n };
+  }
   /** Significance weight s in [0, 1]: 0 for |r| < 2 sigma (gate closed), rising to 1 at 3 sigma. */
   function duetGate(r, sigma) { return clamp(Math.abs(r) / Math.max(sigma, 1e-12) - 2, 0, 1); }
   /**
@@ -1656,12 +1985,26 @@
     duetInterval: duetInterval, duetSigmaR: duetSigmaR, duetNoiseFactors: duetNoiseFactors, duetStats: duetStats,
     duetGate: duetGate, duetSpread: duetSpread, twoBandR: twoBandR, duetDataLevels: duetDataLevels,
     UNOBSERVED: UNOBSERVED, UNOBSERVED_LABELS: UNOBSERVED_LABELS, isUnobserved: isUnobserved, isDimensionless: isDimensionless,
+    hasFieldInfo: hasFieldInfo, fieldInfo: fieldInfo, componentsOf: componentsOf, skyComponents: skyComponents, unitFamily: unitFamily,
+    familyComponents: familyComponents, bandFree: bandFree, toggleField: toggleField, normalizeFields: normalizeFields,
+    FIELD_KIND_LABELS: FIELD_KIND_LABELS, FIELD_GROUPS: FIELD_GROUPS, fieldKind: fieldKind, fieldVariant: fieldVariant,
+    fieldLabel: fieldLabel, fieldTag: fieldTag, capFirst: capFirst, fieldChips: fieldChips, chipOfField: chipOfField,
+    pairEntry: pairEntry, pairInfo: pairInfo, pairSigmaR: pairSigmaR, DUET_PAIR_GROUPS: DUET_PAIR_GROUPS,
+    fieldPairLabel: fieldPairLabel, duetPairsOf: duetPairsOf, duetPairIdIn: duetPairIdIn, unsupportedFeatures: unsupportedFeatures,
+    TWIN_TOUR_PAIRS: TWIN_TOUR_PAIRS, twinTourOk: twinTourOk, duetPairSummary: duetPairSummary, surrogatePowerText: surrogatePowerText,
     DUET_PAIRS: DUET_PAIRS, DUET_PAIR_IDS: DUET_PAIR_IDS, DUET_LEGACY_PAIR: DUET_LEGACY_PAIR, duetPairById: duetPairById,
     duetPairId: duetPairId, duetPairAvailable: duetPairAvailable, duetVoiceLabel: duetVoiceLabel,
     duetFreq: duetFreq, duetToneAmps: duetToneAmps, duetGateMix: duetGateMix, duetCompMaxDb: duetCompMaxDb,
     setharesPair: setharesPair, dyadDissonance: dyadDissonance, registerDissonance: registerDissonance,
     xfadeGains: xfadeGains, correlation: correlation, periodicWindow: periodicWindow,
     bigBangPlan: bigBangPlan, reverbIR: reverbIR, encodeWAV: encodeWAV,
+    // another instance of the core with every pitch map, level reference and sweep over [lo, hi] (o.layers: the three
+    // Scale Layers bands); this instance's range is ELL_MIN-ELL_MAX
+    withEllRange: function (lo, hi, o) {
+      lo = Number(lo); hi = Number(hi);
+      if (!(lo > 0 && hi > lo)) throw new Error('withEllRange: need 0 < lo < hi, got ' + lo + ', ' + hi);
+      return factory(Object.assign({}, o || {}, { ellMin: lo, ellMax: hi }));
+    },
   };
   // The small public surface named in the spec (window.SONIFY_API).
   Core.API = {

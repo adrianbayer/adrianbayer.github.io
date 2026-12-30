@@ -282,21 +282,21 @@ body { display: flex; flex-direction: column; min-height: 100vh; min-height: 100
 .sky-label { font-size: var(--fs-13); color: var(--muted); white-space: nowrap; }
 .sky-btn[aria-busy="true"] { cursor: progress; }
 .sky-btn[aria-busy="true"]::after { content: '\2026'; }
-/* the surrogate's note (.twin-note), above the colour bar (bottom left): what the surrogate is and, with the clusters
+/* the surrogate's note (.surrogate-note), above the colour bar (bottom left): what the surrogate is and, with the clusters
    shown, that their sounds are off on the surrogate, with the opt-in; 760 px wide at most, so that on a desktop its first
    sentence keeps one line */
-.twin-note {
+.surrogate-note {
   max-width: min(100%, 760px); pointer-events: auto;
   font-size: var(--fs-12); line-height: 1.35; color: var(--text);
   background: rgba(17, 22, 42, .95); border: 1px solid var(--border-strong); border-radius: var(--r-sm);
   padding: 5px var(--sp-2);
 }
-.twin-note__row { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 8px; margin-top: 4px; color: var(--text-2); }
-.twin-note .btn { min-height: 26px; padding: 1px 8px; font-size: var(--fs-12); }
-/* phones and short screens: the twin's note can reach the middle of the view, so a note in the middle of the view (no
-   twin image, or no component on) sits in its upper part instead */
+.surrogate-note__row { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 8px; margin-top: 4px; color: var(--text-2); }
+.surrogate-note .btn { min-height: 26px; padding: 1px 8px; font-size: var(--fs-12); }
+/* phones and short screens: the surrogate's note can reach the middle of the view, so a note in the middle of the view (no
+   surrogate image, or no component on) sits in its upper part instead */
 @media (max-width: 720px), (max-height: 500px) {
-  .viewport:has(#twinNote:not([hidden])) .empty { top: 30%; }
+  .viewport:has(#surrogateNote:not([hidden])) .empty { top: 30%; }
 }
 /* 1280-1365 px: the toolbar keeps its one row: the label 'Sky' is left to screen readers (it still names the group)
    and the pair is a little tighter */
@@ -306,7 +306,7 @@ body { display: flex; flex-direction: column; min-height: 100vh; min-height: 100
 }
 /* touch screens: 44 px targets for the sky's controls */
 @media (pointer: coarse) {
-  .controls .sky-btn, .twin-note .btn { min-height: 44px; min-width: 44px; }
+  .controls .sky-btn, .surrogate-note .btn { min-height: 44px; min-width: 44px; }
 }
 
 /* ------------------------------------------------------------------ the sky rain (Rain) and the sweep (Sky Explorer, Globe) */
@@ -462,7 +462,7 @@ body { display: flex; flex-direction: column; min-height: 100vh; min-height: 100
 .viewport.is-tour-right .hint { right: auto; left: 10px; text-align: left; }
 .tour-dock__head { display: flex; flex-wrap: wrap; align-items: center; gap: 4px var(--sp-2); }   /* (a narrow dock: 'Surrogate sky' on a line of its own) */
 .tour-dock__step { font-weight: 600; color: var(--text-2); white-space: nowrap; font-variant-numeric: tabular-nums; }
-.tour-dock__bar { display: flex; gap: 3px; flex: 1 1 32px; max-width: 200px; }   /* (32 px: on a 360 px phone the head keeps one line, the twin's mark too) */
+.tour-dock__bar { display: flex; gap: 3px; flex: 1 1 32px; max-width: 200px; }   /* (32 px: on a 360 px phone the head keeps one line, the surrogate's mark too) */
 .tour-dock__bar > span { flex: 1 1 0; height: 4px; border-radius: 2px; background: var(--surface-3); }
 .tour-dock__bar > span.is-done { background: var(--muted); }
 .tour-dock__bar > span.is-on { background: var(--text); }
@@ -514,7 +514,7 @@ body { display: flex; flex-direction: column; min-height: 100vh; min-height: 100
 .viewport.is-tour-top { min-height: calc(var(--tour-strip, 0px) + max(260px, 50vw + 170px)); }   /* the map's area: the whole sky (half the width tall) and TOUR.below under it */
 .viewport.is-tour-top > canvas { top: var(--tour-strip, 0px); height: calc(100% - var(--tour-strip, 0px)); }
 .viewport.is-tour-top .tour-dock__cap { height: 6em; max-height: none; }
-.viewport.is-tour-top .tour-dock__sky[hidden] { display: inline-block !important; visibility: hidden; }   /* its room kept, so the twin's part does not move the map */
+.viewport.is-tour-top .tour-dock__sky[hidden] { display: inline-block !important; visibility: hidden; }   /* its room kept, so the surrogate's part does not move the map */
 .viewport.is-tour-top .empty { top: calc(50% + var(--tour-strip, 0px) / 2); }
 .viewport.is-tour-left { min-height: max(260px, 100vh); min-height: max(260px, 100svh); }
 .viewport.is-tour-left > canvas { left: calc(var(--tour-col) + 20px); width: calc(100% - var(--tour-col) - 20px); }
@@ -522,9 +522,9 @@ body { display: flex; flex-direction: column; min-height: 100vh; min-height: 100
 .viewport.is-tour-left .tour-dock__cap { flex: 0 1 auto; min-height: 3em; max-height: none; }
 .viewport.is-tour-left .mapinfo { left: calc(var(--tour-col) + 30px); max-width: calc(100% - 50px - var(--tour-col) - var(--mapctl-w, 120px)); }
 .viewport.is-tour-left .empty { left: calc(50% + (var(--tour-col) + 20px) / 2); max-width: calc(100% - 60px - var(--tour-col)); }
-/* during a tour (any size) the twin's note gives way to the dock's 'Surrogate sky' (the step's caption says what the surrogate is, the
+/* during a tour (any size) the surrogate's note gives way to the dock's 'Surrogate sky' (the step's caption says what the surrogate is, the
    readout marks its values 'Surrogate' and the legend its clusters silent), so it never covers a step's path either */
-.viewport.is-tour .twin-note { display: none; }
+.viewport.is-tour .surrogate-note { display: none; }
 /* 1280-1899 px: with Field tools the toolbar keeps its one row (measured on the Sky Explorer and the Globe with two
    Lensing marks and a Sound settings badge): the band buttons are 32 px wide (their numbers need no more) and the
    buttons at the toolbar's end sit a little tighter; up to 1599 px the band label reads 'GHz', as up to 1365 px; up to
@@ -597,3 +597,36 @@ body { display: flex; flex-direction: column; min-height: 100vh; min-height: 100
   .controls:has(#skyGroup) .cgroup--end > .btn, .controls:has(#skyGroup) .cgroup--end .more > summary { padding-left: 6px; padding-right: 6px; }
 }
 
+
+/* ------------------------------------------------------------------ the DESI digital twin (Sky Explorer, Globe; universe.js) */
+/* its chips in their data colours (SkyCore CSS_VAR; a chip shared by the voices of one register takes the colour of the one
+   it plays), a tag for the model tSZ and the illustrative kSZ; a chip with no map on the surrogate is greyed (aria-disabled,
+   the reason in its title) */
+.chip[data-comp="kappa_cmb"] { --chip-c: var(--kappa); }
+.chip[data-comp="kappa_planck"] { --chip-c: var(--cmbunl); }
+.chip[data-comp="kappa_act"] { --chip-c: var(--lens); }
+.chip[data-comp="kappa_gal"], .chip[data-comp="kappa_slice"] { --chip-c: var(--cib); }
+.chip__tag { font-size: var(--fs-12); font-weight: 400; color: var(--muted); }
+.chip.active .chip__tag, .chip[aria-pressed="true"] .chip__tag { color: inherit; opacity: .8; }
+.chip[aria-disabled="true"], .is-off { opacity: .5; cursor: not-allowed; }
+/* a chip's menu (the map it plays), right after it and closer to it than the next chip, shown while it is on (its label is
+   for screen readers: the chip names it); the band menu ('143 GHz', no 'GHz' label), right after the tSZ's chip, shown while
+   the tSZ is on. The menus draw their own small arrow, so they are 14 px narrower than the browser's: the toolbar keeps
+   HalfDome's one row from 1280 px with every voice on and every menu shown (measured in Chromium on the Sky Explorer and the
+   Globe). Forced colours keep the browser's arrow, which needs 11 px more a menu, so there the menus' text sits 2-3 px from
+   their edges: the row still fits at 1280 px (6 px to spare, measured; 12 px short with the usual padding) */
+.var { display: inline-flex; align-items: center; white-space: nowrap; margin-left: -3px; }
+#compGroup > #bandGroup { margin-left: -3px; }
+#bandGroup:has(.band-sel) > .band-label, #bandGroup:has(.band-sel) > .band-unit { display: none !important; }   /* (over the widths' band-label rules above) */
+#compGroup .var-sel, #compGroup .band-sel {
+  -webkit-appearance: none; appearance: none; padding: 2px 15px 2px 5px;
+  background-image: linear-gradient(45deg, transparent 50%, currentColor 50%), linear-gradient(135deg, currentColor 50%, transparent 50%);
+  background-position: right 9px center, right 5px center; background-size: 4px 4px; background-repeat: no-repeat;
+}
+@media (forced-colors: active) {
+  #compGroup .var-sel, #compGroup .band-sel { -webkit-appearance: auto; appearance: auto; padding-left: 3px; padding-right: 2px; background-image: none; }
+}
+/* touch screens: 44 px targets for the digital twin's own controls */
+@media (pointer: coarse) {
+  .var select, #bandSel, #lrgBtn { min-height: 44px; }
+}

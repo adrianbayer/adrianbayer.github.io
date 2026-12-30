@@ -14,7 +14,7 @@
  *    setTargetAtTime, timed on the audio clock;
  *  - halo sounds (a bell): mass -> pitch (heavier = lower), comoving distance -> level ~ 1/chi, low-pass
  *    and a constant reverb send (falling direct-to-reverberant ratio); optional HRTF position;
- *  - crossfade: when the data under the ear changes (the Real/Twin swap; the delensing knob, for the residual's voice
+ *  - crossfade: when the data under the ear changes (the Real/Surrogate swap; the delensing knob, for the residual's voice
  *    only), every voice still sounding (scan oscillators, click notes) crossfades in XFADE s to the new data at the same
  *    ear, so the A/B is instant;
  *  - rain grains (Rain, during a scan or a sweep): fns.grains(sample) names the extrema the ear passes at that sample
@@ -65,7 +65,7 @@
   const HEY_GAIN = 3.55;          // artistic 'hey!' level = the bell's level (peak 50-ms RMS)
   const CLIP_RMS = 0.35, CLIP_PEAK = 1.5;   // user clip: gated RMS target and peak cap (bell units)
   const REVERB = { seconds: 2.0, t60: 1.6, seed: 7, ret: 0.8 };   // DRR ~ +14 dB at chiRef, -2 dB at 3.2 Gpc/h
-  const XFADE = 0.02;             // s, the crossfade of a sounding voice when its data changes (Real/Twin swap)
+  const XFADE = 0.02;             // s, the crossfade of a sounding voice when its data changes (Real/Surrogate swap)
   // the Field tools' sweeps: a tone at 0 dB (a histogram's Gaussian peak density; the mean voice) plays FT_BASE, 6 dB
   // under a voice at full scale (the loudest bin of the data is +1.9 dB); the conditioning voice FT_GIVEN of that (-6 dB),
   // under the statistic it carries; the spread's noise band at 0 dB (a spread of one sigma) has the rms of that tone
@@ -149,11 +149,12 @@
     function sampleParams(s) {
       if (s.value === null || s.value === undefined || !isFinite(s.value)) return null;
       const f = C.voiceFreq(s.comp, s.value, s.pitchScale);
-      const a = C.voiceAmp(s.value, s.empty, s.sigmaRef);
+      // s.gate (the DESI digital twin: its gate map at the point, SkyCore.gatedSample): the voice fades out at a mask's edge
+      const a = C.voiceAmp(s.value, s.empty, s.sigmaRef) * (s.gate === undefined || s.gate === null ? 1 : s.gate);
       return { f, a, g: voiceLevel(s.comp, f, a) };
     }
     function order(samples) {
-      return samples.slice().sort((x, y) => C.VOICE_ORDER.indexOf(x.comp) - C.VOICE_ORDER.indexOf(y.comp));
+      return samples.slice().sort((x, y) => C.VOICE_ORDER_ALL.indexOf(x.comp) - C.VOICE_ORDER_ALL.indexOf(y.comp));
     }
 
     function setPos(node, pos, t, tau) {
@@ -414,7 +415,7 @@
       if (fns && fns.onStop) fns.onStop();
     }
 
-    // ------------------------------------------------------------------ crossfade (the Real/Twin swap, the knob)
+    // ------------------------------------------------------------------ crossfade (the Real/Surrogate swap, the knob)
     /** The scan: every voice (only: those of these components, e.g. the residual when the knob moves; default all)
      *  fades out (time constant fade / 3) while a new oscillator at the new data fades in at the same ear: the samples
      *  already scheduled (the sounding one from now, the lookahead at their times) are read again through fns.sample,
@@ -458,7 +459,7 @@
       E.notes = keep;
       return n;
     }
-    /** The data under the ear changed (the Real/Twin swap: the same point, the other sky; the delensing knob: the residual's
+    /** The data under the ear changed (the Real/Surrogate swap: the same point, the other sky; the delensing knob: the residual's
      *  data): every voice still sounding (only: those of these components; default all) crossfades to it in fade s
      *  (default XFADE, 20 ms). pointSamples: the new samples at the point of the last click notes (SkyCore.voiceSample);
      *  the scan reads its own (fns.sample). Nothing sounding: nothing happens. Returns {scan, notes}: how many voices of
@@ -482,7 +483,7 @@
       const ctx = ensure(); if (!ctx) return null;
       opts = opts || {};
       const t = ctx.currentTime + 0.01;
-      const f = C.massToFreq(h.logM);
+      const f = h.hz > 0 ? h.hz : C.massToFreq(h.logM);     // h.hz: another catalogue's pitch (SkyCore.haloPitchOf)
       const cue = C.distanceCue(opts.cueChi === undefined ? h.chi : opts.cueChi);
       const eqGain = E.eq && !E.artistic ? C.haloLoudnessGain(f) : 1;
       const out = opts.position
@@ -512,6 +513,25 @@
         catch (e) { /* gone */ }
       }, (end - ctx.currentTime + 2.2) * 1000);
       return { f, cue, t, artistic: E.artistic, eqGain };
+    }
+
+    /** A DESI LRG's glide (SkyCore.lrgTone: {f0, f1, dur, attack, gain}): a sine from f0 to f1 (exponential, over the first
+     *  80 per cent of dur), a sharp onset and an exponential decay, at the voices' level times gain, with equal loudness at f0
+     *  when it is on. opts.position: [x, y, z] for an HRTF panner (the globe's direction). Returns {t, f0, f1, g} or null. */
+    function playGlide(p, opts) {
+      const ctx = ensure(); if (!ctx || !p) return null;
+      opts = opts || {};
+      const out = opts.position ? makePanner(opts.position, { rolloff: 0 }) : E.master;
+      const t = ctx.currentTime + 0.01, o = ctx.createOscillator(), g = ctx.createGain();
+      const gain = VOICE_BASE * p.gain * (E.eq ? C.equalLoudnessGain(p.f0) : EQ_OFF_TRIM);
+      o.type = 'sine'; setParam(o.frequency, p.f0, t);
+      if (Math.abs(p.f1 - p.f0) > 1e-6) o.frequency.exponentialRampToValueAtTime(p.f1, t + 0.8 * p.dur);
+      setParam(g.gain, 0, t);
+      g.gain.linearRampToValueAtTime(gain, t + p.attack);
+      g.gain.setTargetAtTime(0, t + 0.6 * p.dur, 0.25 * p.dur);
+      o.connect(g); g.connect(out); o.start(t); o.stop(t + 2 * p.dur);
+      o.onended = () => { try { g.disconnect(); if (out !== E.master) out.disconnect(); } catch (e) { /* gone */ } };
+      return { t, f0: p.f0, f1: p.f1, g: gain };
     }
 
     // 'artistic' halo sound: a synthesized "hey!" or the user's clip, pitch-shifted by the same
@@ -676,7 +696,7 @@
     function setMuteSolo(mute, solo) { E.mute = new Set(mute || []); E.solo = new Set(solo || []); }
 
     return {
-      ensure, playPoint, playHalo, scanStart, scanStop, scanSetComps, setListener, crossfade,
+      ensure, playPoint, playHalo, playGlide, scanStart, scanStop, scanSetComps, setListener, crossfade,
       playFieldSweep, stopFieldSweep, playStrike,
       setVolume, setEq, setRef, setArtistic, setMuteSolo, recordClip, loadStoredClip,
       get ctx() { return E.ctx; }, get scanning() { return scan.active; }, get state() { return E; },

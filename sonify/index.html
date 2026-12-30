@@ -124,6 +124,11 @@ body { min-height: 100vh; min-height: 100svh; display: flex; flex-direction: col
 
 footer { margin-top: auto; padding: 22px var(--sp-4); text-align: center; color: var(--muted); font-size: var(--fs-13); line-height: var(--lh-prose); }
 footer a { display: inline-block; padding: 5px 1px; color: var(--text-2); }   /* 24 px targets */
+/* the cards' universe line (the Universe selector in the top bar): one short line, under the card's text */
+.card p.card__uni { font-size: var(--fs-13); color: var(--text-2); }
+/* the universe line (the DESI digital twin chosen): neutral, under the headphones note */
+.hero__uni { max-width: 46em; margin: var(--sp-3) auto 0; font-size: var(--fs-13); line-height: var(--lh-prose); color: var(--text-2); text-wrap: balance; }
+.hero__uni strong { color: var(--text); font-weight: 600; }
 </style>
 </head>
 <body>
@@ -150,7 +155,14 @@ footer a { display: inline-block; padding: 5px 1px; color: var(--text-2); }   /*
     <a href="lightcone.html">Lightcone</a>
     <a href="about.html">How it works</a>
   </nav>
-  <div class="topbar__actions"></div>
+  <div class="topbar__actions">
+    <!-- the universe (universe.js): HalfDome, the default, or the DESI digital twin; the same on every page -->
+    <div class="uni" id="uni" role="group" aria-labelledby="uniLabel">
+      <span class="uni__label" id="uniLabel">Universe</span>
+      <span class="seg"><button type="button" class="btn uni__btn active" id="uniHalfdome" data-universe="halfdome" aria-pressed="true" title="HalfDome: the simulated microwave sky of the HalfDome simulations (the default)">HalfDome</button><button type="button" class="btn uni__btn" id="uniDesi" data-universe="desi" aria-pressed="false" title="DESI digital twin: a model of our Universe, not an observation (a FastPM resimulation from initial conditions that LiFT inferred from DESI DR1 LRGs)">DESI<span class="uni__x"> digital</span> twin</button></span>
+      <span class="uni__note" id="uniNote" role="status" aria-live="polite"></span>
+    </div>
+  </div>
 </header>
 
 <main class="hub" id="main">
@@ -163,6 +175,8 @@ footer a { display: inline-block; padding: 5px 1px; color: var(--text-2); }   /*
       <a class="hbtn" id="howLink" href="about.html"><svg class="ico" aria-hidden="true" focusable="false"><use href="#i-info"/></svg>How it works</a>
     </div>
     <p class="hero__note"><svg class="ico" aria-hidden="true" focusable="false"><use href="#i-phones"/></svg>Headphones recommended; start at a low volume.</p>
+    <!-- shown when the universe is the DESI digital twin (universe.js; the selector in the top bar) -->
+    <p class="hero__uni" id="uniHubNote" hidden><strong>Universe: DESI digital twin.</strong> A model of our Universe, not an observation: a FastPM resimulation from initial conditions that LiFT inferred from DESI DR1 LRGs (Bayer, Eisenstein &amp; Parker 2026). Every page plays it; the paper&rsquo;s demonstrations play HalfDome.</p>
   </section>
 
   <div class="apps">
@@ -175,6 +189,7 @@ footer a { display: inline-block; padding: 5px 1px; color: var(--text-2); }   /*
       <div class="card__body">
         <h2 class="card__title"><svg class="ico" aria-hidden="true" focusable="false"><use href="#i-spectrum"/></svg><a class="card__link" href="sonifier.html">Power Spectrum Sonifier</a></h2>
         <p>Hear the CMB, tSZ, CIB and kSZ power spectra in seven bands. Sweep the scales, mix components, hear correlations as harmony, render reproducible WAV files.</p>
+        <p class="card__uni">Also on the DESI digital twin: its lensing &kappa; against Planck and ACT (observed).</p>
         <span class="card__go" aria-hidden="true">Open<svg class="ico" aria-hidden="true" focusable="false"><use href="#i-arrow"/></svg></span>
       </div>
     </article>
@@ -188,6 +203,7 @@ footer a { display: inline-block; padding: 5px 1px; color: var(--text-2); }   /*
       <div class="card__body">
         <h2 class="card__title"><svg class="ico" aria-hidden="true" focusable="false"><use href="#i-map"/></svg><a class="card__link" href="sky.html">Sky Explorer</a></h2>
         <p>Pan and zoom a full-sky map; click or scan to hear the sky under the cursor, one voice per component, and the clusters.</p>
+        <p class="card__uni">Also on the DESI digital twin: its maps, clusters and DESI LRGs in its footprint.</p>
         <span class="card__go" aria-hidden="true">Open<svg class="ico" aria-hidden="true" focusable="false"><use href="#i-arrow"/></svg></span>
       </div>
     </article>
@@ -201,6 +217,7 @@ footer a { display: inline-block; padding: 5px 1px; color: var(--text-2); }   /*
       <div class="card__body">
         <h2 class="card__title"><svg class="ico" aria-hidden="true" focusable="false"><use href="#i-globe"/></svg><a class="card__link" href="globe.html">3D Sky Globe</a></h2>
         <p>The same sky on a globe you can spin and zoom; click or scan any direction to hear it in 3D audio.</p>
+        <p class="card__uni">Also on the DESI digital twin: its maps, clusters and DESI LRGs in 3D audio.</p>
         <span class="card__go" aria-hidden="true">Open<svg class="ico" aria-hidden="true" focusable="false"><use href="#i-arrow"/></svg></span>
       </div>
     </article>
@@ -214,6 +231,7 @@ footer a { display: inline-block; padding: 5px 1px; color: var(--text-2); }   /*
       <div class="card__body">
         <h2 class="card__title"><svg class="ico" aria-hidden="true" focusable="false"><use href="#i-cone"/></svg><a class="card__link" href="lightcone.html">Inside the Lightcone</a></h2>
         <p>Stand at the observer: clusters at their comoving distances inside the CMB shell, to scale. Look around, fly through, click to listen.</p>
+        <p class="card__uni">Also on the DESI digital twin: its clusters and DESI LRGs, &kappa; on the shell.</p>
         <span class="card__go" aria-hidden="true">Open<svg class="ico" aria-hidden="true" focusable="false"><use href="#i-arrow"/></svg></span>
       </div>
     </article>
@@ -239,9 +257,24 @@ footer a { display: inline-block; padding: 5px 1px; color: var(--text-2); }   /*
 <footer>
   <a href="https://halfdomesims.github.io" target="_blank" rel="noopener">HalfDome simulations</a> &middot;
   <a href="https://arxiv.org/abs/2407.17462" target="_blank" rel="noopener">HalfDome paper (Bayer et al. 2025)</a> &middot;
+  <a href="https://arxiv.org/abs/2612.13687" target="_blank" rel="noopener">DESI digital twin (Bayer, Eisenstein &amp; Parker 2026)</a> &middot;
   <a href="about.html">How it works</a> &middot;
   <a href="about.html#bugs">Report a bug</a>
 </footer>
 
+<script src="universe.js"></script>
+<script>
+// The universe selector (universe.js). The hub has no data: it remembers the choice for the pages it opens (no reload),
+// and says which universe they play.
+(function () {
+  'use strict';
+  var U = window.SonifyUniverse;
+  if (!U) return;
+  var note = document.getElementById('uniHubNote');
+  function show(id) { if (note) note.hidden = id !== 'desi'; }
+  var w = U.wire(document, window, { hashIsState: false, reload: false, onSwitch: show });
+  if (w) show(w.id);
+}());
+</script>
 </body>
 </html>

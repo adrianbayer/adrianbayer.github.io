@@ -12,6 +12,14 @@
  * map); without host.onTour (globe.html) the section's link opens the chosen tour in the Sky Explorer. A tour's steps play
  * these sweeps through play(kind, {toggle: false, quiet: true, onEnd, onStop}) after select().
  * Loaded with <script src="field_tools.js"> after sky_audio.js as the global SkyFieldTools.
+ *
+ * The DESI digital twin (host.twin true; its files under host.base, 'desi/'): the histogram sweep plays the fields its file
+ * has (SkyCore twinHistFields: the CMB κ, its linear version and HSC bin 4 on the digital twin and its surrogate, the observed
+ * Planck and ACT κ, the tSZ and the kSZ), each sky it has in turn; the Cluster stack plays its own stacks (SkyCore
+ * twinStackSchedule: the kSZ at the LRGs weighted by the digital twin's velocities against a control, and κ in rings round its
+ * haloes against random points); Strike strikes its maps inside their masks, faded by their gates (host.state().gate). What it
+ * cannot do (the tours, the conditional sweeps, the white-noise references, the stack's mass bins and radius units) is greyed
+ * with its reason (SkyCore TWIN_OFF).
  */
 (function (root) {
   'use strict';
@@ -25,7 +33,7 @@
    *  setStrikeMode(mode), strike(sky, opts), scanStrikes(sample), resetStrikes, loadHist, loadStacks, tourMenu(id), defaults
    *  (the menus as the page opens, select's form)}. */
   function create(host) {
-    const C = host.C, $ = host.$;
+    const C = host.C, $ = host.$, base = host.base || '', TW = !!host.twin;
     // hist: field_level_hist.json once in; load: its request; busy: the sweep waiting for it; playing: the sweep that
     // sounds ('hist', 'noise' or 'cond'); part: the sky of the part that sounds; picked: the field chosen in the menu (until
     // then the menu follows the first voice on); noise: the white-noise reference per band (SkyCore.noiseHist); sel: the
@@ -51,7 +59,7 @@
 
     function load() {
       if (!st.load) {
-        st.load = host.fetch('sky_img/field_level_hist.json').then((r) => {
+        st.load = host.fetch(base + 'sky_img/field_level_hist.json').then((r) => {
           if (!r.ok) throw new Error('field_level_hist.json HTTP ' + r.status);
           return r.json();
         }).then((h) => { st.hist = C.checkHist(h); return st.hist; });
@@ -62,10 +70,10 @@
     /** field_level_stacks.json, fetched once (the Cluster stack section opened, or one of its sweeps pressed). */
     function loadStacks() {
       if (!st.stackLoad) {
-        st.stackLoad = host.fetch('sky_img/field_level_stacks.json').then((r) => {
+        st.stackLoad = host.fetch(base + 'sky_img/field_level_stacks.json').then((r) => {
           if (!r.ok) throw new Error('field_level_stacks.json HTTP ' + r.status);
           return r.json();
-        }).then((d) => { st.stacks = C.checkStacks(d); return st.stacks; });
+        }).then((d) => { st.stacks = TW ? C.checkTwinStacks(d) : C.checkStacks(d); if (TW) twinStackMenu(); return st.stacks; });
         st.stackLoad.catch(() => { st.stackLoad = null; });   // a failure lets the next try fetch again
       }
       return st.stackLoad;
@@ -74,10 +82,15 @@
      *  the mass bin and the radius unit. */
     function stackSel() {
       const s = host.state();
-      return { d: st.stacks, field: C.stackFieldFor(st.stackPicked), band: s.band, world: s.world === 'twin' ? 'twin' : 'real',
+      return { d: st.stacks, field: C.stackFieldFor(st.stackPicked), band: s.band, world: s.world === 'surrogate' ? 'surrogate' : 'real',
         mbin: $('ftStackMass').value || 'all', units: $('ftStackUnits').value || 'theta200' };
     }
-    function field() { return C.histFieldFor(host.state().comps, st.picked); }
+    function field() { return TW ? C.twinHistFieldFor(host.state().comps, host.state().sel, st.picked) : C.histFieldFor(host.state().comps, st.picked); }
+    /** The digital twin's histogram field (SkyCore twinHistFields) now: the menu's, or the first voice on's. */
+    function twinField() { const k = field(); return C.twinHistFields(st.hist).find((f) => f.key === k) || null; }
+    /** The digital twin's stack choice: the menu's, or the first in it. */
+    function twinStackId() { return st.stackPicked || (st.stacks ? (C.twinStackOptions(st.stacks)[0] || {}).id : null); }
+    function twinWorld() { return host.state().world === 'surrogate' ? 'surrogate' : 'real'; }
     /** The white-noise reference of the band: n = the value maps' pixel count, sigma = the SO-like pixel noise. */
     function noiseFor(band) {
       const s = host.state();
@@ -89,6 +102,11 @@
     }
     function schedule(kind, h) {
       const s = host.state();
+      if (TW) {
+        if (isStack(kind)) return kind === 'stack' ? C.twinStackSchedule(h, twinStackId(), { world: twinWorld() }) : null;
+        const f = twinField();
+        return kind === 'hist' && f ? C.histSweepSchedule(h, { comp: f.comp, voice: f.voice, band: s.band, which: 'pair', worlds: f.worlds }) : null;
+      }
       if (isStack(kind)) { const o = stackSel(); return C.stackSweepSchedule(h, Object.assign(o, { which: kind === 'stackNoise' ? 'noise' : 'pair' })); }
       if (kind === 'cond') return C.condSweepSchedule(h, $('ftPair').value);
       return C.histSweepSchedule(h, { comp: field(), band: s.band, alpha: s.alpha, which: kind === 'noise' ? 'noise' : 'pair',
@@ -99,6 +117,7 @@
      *  onStop() when it stops early (a press, another sweep, Escape, a change of selection) or cannot play. */
     function play(kind, opts) {
       opts = opts || {};
+      if (TW && (kind === 'noise' || kind === 'cond' || kind === 'stackNoise')) { host.setHint(kind === 'cond' ? C.TWIN_OFF.cond : C.TWIN_OFF.noise); return; }   // (greyed: off)
       if (opts.toggle !== false && (st.playing === kind || st.busy === kind)) { stop(); return; }
       stop();
       if (!host.state().meta) { if (opts.onStop) opts.onStop(); return; }   // the page's index is not in yet: nothing to play
@@ -116,14 +135,14 @@
           onEnd: () => {
             if (st.playing !== kind) return;
             st.playing = null; st.part = null; st.opts = null; st.sel = null; endPlayhead(); show();
-            if (!opts.quiet) host.say(stk ? C.stackSay(sched) : C.fieldSweepSay(sched, f, s.band, s.alpha));
+            if (!opts.quiet) host.say(TW ? (stk ? C.twinStackSay(sched) : C.twinHistSay(sched, twinField())) : stk ? C.stackSay(sched) : C.fieldSweepSay(sched, f, s.band, s.alpha));
             if (opts.onEnd) opts.onEnd(sched);
           },
         });
         if (!r) {
           st.opts = null; show();
           if (opts.onStop) opts.onStop();
-          if (!sched) host.setHint(stk ? 'no stack of ' + C.stackFieldName(stackSel().field, s.band) + (kind === 'stackNoise' ? ' with white noise' : '') : 'no histogram for ' + C.histFieldName(f, s.band, s.alpha));
+          if (!sched) host.setHint(TW ? (stk ? 'no such stack' : 'no histogram of ' + f) : stk ? 'no stack of ' + C.stackFieldName(stackSel().field, s.band) + (kind === 'stackNoise' ? ' with white noise' : '') : 'no histogram for ' + C.histFieldName(f, s.band, s.alpha));
           return;
         }
         st.playing = kind; st.part = stk ? sched.parts[0] : sched.parts[0].world; st.sel = stk ? null : sweepSel(kind);
@@ -182,6 +201,7 @@
     function endPlayhead() { if (st.sweep) { st.sweep = null; st.cursor = null; } }
     /** The selection a stack sweep plays (the band only where it matters: the tSZ, the CIB, the Total and white noise). */
     function selKey() {
+      if (TW) return [twinStackId(), twinWorld()].join('|');
       const o = stackSel(), b = C.STACK_BANDED.indexOf(o.field) >= 0 || st.playing === 'stackNoise' ? o.band : '';
       return [o.field, b, o.world, o.mbin, o.units].join('|');
     }
@@ -192,6 +212,7 @@
      *  (noise: the band's SO-like sigma). */
     function sweepSel(kind) {
       const s = host.state(), f = field();
+      if (TW) return 'hist|' + f + '|' + (f === 'dT_tsz' ? s.band : '');
       return kind === 'cond' ? 'cond|' + $('ftPair').value : kind === 'noise' ? 'noise|' + f + '|' + s.band : 'hist|' + f + '|' + C.histKey(f, s.band, s.alpha);
     }
     /** The Field or Pair menu, the voices the Field menu follows, the band or the knob changed: a histogram or conditional
@@ -200,6 +221,7 @@
     /** The Cluster stack's notes, plot, readout and table (once the stacks are in); its white-noise button is off for a
      *  field observed in no band. */
     function drawStack() {
+      if (TW) { drawTwinStack(); return; }
       const sel = stackSel();
       $('ftStackNoise').disabled = C.STACK_NO_NOISE.indexOf(sel.field) >= 0;
       if ($('ftStackField').value !== sel.field) $('ftStackField').value = sel.field;
@@ -214,8 +236,29 @@
       const rd = st.cursor != null ? C.stackReadText(Object.assign({}, sel, { noise }), st.cursor) : 'Point at or tap the plot, or focus it and use the arrow keys, to read a bin.';
       if ($('ftStackRead').textContent !== rd) $('ftStackRead').textContent = rd;
     }
+    /** The digital twin's stack section: its notes, plot, readout and table (SkyCore twinStack*). */
+    function drawTwinStack() {
+      if (!st.stacks) return;
+      const id = twinStackId(), w = twinWorld(), part = isStack(st.playing) && st.part && typeof st.part === 'object' ? st.part : null;
+      if (id && $('ftStackField').value !== id) $('ftStackField').value = id;
+      const info = 'The digital twin\'s stacks: the paper\'s kSZ at the LRGs and κ round its haloes.', note = C.twinStackText(st.stacks, id, { world: w, playing: part });
+      if ($('ftStackInfo').textContent !== info) $('ftStackInfo').textContent = info;
+      if ($('ftStackNote').textContent !== note) $('ftStackNote').textContent = note;
+      const html = C.twinStackPlotHTML(st.stacks, id, { world: w, cursor: st.cursor });
+      if (html !== st.html) { st.html = html; $('ftStackPlot').innerHTML = html; $('ftStackTable').innerHTML = C.twinStackTableHTML(st.stacks, id, { world: w }); }
+      const rd = st.cursor != null ? C.twinStackReadText(st.stacks, id, st.cursor, { world: w }) : 'Point at or tap the plot, or focus it and use the arrow keys, to read a bin.';
+      if ($('ftStackRead').textContent !== rd) $('ftStackRead').textContent = rd;
+    }
+    /** The number of radius bins of the stack shown. */
+    function stackBins() { if (!TW) return C.STACK.bins; const pr = st.stacks && C.twinStackPair(st.stacks, twinStackId(), twinWorld()); return pr ? pr.r.length : 0; }
     /** The bin under a pointer event on the plot (its x across the plot's width, in the SVG's user units). */
     function plotBin(e) {
+      if (TW) {
+        const el = $('ftStackPlot'), rc = el.getBoundingClientRect(), n = stackBins(), L = C.STACK_PLOT;
+        if (!st.stacks || !(rc.width > 0) || n < 1) return null;
+        const x = (e.clientX - rc.left) / rc.width * L.w, f = (x - L.ml) / (L.w - L.ml - L.mr);
+        return Math.max(0, Math.min(n - 1, Math.round(f * (n - 1))));
+      }
       const sel = stackSel(), el = $('ftStackPlot'), rc = el.getBoundingClientRect();
       if (!st.stacks || !(rc.width > 0)) return null;
       const lay = C.stackPlotLayout(sel, C.stackSeries(sel));
@@ -238,7 +281,7 @@
      *  never waits (null until done). */
     function calFor(map, sync) {
       let c = st.cals.get(map);
-      if (!c) { c = C.createChordCalibration(C.pixelReader(map), map.nside); st.cals.set(map, c); }
+      if (!c) { c = C.createChordCalibration(C.pixelReader(map), map.nside, TW ? { radii: C.chordRadiiRad(true) } : undefined); st.cals.set(map, c); }   // (the digital twin: its discs)
       if (c.done) return c.result();
       if (sync) { c.step(); if (c.running) { c.running = false; st.calBusy--; st.calRun.delete(map); } show(); return c.result(); }
       if (!c.running) {
@@ -257,10 +300,12 @@
     }
     /** The strikes at sky of the voices that strike whose map and calibration are ready (SkyCore.strikeAt). */
     function chordsAt(sky, sync) {
-      const out = [];
+      const out = [], gate = host.state().gate;
       for (const [comp, map] of strikeMaps()) {
         const cal = map && calFor(map, sync), ch = cal && C.strikeAt(comp, map, cal, sky.theta, sky.phi);
-        if (ch) out.push(ch);
+        if (!ch) continue;
+        if (gate) { const g = gate(comp, sky); if (!(g > 0)) continue; for (const p of ch.partials) p.amp *= g; }   // (the digital twin: its gate)
+        out.push(ch);
       }
       return out;
     }
@@ -282,7 +327,7 @@
       return (st.tick++ % every) === 0 ? chordsAt(s, false) : [];
     }
     /** A Strike button: its mode on (the other off), or off when it is on; the voices' maps start their calibrations. */
-    function setStrike(mode) { setStrikeMode(st.strike === mode ? null : mode); }
+    function setStrike(mode) { if (TW && mode === 'noise') return; setStrikeMode(st.strike === mode ? null : mode); }   // (the digital twin: no white noise)
     /** Strike set to a mode (null: off; a tour's step and its end). */
     function setStrikeMode(mode) {
       mode = mode === 'sky' || mode === 'noise' ? mode : null;
@@ -306,23 +351,76 @@
       }
       if (s.meta) drawStack();
       for (const k in SBTN) { const b = $(SBTN[k]), on = st.strike === k; b.classList.toggle('active', on); b.setAttribute('aria-pressed', on); }
-      const sn = C.strikeNote({ mode: st.strike, comps: s.comps, world: s.world, band: s.band, last: st.last, loading: st.calBusy > 0 });
+      const sn = C.strikeNote({ mode: st.strike, comps: s.comps, world: s.world, band: s.band, last: st.last, loading: st.calBusy > 0, twin: TW });
       if ($('ftStrikeNote').textContent !== sn) $('ftStrikeNote').textContent = sn;
-      // the notes keep their opening text until the data are in; the histogram's says what the field's twin is (the markup
-      // holds the CMB's, so it is written only for a field whose twin differs, and once written it follows the field)
+      // the notes keep their opening text until the data are in; the histogram's says what the field's surrogate is (the markup
+      // holds the CMB's, so it is written only for a field whose surrogate differs, and once written it follows the field)
+      if (TW) { showTwin(s); return; }
       if (!st.hist) {
         const o = C.histOpenText(f, s.alpha);
         if (st.openSet || o !== C.histOpenText('dT_cmblens', 0)) { st.openSet = true; if ($('ftHistNote').textContent !== o) $('ftHistNote').textContent = o; }
       }
       if (!st.hist || !s.meta) return;
-      const r = C.findHist(st.hist, 'real', f, s.band, s.alpha), t = C.findHist(st.hist, 'twin', f, s.band, s.alpha);
+      const r = C.findHist(st.hist, 'real', f, s.band, s.alpha), t = C.findHist(st.hist, 'surrogate', f, s.band, s.alpha);
       const hp = st.playing === 'hist' || st.playing === 'noise' ? st.part : null;
-      const ht = r && t ? C.histSweepText({ comp: f, band: s.band, alpha: s.alpha, real: r, twin: t, noise: C.pixelNoise(s.meta, s.band, C.HIST_SWEEP.noise),
+      const ht = r && t ? C.histSweepText({ comp: f, band: s.band, alpha: s.alpha, real: r, surrogate: t, noise: C.pixelNoise(s.meta, s.band, C.HIST_SWEEP.noise),
         playing: hp, noiseField: st.playing === 'noise' ? st.noise[s.band] : null }) : 'No histogram of ' + C.histFieldName(f, s.band, s.alpha) + '.';
       if ($('ftHistNote').textContent !== ht) $('ftHistNote').textContent = ht;
       const pc = C.findCond(st.hist, $('ftPair').value);
       const ct = pc ? C.condSweepText(pc, st.playing === 'cond' ? st.part : null) : 'No such pair.';
       if ($('ftCondNote').textContent !== ct) $('ftCondNote').textContent = ct;
+    }
+    /** The digital twin's histogram note (SkyCore twinHistText once the file is in). */
+    function showTwin(s) {
+      const f = twinField();
+      let t;
+      if (!st.hist) t = '5 s from the field\'s lowest value to its highest: pitch follows the value, loudness the fraction of the footprint there. Then the same on each other sky the file has.';
+      else if (!f) t = 'No histogram of this field.';
+      else {
+        const fs = f.worlds.map((w) => C.findHist(st.hist, w, f.comp, s.band, 0));
+        t = fs.every(Boolean) ? C.twinHistText({ field: f, fields: fs, band: s.band, playing: st.playing === 'hist' ? st.part : null }) : 'No histogram of ' + f.label + '.';
+      }
+      if ($('ftHistNote').textContent !== t) $('ftHistNote').textContent = t;
+      if ($('ftCondNote').textContent !== C.TWIN_OFF.cond) $('ftCondNote').textContent = C.TWIN_OFF.cond;
+    }
+    /** A control greyed on the digital twin (SkyCore TWIN_OFF): aria-disabled (a button or link keeps focus) or disabled (a
+     *  menu), the reason as its title; pressing it says the reason and does nothing else. */
+    function off(el, reason) {
+      if (!el) return;
+      el.setAttribute('title', reason); el.classList.add('is-off');
+      if (el.tagName === 'SELECT') { el.disabled = true; return; }
+      el.setAttribute('aria-disabled', 'true');
+      el.addEventListener('click', (e) => { e.preventDefault(); if (e.stopImmediatePropagation) e.stopImmediatePropagation(); host.setHint(reason); host.say(reason); }, true);
+    }
+    /** The digital twin's menus: the histogram fields (SkyCore twinHistFields), the stack choices once its file is in. */
+    function twinMenus() {
+      const fm = $('ftField');
+      fm.innerHTML = C.twinHistFields(null).map((f) => '<option value="' + f.key + '">' + f.label + '</option>').join('');
+      fm.title = 'The field whose histogram the sweep plays (the tSZ in the toolbar\'s band); until you choose one, the first voice on';
+      $('ftHist').textContent = 'Each sky in turn'; $('ftHist').setAttribute('aria-label', 'Each sky in turn: histogram sweep');
+      $('ftHist').title = 'The field\'s histogram on each sky the file has (the digital twin, its surrogate, or the observed map), 5 s each; press again to stop';
+      for (const id of ['ftNoise', 'ftStrikeNoise', 'ftStackNoise']) off($(id), C.TWIN_OFF.noise);
+      for (const id of ['ftPair', 'ftCond']) off($(id), C.TWIN_OFF.cond);
+      for (const id of ['ftTour', 'ftTourBtn', 'ftTourLink']) off($(id), C.TWIN_OFF.tours);
+      if ($('ftTourNote')) $('ftTourNote').textContent = C.TWIN_OFF.tours;
+      off($('ftStackMass'), C.TWIN_OFF.stackMass); off($('ftStackUnits'), C.TWIN_OFF.stackUnits);
+      $('ftStack').textContent = 'Signal, then control'; $('ftStack').setAttribute('aria-label', 'Signal, then control: stack sweep');
+      $('ftStack').title = 'The stacked profile from the centre to the edge, 4 s, then its control; press again to stop';
+      $('ftStackSum').textContent = 'Stacks'; $('ftStackSum').title = 'The digital twin\'s stacks: the kSZ at the DESI LRGs and κ round its haloes; opening this loads them';
+      $('ftStackField').title = 'The stack and its control';
+      $('ftStackInfo').textContent = 'Opening this loads the stacks (9 kB).';
+      // the popover's two notes that state HalfDome's surrogate and stack (no ids: found by their words)
+      const notes = typeof document !== 'undefined' && document.querySelectorAll ? Array.from(document.querySelectorAll('#ftSet p.note')) : [];
+      for (const p of notes) {
+        const t = p.textContent || '';
+        if (/^Beyond the power spectrum/.test(t)) p.textContent = 'Beyond the power spectrum: summaries of the footprint, not positions. The surrogate is a resimulation from random phases, not an exact-spectrum copy.';
+        else if (/^Correlations with the halo catalogue/.test(t)) p.textContent = 'The kSZ stack is the paper\'s estimator at the LRGs; its controls swap the digital twin\'s velocities for others or shuffle their signs. The κ rings compare the haloes with random points in the footprint.';
+      }
+    }
+    function twinStackMenu() {
+      const fm = $('ftStackField');
+      fm.innerHTML = C.twinStackOptions(st.stacks).map((o) => '<option value="' + o.id + '">' + o.label + '</option>').join('');
+      fm.value = twinStackId();
     }
     function isOpen() { return !!$('ftSet').open; }
     function open() { $('ftSet').open = true; }
@@ -348,16 +446,18 @@
     $('ftStackPlot').addEventListener('pointerleave', (e) => { if (e.pointerType !== 'touch' && !st.sweep && st.cursor !== null) { st.cursor = null; show(); } });
     $('ftStackPlot').addEventListener('keydown', (e) => {
       if (!st.stacks) return;
-      const nb = C.STACK.bins, c = st.cursor;
+      const nb = stackBins(), c = st.cursor;
+      if (!nb) return;
       const k = e.key === 'ArrowRight' || e.key === 'ArrowUp' ? Math.min(nb - 1, c === null ? 0 : c + 1)
         : e.key === 'ArrowLeft' || e.key === 'ArrowDown' ? Math.max(0, c === null ? 0 : c - 1) : e.key === 'Home' ? 0 : e.key === 'End' ? nb - 1 : null;
       if (k === null) return;
       e.preventDefault(); st.cursor = k; show();
-      host.say(C.stackReadText(stackSel(), k));
+      host.say(TW ? C.twinStackReadText(st.stacks, twinStackId(), k, { world: twinWorld() }) : C.stackReadText(stackSel(), k));
     });
     $('ftSet').addEventListener('toggle', () => { if (isOpen()) { if (host.onOpen) host.onOpen(); show(); } });
     // Tours: Start hands the chosen tour to the page; without a page that runs tours, the link opens it in the Sky Explorer
-    const tourLink = () => { const l = $('ftTourLink'); if (l) l.setAttribute('href', 'sky.html' + C.hashWithTour('', $('ftTour').value, 1)); };
+    const tourLink = () => { const l = $('ftTourLink'); if (l && !TW) l.setAttribute('href', 'sky.html' + C.hashWithTour('', $('ftTour').value, 1)); };
+    if (TW) { twinMenus(); if ($('ftTourLink')) $('ftTourLink').removeAttribute('href'); }
     if ($('ftTour')) {
       $('ftTour').addEventListener('change', tourLink);
       if ($('ftTourBtn')) $('ftTourBtn').addEventListener('click', () => { if (host.onTour) host.onTour($('ftTour').value); });

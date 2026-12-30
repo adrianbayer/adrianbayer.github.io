@@ -1,19 +1,19 @@
 {
  "generated_by": "export_field_tools.py",
  "version": 1,
- "generated_utc": "2026-12-29T02:32:39Z",
+ "generated_utc": "2026-12-29T18:26:35Z",
  "host": "worker5023",
  "python": "3.9.18",
  "numpy": "1.26.2",
  "healpy": "1.16.6",
  "omp_num_threads": "64",
  "pairs_with": {
-  "field_level.json": "753a99eae21a65dcbf151c43e917e4f282a802ff2269cbf591ba9140f4aed256",
+  "field_level.json": "15895cae67da219ed123b0dc42b093d0b64b62ca3e9506dc02791855069ab202",
   "sky_img.json": "a48c3ab0b2ca818ab313fcbe8a492c6bef5deeed937b1d885e36e29c50a2fc59",
   "halos.json": "0bb95e1f13921acf99842fc75de77317e1d884fb89a09dfb54d7d7301e1c3e9f"
  },
  "kind": "distribution sweeps: one-point histograms and conditional tables",
- "maps": "the site's value-map recipe, unclipped: alm band-limited to l <= 3000 (cosine taper 2500-3000), synthesized at NSIDE 2048, mean of the 16 sub-pixels of each NSIDE-512 pixel; twin: the alms times field_level.json's shared phases (seed 20261228, phase_sha256 reproduced); tSZ of a band = g(nu) / g(143) times the 143 GHz map; T_tot = dT_cmblens + dT_tsz + dT_cib + dT_ksz; d = T_len - T_unl; r(0.5), r1 by export_field_level.remap_read; T_unl from its alm",
+ "maps": "the site's value-map recipe, unclipped: alm band-limited to l <= 3000 (cosine taper 2500-3000), synthesized at NSIDE 2048, mean of the 16 sub-pixels of each NSIDE-512 pixel; surrogate: the alms times field_level.json's shared phases (seed 20261228, phase_sha256 reproduced); tSZ of a band = g(nu) / g(143) times the 143 GHz map; T_tot = dT_cmblens + dT_tsz + dT_cib + dT_ksz; d = T_len - T_unl; r(0.5), r1 by export_field_level.remap_read; T_unl from its alm",
  "map_checks": {
   "median_sigma_vs_peaks_max": 1.6627744464617682e-14,
   "value_map_max_steps_inside_clip": 0.49999999678854296,
@@ -22,8 +22,8 @@
  "bins": 64,
  "floor_dB": -60.0,
  "h_rule": "h = (v - median) / sigma, sigma = sqrt(mean((v - median)^2)) of the unclipped NSIDE-512 map (equal-area pixels; the sky-rain peaks' sigma); bins: 64 equal bins of h from h_min to h_max (edges h_min + k dh, the last bin closed)",
- "level_rule": "level_dB = max(-60, 10 log10(p / phi(0))), p = count / (n dh) (density per unit sigma), phi(0) = 1 / sqrt(2 pi): 0 dB = the peak density of a Gaussian with the field's own sigma, the one reference for every field and its twin; an empty bin is at the floor. -60 dB = a millionth of the Gaussian peak density (a Gaussian reaches it at |h| = 5.26); one_pixel_dB = the level of a bin holding one pixel",
- "gaussian_reference": "a Gaussian field (the white-noise reference; the twin approaches it) has level_dB(h) = -(10 / ln 10) h^2 / 2 = -2.1715 h^2 at h, skewness 0 and excess kurtosis 0; it reaches the floor at |h| = 5.26. White noise made in the browser per pixel with sigma = SkyCore.pixelNoise is such a field",
+ "level_rule": "level_dB = max(-60, 10 log10(p / phi(0))), p = count / (n dh) (density per unit sigma), phi(0) = 1 / sqrt(2 pi): 0 dB = the peak density of a Gaussian with the field's own sigma, the one reference for every field and its surrogate; an empty bin is at the floor. -60 dB = a millionth of the Gaussian peak density (a Gaussian reaches it at |h| = 5.26); one_pixel_dB = the level of a bin holding one pixel",
+ "gaussian_reference": "a Gaussian field (the white-noise reference; the surrogate approaches it) has level_dB(h) = -(10 / ln 10) h^2 / 2 = -2.1715 h^2 at h, skewness 0 and excess kurtosis 0; it reaches the floor at |h| = 5.26. White noise made in the browser per pixel with sigma = SkyCore.pixelNoise is such a field",
  "noise_note": "every histogram is of the noise-free map and sigma is the noise-free sigma; noise.pixel_sigma_uK is the SO-like white noise in one NSIDE-512 pixel of that band (SonifyCore.noisePixelSigma of noiseLevel('so_baseline', band)), for reference",
  "moments_rule": "mean, std (about the mean), skew = <(v - mean)^3> / std^3, excess_kurtosis = <(v - mean)^4> / std^4 - 3, over the N equal-area pixels (float64)",
  "fields": [
@@ -1084,8 +1084,8 @@
    }
   },
   {
-   "key": "twin:dT_cmblens",
-   "world": "twin",
+   "key": "surrogate:dT_cmblens",
+   "world": "surrogate",
    "component": "dT_cmblens",
    "band": null,
    "units": "muK",
@@ -1106,20 +1106,20 @@
    "frac_below_minus3": 0.00116729736328125,
    "frac_above_plus3": 0.0013326009114583333,
    "check": {
-    "peaks_key": "twin:dT_cmblens",
+    "peaks_key": "surrogate:dT_cmblens",
     "median_sigma_vs_peaks": 0.0,
     "value_map_max_steps_inside_clip": 0.49999989352011603
    },
    "value_map": {
-    "file": "dT_cmblens_twin_val16_n512.png",
+    "file": "dT_cmblens_surrogate_val16_n512.png",
     "codes_from": null,
     "derived": null,
     "clip_h": [-3.2399202329940047,3.289873289364651]
    }
   },
   {
-   "key": "twin:dT_ksz",
-   "world": "twin",
+   "key": "surrogate:dT_ksz",
+   "world": "surrogate",
    "component": "dT_ksz",
    "band": null,
    "units": "muK",
@@ -1140,20 +1140,20 @@
    "frac_below_minus3": 0.0013062159220377605,
    "frac_above_plus3": 0.0013898213704427083,
    "check": {
-    "peaks_key": "twin:dT_ksz",
+    "peaks_key": "surrogate:dT_ksz",
     "median_sigma_vs_peaks": 0.0,
     "value_map_max_steps_inside_clip": 0.4999999573336101
    },
    "value_map": {
-    "file": "dT_ksz_twin_val16_n512.png",
+    "file": "dT_ksz_surrogate_val16_n512.png",
     "codes_from": null,
     "derived": null,
     "clip_h": [-3.2825779331859004,3.2880600494695664]
    }
   },
   {
-   "key": "twin:dT_tsz_f93",
-   "world": "twin",
+   "key": "surrogate:dT_tsz_f93",
+   "world": "surrogate",
    "component": "dT_tsz",
    "band": 93,
    "units": "muK",
@@ -1174,7 +1174,7 @@
    "frac_below_minus3": 0.0013408660888671875,
    "frac_above_plus3": 0.0013564427693684895,
    "check": {
-    "peaks_key": "twin:dT_tsz_dec",
+    "peaks_key": "surrogate:dT_tsz_dec",
     "median_sigma_vs_peaks": 0.0,
     "value_map_max_steps_inside_clip": 0.49999986607112207
    },
@@ -1185,14 +1185,14 @@
    },
    "value_map": {
     "file": null,
-    "codes_from": "dT_tsz_inc_twin_val16_n512.png",
+    "codes_from": "dT_tsz_inc_surrogate_val16_n512.png",
     "derived": null,
     "clip_h": [-3.2791708391116035,3.288348825602744]
    }
   },
   {
-   "key": "twin:dT_tsz_f143",
-   "world": "twin",
+   "key": "surrogate:dT_tsz_f143",
+   "world": "surrogate",
    "component": "dT_tsz",
    "band": 143,
    "units": "muK",
@@ -1213,7 +1213,7 @@
    "frac_below_minus3": 0.0013408660888671875,
    "frac_above_plus3": 0.0013564427693684895,
    "check": {
-    "peaks_key": "twin:dT_tsz_dec",
+    "peaks_key": "surrogate:dT_tsz_dec",
     "median_sigma_vs_peaks": 4.440892098500626e-16,
     "value_map_max_steps_inside_clip": 0.49999986607037494
    },
@@ -1224,14 +1224,14 @@
    },
    "value_map": {
     "file": null,
-    "codes_from": "dT_tsz_inc_twin_val16_n512.png",
+    "codes_from": "dT_tsz_inc_surrogate_val16_n512.png",
     "derived": null,
     "clip_h": [-3.279170839111605,3.2883488256027458]
    }
   },
   {
-   "key": "twin:dT_tsz_f145",
-   "world": "twin",
+   "key": "surrogate:dT_tsz_f145",
+   "world": "surrogate",
    "component": "dT_tsz",
    "band": 145,
    "units": "muK",
@@ -1252,7 +1252,7 @@
    "frac_below_minus3": 0.0013408660888671875,
    "frac_above_plus3": 0.0013564427693684895,
    "check": {
-    "peaks_key": "twin:dT_tsz_dec",
+    "peaks_key": "surrogate:dT_tsz_dec",
     "median_sigma_vs_peaks": 1.521831412839056e-16,
     "value_map_max_steps_inside_clip": 0.49999986607738545
    },
@@ -1263,14 +1263,14 @@
    },
    "value_map": {
     "file": null,
-    "codes_from": "dT_tsz_inc_twin_val16_n512.png",
+    "codes_from": "dT_tsz_inc_surrogate_val16_n512.png",
     "derived": null,
     "clip_h": [-3.2791708391116026,3.288348825602744]
    }
   },
   {
-   "key": "twin:dT_tsz_f217",
-   "world": "twin",
+   "key": "surrogate:dT_tsz_f217",
+   "world": "surrogate",
    "component": "dT_tsz",
    "band": 217,
    "units": "muK",
@@ -1291,7 +1291,7 @@
    "frac_below_minus3": 0.0013408660888671875,
    "frac_above_plus3": 0.0013564427693684895,
    "check": {
-    "peaks_key": "twin:dT_tsz_dec",
+    "peaks_key": "surrogate:dT_tsz_dec",
     "median_sigma_vs_peaks": 2.220446049250313e-16,
     "value_map_max_steps_inside_clip": 0.49999986607723307
    },
@@ -1302,14 +1302,14 @@
    },
    "value_map": {
     "file": null,
-    "codes_from": "dT_tsz_inc_twin_val16_n512.png",
+    "codes_from": "dT_tsz_inc_surrogate_val16_n512.png",
     "derived": null,
     "clip_h": [-3.2791708391116026,3.2883488256027436]
    }
   },
   {
-   "key": "twin:dT_tsz_f225",
-   "world": "twin",
+   "key": "surrogate:dT_tsz_f225",
+   "world": "surrogate",
    "component": "dT_tsz",
    "band": 225,
    "units": "muK",
@@ -1330,7 +1330,7 @@
    "frac_below_minus3": 0.0013564427693684895,
    "frac_above_plus3": 0.0013408660888671875,
    "check": {
-    "peaks_key": "twin:dT_tsz_inc",
+    "peaks_key": "surrogate:dT_tsz_inc",
     "median_sigma_vs_peaks": 2.220446049250313e-16,
     "value_map_max_steps_inside_clip": 0.49999986606618624
    },
@@ -1340,15 +1340,15 @@
     "pixel_sigma_over_sigma": 9.691940749165612
    },
    "value_map": {
-    "file": "dT_tsz_inc_twin_val16_n512.png",
+    "file": "dT_tsz_inc_surrogate_val16_n512.png",
     "codes_from": null,
     "derived": null,
     "clip_h": [-3.2883488256027436,3.2791708391116026]
    }
   },
   {
-   "key": "twin:dT_tsz_f280",
-   "world": "twin",
+   "key": "surrogate:dT_tsz_f280",
+   "world": "surrogate",
    "component": "dT_tsz",
    "band": 280,
    "units": "muK",
@@ -1369,7 +1369,7 @@
    "frac_below_minus3": 0.0013564427693684895,
    "frac_above_plus3": 0.0013408660888671875,
    "check": {
-    "peaks_key": "twin:dT_tsz_inc",
+    "peaks_key": "surrogate:dT_tsz_inc",
     "median_sigma_vs_peaks": 1.1102230246251565e-16,
     "value_map_max_steps_inside_clip": 0.49999986607167335
    },
@@ -1379,15 +1379,15 @@
     "pixel_sigma_over_sigma": 2.732777190692316
    },
    "value_map": {
-    "file": "dT_tsz_inc_twin_val16_n512.png",
+    "file": "dT_tsz_inc_surrogate_val16_n512.png",
     "codes_from": null,
     "derived": null,
     "clip_h": [-3.288348825602745,3.279170839111603]
    }
   },
   {
-   "key": "twin:dT_tsz_f353",
-   "world": "twin",
+   "key": "surrogate:dT_tsz_f353",
+   "world": "surrogate",
    "component": "dT_tsz",
    "band": 353,
    "units": "muK",
@@ -1408,7 +1408,7 @@
    "frac_below_minus3": 0.0013564427693684895,
    "frac_above_plus3": 0.0013408660888671875,
    "check": {
-    "peaks_key": "twin:dT_tsz_inc",
+    "peaks_key": "surrogate:dT_tsz_inc",
     "median_sigma_vs_peaks": 1.1102230246251565e-16,
     "value_map_max_steps_inside_clip": 0.4999998660783777
    },
@@ -1418,15 +1418,15 @@
     "pixel_sigma_over_sigma": 1.2218332457887784
    },
    "value_map": {
-    "file": "dT_tsz_inc_twin_val16_n512.png",
+    "file": "dT_tsz_inc_surrogate_val16_n512.png",
     "codes_from": null,
     "derived": null,
     "clip_h": [-3.288348825602745,3.279170839111603]
    }
   },
   {
-   "key": "twin:dT_cib_f93",
-   "world": "twin",
+   "key": "surrogate:dT_cib_f93",
+   "world": "surrogate",
    "component": "dT_cib",
    "band": 93,
    "units": "muK",
@@ -1447,7 +1447,7 @@
    "frac_below_minus3": 0.001334826151529948,
    "frac_above_plus3": 0.0013332366943359375,
    "check": {
-    "peaks_key": "twin:dT_cib_f93",
+    "peaks_key": "surrogate:dT_cib_f93",
     "median_sigma_vs_peaks": 0.0,
     "value_map_max_steps_inside_clip": 0.4999998837558726
    },
@@ -1457,15 +1457,15 @@
     "pixel_sigma_over_sigma": 1.4001817409516093
    },
    "value_map": {
-    "file": "dT_cib_f93_twin_val16_n512.png",
+    "file": "dT_cib_f93_surrogate_val16_n512.png",
     "codes_from": null,
     "derived": null,
     "clip_h": [-3.2834799519175415,3.285146239254778]
    }
   },
   {
-   "key": "twin:dT_cib_f143",
-   "world": "twin",
+   "key": "surrogate:dT_cib_f143",
+   "world": "surrogate",
    "component": "dT_cib",
    "band": 143,
    "units": "muK",
@@ -1486,7 +1486,7 @@
    "frac_below_minus3": 0.0013364156087239583,
    "frac_above_plus3": 0.0013532638549804688,
    "check": {
-    "peaks_key": "twin:dT_cib_f143",
+    "peaks_key": "surrogate:dT_cib_f143",
     "median_sigma_vs_peaks": 0.0,
     "value_map_max_steps_inside_clip": 0.49999995201473196
    },
@@ -1496,15 +1496,15 @@
     "pixel_sigma_over_sigma": 0.7407758587612032
    },
    "value_map": {
-    "file": "dT_cib_f143_twin_val16_n512.png",
+    "file": "dT_cib_f143_surrogate_val16_n512.png",
     "codes_from": null,
     "derived": null,
     "clip_h": [-3.2819237568004773,3.2832690559022235]
    }
   },
   {
-   "key": "twin:dT_cib_f145",
-   "world": "twin",
+   "key": "surrogate:dT_cib_f145",
+   "world": "surrogate",
    "component": "dT_cib",
    "band": 145,
    "units": "muK",
@@ -1525,7 +1525,7 @@
    "frac_below_minus3": 0.0013373692830403645,
    "frac_above_plus3": 0.0013554890950520833,
    "check": {
-    "peaks_key": "twin:dT_cib_f145",
+    "peaks_key": "surrogate:dT_cib_f145",
     "median_sigma_vs_peaks": 0.0,
     "value_map_max_steps_inside_clip": 0.49999993697147177
    },
@@ -1535,15 +1535,15 @@
     "pixel_sigma_over_sigma": 0.7180249937861702
    },
    "value_map": {
-    "file": "dT_cib_f145_twin_val16_n512.png",
+    "file": "dT_cib_f145_surrogate_val16_n512.png",
     "codes_from": null,
     "derived": null,
     "clip_h": [-3.28260314519231,3.283717618592286]
    }
   },
   {
-   "key": "twin:dT_cib_f217",
-   "world": "twin",
+   "key": "surrogate:dT_cib_f217",
+   "world": "surrogate",
    "component": "dT_cib",
    "band": 217,
    "units": "muK",
@@ -1564,7 +1564,7 @@
    "frac_below_minus3": 0.0013284683227539062,
    "frac_above_plus3": 0.001354535420735677,
    "check": {
-    "peaks_key": "twin:dT_cib_f217",
+    "peaks_key": "surrogate:dT_cib_f217",
     "median_sigma_vs_peaks": 0.0,
     "value_map_max_steps_inside_clip": 0.49999996420501924
    },
@@ -1574,15 +1574,15 @@
     "pixel_sigma_over_sigma": 0.5466369214030979
    },
    "value_map": {
-    "file": "dT_cib_f217_twin_val16_n512.png",
+    "file": "dT_cib_f217_surrogate_val16_n512.png",
     "codes_from": null,
     "derived": null,
     "clip_h": [-3.28155048863523,3.2870906090854906]
    }
   },
   {
-   "key": "twin:dT_cib_f225",
-   "world": "twin",
+   "key": "surrogate:dT_cib_f225",
+   "world": "surrogate",
    "component": "dT_cib",
    "band": 225,
    "units": "muK",
@@ -1603,7 +1603,7 @@
    "frac_below_minus3": 0.0013259251912434895,
    "frac_above_plus3": 0.0013570785522460938,
    "check": {
-    "peaks_key": "twin:dT_cib_f225",
+    "peaks_key": "surrogate:dT_cib_f225",
     "median_sigma_vs_peaks": 0.0,
     "value_map_max_steps_inside_clip": 0.4999999289358854
    },
@@ -1613,15 +1613,15 @@
     "pixel_sigma_over_sigma": 0.48766187595052285
    },
    "value_map": {
-    "file": "dT_cib_f225_twin_val16_n512.png",
+    "file": "dT_cib_f225_surrogate_val16_n512.png",
     "codes_from": null,
     "derived": null,
     "clip_h": [-3.2797434703045245,3.2881178457803566]
    }
   },
   {
-   "key": "twin:dT_cib_f280",
-   "world": "twin",
+   "key": "surrogate:dT_cib_f280",
+   "world": "surrogate",
    "component": "dT_cib",
    "band": 280,
    "units": "muK",
@@ -1642,7 +1642,7 @@
    "frac_below_minus3": 0.001324017842610677,
    "frac_above_plus3": 0.001365979512532552,
    "check": {
-    "peaks_key": "twin:dT_cib_f280",
+    "peaks_key": "surrogate:dT_cib_f280",
     "median_sigma_vs_peaks": 0.0,
     "value_map_max_steps_inside_clip": 0.4999993935730593
    },
@@ -1652,15 +1652,15 @@
     "pixel_sigma_over_sigma": 0.5481957448232492
    },
    "value_map": {
-    "file": "dT_cib_f280_twin_val16_n512.png",
+    "file": "dT_cib_f280_surrogate_val16_n512.png",
     "codes_from": null,
     "derived": null,
     "clip_h": [-3.2779227102844253,3.288117843187364]
    }
   },
   {
-   "key": "twin:dT_cib_f353",
-   "world": "twin",
+   "key": "surrogate:dT_cib_f353",
+   "world": "surrogate",
    "component": "dT_cib",
    "band": 353,
    "units": "muK",
@@ -1681,7 +1681,7 @@
    "frac_below_minus3": 0.0013151168823242188,
    "frac_above_plus3": 0.0013491312662760417,
    "check": {
-    "peaks_key": "twin:dT_cib_f353",
+    "peaks_key": "surrogate:dT_cib_f353",
     "median_sigma_vs_peaks": 0.0,
     "value_map_max_steps_inside_clip": 0.4999999650304003
    },
@@ -1691,15 +1691,15 @@
     "pixel_sigma_over_sigma": 0.19362275938272397
    },
    "value_map": {
-    "file": "dT_cib_f353_twin_val16_n512.png",
+    "file": "dT_cib_f353_surrogate_val16_n512.png",
     "codes_from": null,
     "derived": null,
     "clip_h": [-3.2789202352320705,3.2850983846879926]
    }
   },
   {
-   "key": "twin:T_tot_f93",
-   "world": "twin",
+   "key": "surrogate:T_tot_f93",
+   "world": "surrogate",
    "component": "T_tot",
    "band": 93,
    "units": "muK",
@@ -1720,7 +1720,7 @@
    "frac_below_minus3": 0.0011771519978841145,
    "frac_above_plus3": 0.001324017842610677,
    "check": {
-    "peaks_key": "twin:T_tot_f93",
+    "peaks_key": "surrogate:T_tot_f93",
     "median_sigma_vs_peaks": 2.241221059376744e-16
    },
    "noise": {
@@ -1731,8 +1731,8 @@
    "value_map": null
   },
   {
-   "key": "twin:T_tot_f143",
-   "world": "twin",
+   "key": "surrogate:T_tot_f143",
+   "world": "surrogate",
    "component": "T_tot",
    "band": 143,
    "units": "muK",
@@ -1753,7 +1753,7 @@
    "frac_below_minus3": 0.0011765162150065105,
    "frac_above_plus3": 0.0013268788655598958,
    "check": {
-    "peaks_key": "twin:T_tot_f143",
+    "peaks_key": "surrogate:T_tot_f143",
     "median_sigma_vs_peaks": 8.751607354214778e-16
    },
    "noise": {
@@ -1764,8 +1764,8 @@
    "value_map": null
   },
   {
-   "key": "twin:T_tot_f145",
-   "world": "twin",
+   "key": "surrogate:T_tot_f145",
+   "world": "surrogate",
    "component": "T_tot",
    "band": 145,
    "units": "muK",
@@ -1786,7 +1786,7 @@
    "frac_below_minus3": 0.0011768341064453125,
    "frac_above_plus3": 0.0013268788655598958,
    "check": {
-    "peaks_key": "twin:T_tot_f145",
+    "peaks_key": "surrogate:T_tot_f145",
     "median_sigma_vs_peaks": 7.156481569367521e-16
    },
    "noise": {
@@ -1797,8 +1797,8 @@
    "value_map": null
   },
   {
-   "key": "twin:T_tot_f217",
-   "world": "twin",
+   "key": "surrogate:T_tot_f217",
+   "world": "surrogate",
    "component": "T_tot",
    "band": 217,
    "units": "muK",
@@ -1819,7 +1819,7 @@
    "frac_below_minus3": 0.0011666615804036458,
    "frac_above_plus3": 0.0013437271118164062,
    "check": {
-    "peaks_key": "twin:T_tot_f217",
+    "peaks_key": "surrogate:T_tot_f217",
     "median_sigma_vs_peaks": 1.8592498185536953e-15
    },
    "noise": {
@@ -1830,8 +1830,8 @@
    "value_map": null
   },
   {
-   "key": "twin:T_tot_f225",
-   "world": "twin",
+   "key": "surrogate:T_tot_f225",
+   "world": "surrogate",
    "component": "T_tot",
    "band": 225,
    "units": "muK",
@@ -1852,7 +1852,7 @@
    "frac_below_minus3": 0.0011663436889648438,
    "frac_above_plus3": 0.0013475418090820312,
    "check": {
-    "peaks_key": "twin:T_tot_f225",
+    "peaks_key": "surrogate:T_tot_f225",
     "median_sigma_vs_peaks": 1.101152413728795e-15
    },
    "noise": {
@@ -1863,8 +1863,8 @@
    "value_map": null
   },
   {
-   "key": "twin:T_tot_f280",
-   "world": "twin",
+   "key": "surrogate:T_tot_f280",
+   "world": "surrogate",
    "component": "T_tot",
    "band": 280,
    "units": "muK",
@@ -1885,7 +1885,7 @@
    "frac_below_minus3": 0.0011742909749348958,
    "frac_above_plus3": 0.0013357798258463542,
    "check": {
-    "peaks_key": "twin:T_tot_f280",
+    "peaks_key": "surrogate:T_tot_f280",
     "median_sigma_vs_peaks": 1.6627744464617682e-14
    },
    "noise": {
@@ -1896,8 +1896,8 @@
    "value_map": null
   },
   {
-   "key": "twin:T_tot_f353",
-   "world": "twin",
+   "key": "surrogate:T_tot_f353",
+   "world": "surrogate",
    "component": "T_tot",
    "band": 353,
    "units": "muK",
@@ -1918,7 +1918,7 @@
    "frac_below_minus3": 0.0012238820393880208,
    "frac_above_plus3": 0.001350720723470052,
    "check": {
-    "peaks_key": "twin:T_tot_f353",
+    "peaks_key": "surrogate:T_tot_f353",
     "median_sigma_vs_peaks": 7.615118406513907e-16
    },
    "noise": {
@@ -1929,8 +1929,8 @@
    "value_map": null
   },
   {
-   "key": "twin:dT_cmbunl",
-   "world": "twin",
+   "key": "surrogate:dT_cmbunl",
+   "world": "surrogate",
    "component": "dT_cmbunl",
    "band": null,
    "units": "muK",
@@ -1951,7 +1951,7 @@
    "frac_below_minus3": 0.0011650721232096355,
    "frac_above_plus3": 0.0013300577799479167,
    "check": {
-    "peaks_key": "twin:dT_cmbunl",
+    "peaks_key": "surrogate:dT_cmbunl",
     "median_sigma_vs_peaks": 0.0
    },
    "value_map": {
@@ -1962,8 +1962,8 @@
    }
   },
   {
-   "key": "twin:lens_d",
-   "world": "twin",
+   "key": "surrogate:lens_d",
+   "world": "surrogate",
    "component": "lens_d",
    "band": null,
    "units": "muK",
@@ -1984,20 +1984,20 @@
    "frac_below_minus3": 0.001357714335123698,
    "frac_above_plus3": 0.0013297398885091145,
    "check": {
-    "peaks_key": "twin:lens_d",
+    "peaks_key": "surrogate:lens_d",
     "median_sigma_vs_peaks": 0.0,
     "value_map_max_steps_inside_clip": 0.49999990363991265
    },
    "value_map": {
-    "file": "lens_d_twin_val16_n512.png",
+    "file": "lens_d_surrogate_val16_n512.png",
     "codes_from": null,
     "derived": null,
     "clip_h": [-3.2961205632928965,3.2837736311820285]
    }
   },
   {
-   "key": "twin:lens_r05",
-   "world": "twin",
+   "key": "surrogate:lens_r05",
+   "world": "surrogate",
    "component": "lens_r05",
    "band": null,
    "units": "muK",
@@ -2018,20 +2018,20 @@
    "frac_below_minus3": 0.0017604827880859375,
    "frac_above_plus3": 0.0017070770263671875,
    "check": {
-    "peaks_key": "twin:lens_r05",
+    "peaks_key": "surrogate:lens_r05",
     "median_sigma_vs_peaks": 0.0,
     "value_map_max_steps_inside_clip": 0.4999999124170585
    },
    "value_map": {
-    "file": "lens_r05_twin_val16_n512.png",
+    "file": "lens_r05_surrogate_val16_n512.png",
     "codes_from": null,
     "derived": null,
     "clip_h": [-3.4293896203054866,3.4142297727820066]
    }
   },
   {
-   "key": "twin:lens_r1",
-   "world": "twin",
+   "key": "surrogate:lens_r1",
+   "world": "surrogate",
    "component": "lens_r1",
    "band": null,
    "units": "muK",
@@ -2052,20 +2052,20 @@
    "frac_below_minus3": 0.0032033920288085938,
    "frac_above_plus3": 0.003070195515950521,
    "check": {
-    "peaks_key": "twin:lens_r1",
+    "peaks_key": "surrogate:lens_r1",
     "median_sigma_vs_peaks": 0.0,
     "value_map_max_steps_inside_clip": 0.4999998785947898
    },
    "value_map": {
-    "file": "lens_r1_twin_val16_n512.png",
+    "file": "lens_r1_surrogate_val16_n512.png",
     "codes_from": null,
     "derived": null,
     "clip_h": [-3.8907115184441796,3.866063633808153]
    }
   },
   {
-   "key": "twin:kappa",
-   "world": "twin",
+   "key": "surrogate:kappa",
+   "world": "surrogate",
    "component": "kappa",
    "band": null,
    "units": "dimensionless",
@@ -2086,12 +2086,12 @@
    "frac_below_minus3": 0.0013367335001627605,
    "frac_above_plus3": 0.0013898213704427083,
    "check": {
-    "peaks_key": "twin:kappa",
+    "peaks_key": "surrogate:kappa",
     "median_sigma_vs_peaks": 0.0,
     "value_map_max_steps_inside_clip": 0.499999764795989
    },
    "value_map": {
-    "file": "kappa_twin_val16_n512.png",
+    "file": "kappa_surrogate_val16_n512.png",
     "codes_from": null,
     "derived": null,
     "clip_h": [-3.278796173230558,3.2975059406919427]
@@ -2099,7 +2099,7 @@
   }
  ],
  "conditional_rule": "target t and conditioning field c (NSIDE-512, unclipped, the same sky); 16 equal-area bins by the rank of c (bin = floor(rank 16 / N), ties by RING index; ascending c: for the tSZ at 143 GHz the first bin is the deepest decrement, at 353 GHz the last bin the highest increment); per bin: count, mean_h and std_h of (t - median_t) / sigma_t, given_median (units of c) and given_median_h = (given_median - median_c) / sigma_c. Gaussian prediction: r = the pixel correlation of t and c; for jointly Gaussian t and c, E[t | c] is linear in c and the spread constant: gauss_mean_h = (mean_t - median_t) / sigma_t + r (std_t / sigma_t) given_z_mean, gauss_std_h = (std_t / sigma_t) sqrt(1 - r^2 + r^2 given_z_var), z = (c - mean_c) / std_c. What the spectra fix; departures from it are beyond the spectra",
- "gradients": "|grad T_unl| [muK/rad] and |grad phi| [rad] by healpy alm2map_der1 at NSIDE 2048 from the band-limited alms (phi_lm = 2 kappa_lm / (l (l + 1)), as the delensing remap), the product taken at NSIDE 2048, then the NSIDE-512 means; per sky (the twin's from the twin alms)",
+ "gradients": "|grad T_unl| [muK/rad] and |grad phi| [rad] by healpy alm2map_der1 at NSIDE 2048 from the band-limited alms (phi_lm = 2 kappa_lm / (l (l + 1)), as the delensing remap), the product taken at NSIDE 2048, then the NSIDE-512 means; per sky (the surrogate's from the surrogate alms)",
  "conditional": [
   {
    "key": "real:dT_ksz|dT_tsz_f143",
@@ -2312,8 +2312,8 @@
    "spread_ratio_last_over_first_dB": 13.991567941125837
   },
   {
-   "key": "twin:dT_ksz|dT_tsz_f143",
-   "world": "twin",
+   "key": "surrogate:dT_ksz|dT_tsz_f143",
+   "world": "surrogate",
    "target": "dT_ksz",
    "given": "dT_tsz_f143",
    "given_units": "muK",
@@ -2347,8 +2347,8 @@
    "spread_ratio_last_over_first_dB": -0.02471170905741416
   },
   {
-   "key": "twin:dT_ksz|dT_tsz_f353",
-   "world": "twin",
+   "key": "surrogate:dT_ksz|dT_tsz_f353",
+   "world": "surrogate",
    "target": "dT_ksz",
    "given": "dT_tsz_f353",
    "given_units": "muK",
@@ -2382,8 +2382,8 @@
    "spread_ratio_last_over_first_dB": 0.024711709057413093
   },
   {
-   "key": "twin:dT_cib_f143|dT_tsz_f143",
-   "world": "twin",
+   "key": "surrogate:dT_cib_f143|dT_tsz_f143",
+   "world": "surrogate",
    "target": "dT_cib_f143",
    "given": "dT_tsz_f143",
    "given_units": "muK",
@@ -2417,8 +2417,8 @@
    "spread_ratio_last_over_first_dB": 0.006377564553046743
   },
   {
-   "key": "twin:dT_cib_f353|dT_tsz_f353",
-   "world": "twin",
+   "key": "surrogate:dT_cib_f353|dT_tsz_f353",
+   "world": "surrogate",
    "target": "dT_cib_f353",
    "given": "dT_tsz_f353",
    "given_units": "muK",
@@ -2452,8 +2452,8 @@
    "spread_ratio_last_over_first_dB": -0.009801334994119983
   },
   {
-   "key": "twin:lens_d|gradT_gradphi",
-   "world": "twin",
+   "key": "surrogate:lens_d|gradT_gradphi",
+   "world": "surrogate",
    "target": "lens_d",
    "given": "gradT_gradphi",
    "given_units": "muK",
@@ -2487,8 +2487,8 @@
    "spread_ratio_last_over_first_dB": 0.13217295043191177
   },
   {
-   "key": "twin:lens_d|gradT",
-   "world": "twin",
+   "key": "surrogate:lens_d|gradT",
+   "world": "surrogate",
    "target": "lens_d",
    "given": "gradT",
    "given_units": "muK/rad",

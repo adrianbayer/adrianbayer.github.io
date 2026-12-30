@@ -159,6 +159,12 @@ mjx-container[display="true"]{overflow-x:auto;overflow-y:hidden;max-width:100%;p
     <a href="about.html" aria-current="page">How it works</a>
   </nav>
   <div class="topbar__actions">
+    <!-- the universe (universe.js): HalfDome, the default, or the DESI digital twin; the same on every page -->
+    <div class="uni" id="uni" role="group" aria-labelledby="uniLabel">
+      <span class="uni__label" id="uniLabel">Universe</span>
+      <span class="seg"><button type="button" class="btn uni__btn active" id="uniHalfdome" data-universe="halfdome" aria-pressed="true" title="HalfDome: the simulated microwave sky of the HalfDome simulations (the default)">HalfDome</button><button type="button" class="btn uni__btn" id="uniDesi" data-universe="desi" aria-pressed="false" title="DESI digital twin: a model of our Universe, not an observation (a FastPM resimulation from initial conditions that LiFT inferred from DESI DR1 LRGs)">DESI<span class="uni__x"> digital</span> twin</button></span>
+      <span class="uni__note" id="uniNote" role="status" aria-live="polite"></span>
+    </div>
     <button type="button" class="btn" id="allBtn" aria-pressed="false" title="Show every section on one page (for reading through, searching or printing)">Single page</button>
   </div>
 </header>
@@ -183,6 +189,7 @@ mjx-container[display="true"]{overflow-x:auto;overflow-y:hidden;max-width:100%;p
   <button type="button" class="tab" role="tab" id="tab-controls" aria-controls="controls" aria-selected="false" tabindex="-1">Controls</button>
   <button type="button" class="tab" role="tab" id="tab-repro" aria-controls="repro" aria-selected="false" tabindex="-1">Reproducibility</button>
   <button type="button" class="tab" role="tab" id="tab-data" aria-controls="data" aria-selected="false" tabindex="-1">Data &amp; citing</button>
+  <button type="button" class="tab" role="tab" id="tab-desi" aria-controls="desi" aria-selected="false" tabindex="-1">DESI digital twin</button>
 </div>
 <div class="wrap">
 
@@ -903,6 +910,12 @@ m unl}|\) from flat to steep)</td><td><span class="badge data">data</span></td><
   <h2>Controls &mdash; every option</h2>
   <p>A reference for each control, page by page and panel by panel, in the order of the page. Defaults are in bold.</p>
 
+  <h3 id="ctl-all">Every page</h3>
+  <div class="tw"><table>
+    <tr><th>control</th><th>what it does</th></tr>
+    <tr><td>Universe: <strong>HalfDome</strong> | DESI digital twin</td><td>in the top bar: the universe the pages play (<a class="inline" href="#desi">DESI digital twin</a>). Switching reloads the page; the choice is remembered. A page that plays HalfDome only greys the digital twin&rsquo;s button and says why when it is pressed.</td></tr>
+  </table></div>
+
   <h3 id="ctl-hub">Hub</h3>
   <div class="tw"><table>
     <tr><th>control</th><th>what it does</th></tr>
@@ -990,7 +1003,7 @@ m unl}|\) from flat to steep)</td><td><span class="badge data">data</span></td><
     <tr><td>Share</td><td>copies a link (<code>#s=&hellip;</code>) that restores every setting. In the Duet it names the pair; a Duet link that names none, such as <code>#s={"method":"duet"}</code>, plays CMB &times; tSZ.</td></tr>
     <tr><td>Record</td><td>captures what you hear (after the limiter, including monitor gain) as a lossy webm/ogg file; while it records the button reads &ldquo;Finish recording&rdquo;, and pressing it again downloads the file. Use Render WAV for lossless, reproducible audio.</td></tr>
     <tr class="rowhead"><td colspan="2">Guided &amp; artistic</td></tr>
-    <tr><td>&#9654; Tour</td><td>a guided sequence, step by step in the dock under the plot: the CMB, an \(\ell\)-sweep, the tSZ, the tSZ null band, the CIB at the lowest and highest bands, a &nu;-sweep of the Total's components, the tSZ&times;CIB duet at the default band and then at 353 GHz, Big Bang, and a last step that hands over to you. It advances by itself; Back and Next jump a step. Faint steps use Equalized levels and say so in the caption; the sweeps run at the default timing, whatever the Sweep options; band choices and dB figures in the captions come from the data. While it runs the button reads &ldquo;End tour&rdquo;. Close, Esc, Stop, Reset to defaults, a Start here demo, End tour or the end of the last step end it and restore your settings.</td></tr>
+    <tr><td>&#9654; Tour</td><td>a guided sequence, step by step in the dock under the plot: the CMB, an \(\ell\)-sweep, the tSZ, the tSZ null band, the CIB at the lowest and highest bands, a &nu;-sweep of the Total's components, the tSZ&times;CIB duet at the default band and then at 353 GHz, Big Bang, and a last step that hands over to you. It advances by itself; Back and Next jump a step. Faint steps use Equalized levels and say so in the caption; the sweeps run at the default timing, whatever the Sweep options; band choices and dB figures in the captions come from the data. While it runs the button reads &ldquo;End tour&rdquo;. Close, Esc, Stop, Reset to defaults, a Start here demo, End tour or the end of the last step end it and restore your settings. On the DESI digital twin it is the digital twin&rsquo;s own tour (<a class="inline" href="#desi-sonifier">DESI digital twin</a>).</td></tr>
     <tr><td>Big Bang <span class="badge badge--artistic">artistic</span></td><td>the CMB acoustic-peak chord (<a class="inline" href="#bigbang">details</a>). Pressed while it plays; pressing it again stops it. A running Tour ends first.</td></tr>
   </table></div>
 
@@ -1057,7 +1070,9 @@ m unl}|\) from flat to steep)</td><td><span class="badge data">data</span></td><
     <tr><td>Reset view</td><td>globe</td><td>back to the starting view: \(\theta=90^\circ\), \(\phi=90^\circ\) facing you, north up.</td></tr>
     <tr><td>Back to centre</td><td>lightcone</td><td>return to the observer, keeping the view direction.</td></tr>
     <tr><td>Clusters</td><td>all</td><td>show or hide the clusters (<strong>shown</strong>); hidden clusters are silent. The name stays &ldquo;Clusters&rdquo;, and its pressed state tells screen readers whether they are shown.</td></tr>
+    <tr><td>LRGs</td><td>all (the DESI digital twin)</td><td>show or hide the DESI LRGs (<strong>hidden</strong>; 2&nbsp;MB, loaded when first shown): observed positions, each sounding the digital twin&rsquo;s radial velocity there (<a class="inline" href="#desi-sky">DESI digital twin</a>); in the lightcone at the comoving distance of their redshifts. Hidden LRGs are silent.</td></tr>
     <tr><td>CMB shell: dim/on/off</td><td>lightcone</td><td>the last-scattering shell: <strong>dim</strong> (20% brightness, so the clusters stand out in front of it), on (full brightness) or off (hidden; clicks then reach only clusters). Each click moves to the next state; the button's spoken name says the state and what a press does. Display only: the shell's sound is the same whenever it is shown. With the shell off and the clusters hidden, the view says &ldquo;Turn on the CMB shell or the clusters to see and hear them&rdquo;.</td></tr>
+    <tr><td>The shell&rsquo;s map: <strong>CMB &kappa; (digital twin)</strong> | Planck &kappa; (observed)</td><td>lightcone (the DESI digital twin)</td><td>the map on the last-scattering shell and its voice: the digital twin&rsquo;s CMB lensing &kappa; or Planck&rsquo;s (<a class="inline" href="#desi-lightcone">DESI digital twin</a>). &lsquo;CMB &Delta;T&rsquo; is listed greyed: the digital twin has no CMB temperature.</td></tr>
     <tr class="rowhead"><td colspan="3">On the view, bottom left and top right</td></tr>
     <tr><td>colour bar</td><td>all</td><td>for each map shown: the component and band, the quantity (|&Delta;T| for the tSZ image), and the display range in &micro;K from <code>sky_img.json</code>, cold to hot (weak to strong for |&Delta;T|), in the colours drawn. Under the tSZ (or a Total that holds it) a line gives the tSZ sign at the band; a line explains overlaid maps; the cluster marker closes it. In the lightcone the CMB is marked &ldquo;(dim)&rdquo; while the shell is dimmed. On phones the cluster line reads just &ldquo;clusters&rdquo; (the Sound key says what size and brightness mean); on narrow phones the quantity, &ldquo;GHz&rdquo; and &ldquo;(dim)&rdquo; are left out too (screen readers still hear them).</td></tr>
     <tr><td>readout</td><td>all</td><td>a hint for the pointer in use until the first click; then what you listened to: \(\theta,\phi\), each voice's value in &micro;K and the cluster within the pick radius, if any (\(\log_{10}M\), \(z\), \(\chi\)). On phones the hint goes at the first touch on the view, and in the lightcone the scale caption at its top left with it.</td></tr>
@@ -1186,6 +1201,53 @@ m unl}|\) from flat to steep)</td><td><span class="badge data">data</span></td><
     <li>Walker B. N., 2002, J. Exp. Psychol. Appl., 8, 211; 2007, Appl. Cogn. Psychol., 21, 579.</li>
     <li>Website of the HalfDome simulations: <a class="inline" href="https://halfdomesims.github.io" target="_blank" rel="noopener">halfdomesims.github.io</a>.</li>
   </ul>
+</section>
+
+<!-- ===================================================================== DESI DIGITAL TWIN -->
+<section id="desi" role="tabpanel" aria-labelledby="tab-desi" tabindex="-1">
+  <h2>The DESI digital twin</h2>
+  <p>A second universe, chosen with <strong>Universe: HalfDome | DESI digital twin</strong> in the top bar of every page; HalfDome is the default. The digital twin is <strong>a model of our Universe, not an observation</strong>: a FastPM resimulation from initial conditions that LiFT inferred from DESI DR1 LRGs (Bayer, Eisenstein &amp; Parker 2026).</p>
+  <p><strong>What you can hear</strong> is what its data hold: lensing &kappa; (its own, its surrogate&rsquo;s, Planck&rsquo;s and ACT&rsquo;s), a model tSZ, an illustrative kSZ, its clusters and the DESI LRGs. <strong>What you cannot</strong>: it has no CMB temperature and no CIB, so everything built on them is greyed with its reason, and it is silent outside the DESI footprint and has no matter outside \(0.4&lt;z&lt;1.1\).</p>
+  <h3 id="desi-what">What it holds</h3>
+  <ul>
+    <li><strong>Where.</strong> Matter at \(0.4&lt;z&lt;1.1\) inside the DESI footprint, about 23% of the sky; its spectra are of that footprint. Its initial conditions are a posterior mean, so its sky is smoother and about 14&nbsp;dB quieter than a full lensing sky; it is reliable to \(\ell\approx1000\).</li>
+    <li><strong>&kappa; maps.</strong> The CMB lensing convergence of the digital twin and its linear version; galaxy-lensing &kappa; for the HSC Y3 bins 1&ndash;4 and LSST Y1 and Y10 sources; &kappa; of the matter in five redshift slices, which add up to &kappa;. All dimensionless and the same in every band.</li>
+    <li><strong>Surrogate.</strong> The digital twin resimulated from randomized initial phases (&kappa;, linear &kappa;, the HSC bins). Its spectra are close to the digital twin&rsquo;s, not equal: its &kappa; power is 0.98 of the digital twin&rsquo;s at \(20\le\ell&lt;300\) and 0.72 at \(300\le\ell\le1000\) (0.44&ndash;0.58 for the HSC bins there); its linear &kappa; matches (1.00&ndash;1.03).</li>
+    <li><strong>Observed</strong>, always tagged so: the Planck PR4 and ACT DR6 lensing maps (Planck&rsquo;s rotated from Galactic to equatorial), the DESI DR1 (v1.2) LRG positions and redshifts, and, in the kSZ stack, the ACT DR6.02 NILC temperatures at the LRGs. The lensing maps&rsquo; Wiener-filtered spectra play; the Duet uses the maps as released (signal plus reconstruction noise).</li>
+    <li><strong>Model gas.</strong> The tSZ (model): HalfDome&rsquo;s Battaglia et al. (2012) pressure profile painted on 2,406 of the digital twin&rsquo;s haloes, in the seven bands. The kSZ (illustrative): matter-traced gas, bulk flows only.</li>
+  </ul>
+  <h3 id="desi-sonifier">In the Sonifier</h3>
+  <ul>
+    <li><strong>Chips from the data</strong>, grouped as Digital twin, Surrogate, Observed and Model gas, a menu beside a chip with several maps. A &kappa; map plays alone (the maps are different quantities, not parts of one sky); the tSZ and the kSZ mix. The bands change only the tSZ.</li>
+    <li><strong>Pitch over \(20\le\ell\le1000\)</strong>, the meaningful range: the analysis map spans 40&ndash;8000&nbsp;Hz there, the musical map 5 octaves, the Duet map 110&ndash;880&nbsp;Hz. Above \(\ell=1000\) the spectra are shot noise of the resimulation: shaded on the plot and not played. Below \(\ell=20\) the footprint leaves too few modes.</li>
+    <li><strong>Its own level scale.</strong> Each universe plays on its own: the &kappa; maps relative to the loudest of them, the tSZ and the kSZ (&mu;K) relative to the louder, never relative to HalfDome. The digital twin&rsquo;s &kappa; is about 14&nbsp;dB, and its tSZ about 28&nbsp;dB, quieter than HalfDome&rsquo;s.</li>
+    <li><strong>Duet.</strong> The pairs of its <code>cross_data.json</code>: &kappa; &times; Planck and &times; ACT, the surrogate &times; Planck and &times; ACT, &kappa; &times; galaxy &kappa;, &kappa; &times; linear &kappa;, &kappa; &times; surrogate &kappa;, &kappa; &times; tSZ, &kappa; &times; kSZ, tSZ &times; kSZ, the slices &times; Planck, and more; then the tSZ at 143 &times; 353&nbsp;GHz (\(r=-1\) exactly). \(\sigma_r=(1-r^2)/\sqrt{f_{\rm sky}N_{\rm modes}}\) comes with the data, on the footprint the two maps share. An observed map&rsquo;s noise is already in \(r\), so there is no Map noise setting. HalfDome&rsquo;s pairs are listed, disabled, with the reason.</li>
+    <li><strong>Its own Tour</strong>, in six steps: its &kappa;, a sweep across its scales, its duets with Planck &kappa; and ACT &kappa; (observed), then the step where the contrast is absent: the surrogate against Planck, where \(r\) stays near zero and voice B gives way to the noise cue. Its numbers come from <code>cross_data.json</code>.</li>
+    <li><strong>Greyed, each with its reason:</strong> Build-Up, Big Bang, Scale Layers and the demonstrations that need the CMB or the CIB (it has neither), beam deconvolution (the &kappa; maps carry no beam) and Map noise. The tSZ null demonstration plays.</li>
+  </ul>
+  <h3 id="desi-sky">In the Sky Explorer and the Globe</h3>
+  <ul>
+    <li><strong>Voices</strong>, chips from the data, one chip for the voices that share a register (they play one at a time), each map choice in a menu right after its chip while it is on: <strong>CMB &kappa;</strong> (the digital twin&rsquo;s, its linear version, or <strong>Planck</strong> or <strong>ACT</strong>, observed), the <strong>tSZ</strong> (model, in each band, its full range kept: no clip, so the sparse cluster cores keep theirs; its band in a menu, &lsquo;143&nbsp;GHz&rsquo;, shown only while it is on, as no other voice here depends on the band), the <strong>kSZ</strong> (illustrative), and the &kappa; of the nearer matter, <strong>Galaxy &kappa;</strong> or <strong>Slice &kappa;</strong> by the map chosen: a source bin (HSC Y3 bins 1&ndash;4, LSST Y1 or Y10; HSC bin 4 first) or one of the five redshift slices. A chip takes the colour of the map it plays and turns on the one chosen last. The CMB &kappa; maps share the CMB&rsquo;s register and timbre, so they differ only in the data; a source bin or a slice takes the highest register. So the toolbar keeps HalfDome&rsquo;s one row from 1280&nbsp;px, with every voice on.</li>
+    <li><strong>The footprint.</strong> Equatorial RA and Dec, RA increasing to the right as on the site&rsquo;s other maps (the Lightcone, seen from inside, is the mirror image). Outside the DESI footprint the digital twin is silent, and the readout says &lsquo;outside the DESI footprint&rsquo;; each voice fades over the last 0.5&deg; inside its edge (a gate map, \(\tfrac12(1-\cos\pi x)\)), the observed maps at their own masks&rsquo; edges. Its own level scale, no Map noise and no common &micro;K scale (&kappa; is dimensionless). The Globe opens facing the centre of the footprint&rsquo;s north galactic cap (RA 192&deg;, Dec +29&deg;), north up, so the whole NGC faces you; Reset view comes back to it.</li>
+    <li><strong>Clusters</strong>: the digital twin&rsquo;s 2,801 FoF haloes, about 200 times fewer than a full simulation, because its reconstructed initial conditions are smooth. The halo sound keeps HalfDome&rsquo;s pitch range: 880&nbsp;Hz at its lightest halo to 262&nbsp;Hz at its heaviest.</li>
+    <li><strong>LRGs</strong> (the LRGs button): 100,000 of the 825,580 DESI LRGs of the paper&rsquo;s kSZ sample (the ACT overlap), at their <strong>observed positions</strong>, each with the <strong>digital twin&rsquo;s radial velocity</strong> there. A click or the moving ear plays a short glide in the kSZ&rsquo;s register by the kSZ&rsquo;s sign: up for an approaching galaxy, down for a receding one, its extent the speed. Red dots approach, blue recede.</li>
+    <li><strong>Original | Surrogate</strong>: the digital twin, or the phase-randomized resimulation, which is not an exact-spectrum surrogate as HalfDome&rsquo;s is (its numbers above). It has no tSZ, kSZ, slices or LSST bins, so those chips and menu entries are greyed on it (a greyed chip keeps its menu shown, so a map the surrogate has can be chosen); the observed maps are the same on both.</li>
+    <li><strong>Rain</strong> rings the peaks of the CMB &kappa; and of HSC bin 4 (each sky&rsquo;s own); the note names the voices with no peaks. <strong>Sweep</strong> takes the great circle through the ear that stays longest inside the footprint.</li>
+    <li><strong>Field tools</strong>: the histogram sweeps of each sky the data hold (the digital twin, its surrogate, an observed map); Strike, on discs twice HalfDome&rsquo;s (20&prime;, 40&prime; and 120&prime;: the bands at \(\ell\approx130\), 350 and 900, so all three sit within its &kappa; maps&rsquo; \(\ell\le1000\); the tSZ&rsquo;s and the kSZ&rsquo;s maps reach finer scales, which their high band holds too), each map calibrated with them, inside each map&rsquo;s mask and faded by its gate; and <strong>Stacks</strong>, the paper&rsquo;s kSZ estimator at the LRGs (ACT DR6 temperatures, observed, weighted by the digital twin&rsquo;s velocities: S/N 10.4) against shuffled signs, the conventional reconstruction or the released velocities, and &kappa; in rings round the haloes against random points.</li>
+    <li><strong>No Lensing panel</strong>: it needs a CMB, and the digital twin has none (so no delensing knob; its &kappa; voices are chips).</li>
+    <li><strong>Greyed, each with its reason:</strong> the tours, the conditional sweeps, the white-noise references, the stack&rsquo;s mass bins and radius units, and the cluster demo.</li>
+  </ul>
+  <h3 id="desi-lightcone">In the Lightcone</h3>
+  <ul>
+    <li><strong>To scale, in its own cosmology</strong> (\(h=0.6736\), \(\Omega_m=0.3152\)): the 2,801 clusters at their comoving distance, the shell at the distance of last scattering. The view opens facing the clusters; the rest of the volume is empty.</li>
+    <li><strong>The shell</strong> shows the CMB lensing &kappa;, the digital twin&rsquo;s or Planck&rsquo;s (observed), chosen under the map controls; &lsquo;CMB &Delta;T&rsquo; is greyed there. Its voice is silent outside the map&rsquo;s mask and fades at its edge, as on the sky views.</li>
+    <li><strong>LRGs</strong> (the LRGs button): at the comoving distance of their observed redshifts, which include their own motions; a click plays the glide of the sky views, from the galaxy&rsquo;s direction.</li>
+    <li>Coordinates in RA and Dec. Seen from inside, the sky is the mirror image of the globe, as the sky seen from Earth is, in either universe.</li>
+  </ul>
+  <h3 id="desi-address">The address</h3>
+  <p><code>#u=desi</code>, first in the fragment (<code>sonifier.html#u=desi&amp;s=&hellip;</code>, <code>sky.html#u=desi&amp;sky=surrogate</code>), opens the digital twin, and every Share link and address a page writes keeps it. A link with settings but no <code>u</code>, such as the paper&rsquo;s, opens HalfDome. A page opened from the site&rsquo;s links takes the last choice, remembered in this browser. Switching reloads the page.</p>
+  <h3 id="desi-data">Data</h3>
+  <p>In <code>web/desi/</code>, made by <code>export_digital_twin.py</code>: <code>cl_data.json</code> (the spectra, on the site&rsquo;s multipole grid to \(\ell=2000\)), <code>cross_data.json</code> (\(r\), \(\sigma_r\), the observed noise) and <code>universe.json</code> (its labels, frame, cosmology and checks). Equatorial ICRS, in the digital twin&rsquo;s cosmology (Planck 2018: \(h=0.6736\), \(\Omega_m=0.3152\)). If you use it, cite Bayer, Eisenstein &amp; Parker (2026, arXiv:2612.13687).</p>
 </section>
 
 </div>
@@ -1332,6 +1394,15 @@ m unl}|\) from flat to steep)</td><td><span class="badge data">data</span></td><
   });
   if (!(location.hash && go(location.hash))) typeset([current()], true);
 })();
+</script>
+<script src="universe.js"></script>
+<script>
+// The universe selector (universe.js): How it works has no data, so it only remembers the choice (no reload).
+(function () {
+  'use strict';
+  var U = window.SonifyUniverse;
+  if (U) U.wire(document, window, { hashIsState: false, reload: false });
+}());
 </script>
 </body>
 </html>

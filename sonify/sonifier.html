@@ -127,6 +127,31 @@ input[type="range"] { height: 24px; }
   .plot-head { grid-template-columns: auto minmax(0, 1fr); }
   .bands { grid-column: 1 / -1; justify-self: start; }
 }
+/* another universe (universe.js: the DESI digital twin; setupUniverse in the script): its fields as chips in groups (Twin,
+   Surrogate, Observed, Model gas), a row of their own under the title and the bands; every kappa map in the kappa colour
+   (site.css --kappa); a select beside a chip with several maps (the galaxy-lensing bins, the redshift slices); a tag on
+   the observed, model and illustrative fields. The universe line above the plot says what it is and what is greyed. */
+.plot-panel.is-universe .plot-head { grid-template-columns: auto minmax(0, 1fr); }
+.plot-panel.is-universe .bands { grid-column: 2; grid-row: 1; }
+.plot-panel.is-universe .legend { grid-column: 1 / -1; grid-row: 2; gap: 6px 14px; }
+@media (max-width: 1023.98px) {
+  .plot-panel.is-universe .bands { grid-column: 1 / -1; grid-row: 2; }
+  .plot-panel.is-universe .legend { grid-row: 3; }
+}
+.chip-group { display: inline-flex; flex-wrap: wrap; align-items: center; gap: 4px; min-width: 0; }
+.chip-group__label { margin-right: 2px; font-size: var(--fs-12); font-weight: 600; letter-spacing: .02em; color: var(--muted); white-space: nowrap; }
+.chip[data-fam="kappa"] { --chip-c: var(--kappa); }
+.chip .chip-tag { padding: 0 5px; font-size: 11px; line-height: 14px; color: inherit; border-color: currentColor; opacity: .85; }
+.chip-var { max-width: 12em; min-height: 26px; padding: 2px 4px; font-size: var(--fs-13); }
+.universe-note { margin: -4px 0 10px; }
+.universe-note__more > summary { font-size: var(--fs-13); color: var(--text-2); }
+.universe-note__more > summary strong { color: var(--text); font-weight: 600; }
+.universe-note__k { color: var(--muted); text-decoration: underline; text-underline-offset: 2px; }
+.universe-note__more .note { max-width: 80em; }
+.universe-note__more .note p + p { margin-top: 4px; }
+.universe-note__why:empty { display: none; }
+.universe-note__why { margin-top: 2px; font-size: var(--fs-13); color: var(--warn); }
+@media (pointer: coarse) { .chip-group .chip, .chip-var { min-height: 44px; } }
 
 /* the plot and what sits under it (the duet strip and the Tour dock take height from the canvas, not the page) */
 .plot-body { display: flex; flex-direction: column; min-height: var(--plot-h); }
@@ -371,6 +396,8 @@ details.help:not(.popover) > summary { min-height: 24px; padding: 2px 0; }
 .duet-voice { display: flex; align-items: center; gap: 6px; font-size: var(--fs-13); font-weight: 600; color: var(--text); }
 .duet-voice select { width: 150px; }
 .duet-voice select#duetPair { width: auto; max-width: 100%; }
+/* the Pair menu never widens the page (the DESI digital twin's long option names on a phone): its label shrinks to the row */
+.duet-pair > .duet-voice { max-width: 100%; min-width: 0; }
 /* voices A and B: only for 'Two components in one band' (the other pairs fix both voices) */
 .duet-ab { display: flex; flex-wrap: wrap; gap: 8px 16px; }
 .duet-ab[hidden] { display: none; }
@@ -420,6 +447,8 @@ details.drawer[open] > summary { border-bottom: 1px solid var(--border); border-
   /* the head in three short rows: title, chips (one row of five), bands (one row; the labels stay for screen readers) */
   .plot-head { grid-template-columns: minmax(0, 1fr); gap: 8px; }
   .bands { grid-column: auto; justify-self: start; align-items: flex-start; max-width: 100%; }
+  .plot-panel.is-universe .plot-head { grid-template-columns: minmax(0, 1fr); }
+  .plot-panel.is-universe .bands, .plot-panel.is-universe .legend { grid-column: auto; grid-row: auto; }
   .bands > .band-unit { margin-top: 5px; }
   .freq-groups { flex-wrap: nowrap; align-items: flex-start; overflow-x: auto; scrollbar-width: none; padding: 1px; }
   .legend { gap: 4px; }
@@ -503,6 +532,12 @@ details.drawer[open] > summary { border-bottom: 1px solid var(--border); border-
     <a href="about.html">How it works</a>
   </nav>
   <div class="topbar__actions">
+    <!-- the universe (universe.js): HalfDome, the default, or the DESI digital twin; the same on every page -->
+    <div class="uni" id="uni" role="group" aria-labelledby="uniLabel">
+      <span class="uni__label" id="uniLabel">Universe</span>
+      <span class="seg"><button type="button" class="btn uni__btn active" id="uniHalfdome" data-universe="halfdome" aria-pressed="true" title="HalfDome: the simulated microwave sky of the HalfDome simulations (the default)">HalfDome</button><button type="button" class="btn uni__btn" id="uniDesi" data-universe="desi" aria-pressed="false" title="DESI digital twin: a model of our Universe, not an observation (a FastPM resimulation from initial conditions that LiFT inferred from DESI DR1 LRGs)">DESI<span class="uni__x"> digital</span> twin</button></span>
+      <span class="uni__note" id="uniNote" role="status" aria-live="polite"></span>
+    </div>
     <!-- page actions: copies of Share and Render WAV (under 'Render & export'); each clicks the original -->
     <button class="btn" id="shareProxy" title="Copy a link that restores all settings (Share, under Render &amp; export)">Share</button>
     <button class="btn" id="renderProxy" title="Render the current mode to a lossless WAV plus a JSON settings sidecar (Render WAV, under Render &amp; export)"><span class="hide-xs">Render </span>WAV</button>
@@ -541,6 +576,13 @@ details.drawer[open] > summary { border-bottom: 1px solid var(--border); border-
                 title="Artistic, not an analysis mode: the CMB acoustic peaks found in the data, played as a slowly descending chord (after Cramer 2003).">Big Bang <span class="badge badge--artistic">artistic</span></button>
       </div>
     </div>
+  </div>
+
+  <!-- another universe (universe.js: the DESI digital twin): what it is, from its universe.json, and what is greyed here
+       (universeNote() in the script); hidden for HalfDome -->
+  <div class="universe-note" id="universeNote" hidden>
+    <details class="help universe-note__more"><summary id="universeSum">DESI digital twin</summary><div class="note" id="universeBody"></div></details>
+    <p class="universe-note__why" id="universeWhy" role="status" aria-live="polite"></p>
   </div>
 
   <!-- the plot card: plot panel, transport, readout strip -->
@@ -702,10 +744,10 @@ details.drawer[open] > summary { border-bottom: 1px solid var(--border); border-
           <div class="sub-group" role="group" aria-labelledby="g-inst">
             <span class="group-label" id="g-inst">Instruments (per component)</span>
             <div class="inst-grid">
-              <label class="inst-cell"><span class="comp-name comp-name--cmb">CMB</span><select id="instCmb" class="inst-select" data-comp="dT_cmblens" aria-label="CMB instrument"></select></label>
-              <label class="inst-cell"><span class="comp-name comp-name--tsz">tSZ</span><select id="instTsz" class="inst-select" data-comp="dT_tsz" aria-label="tSZ instrument"></select></label>
-              <label class="inst-cell"><span class="comp-name comp-name--cib">CIB</span><select id="instCib" class="inst-select" data-comp="dT_cib" aria-label="CIB instrument"></select></label>
-              <label class="inst-cell"><span class="comp-name comp-name--ksz">kSZ</span><select id="instKsz" class="inst-select" data-comp="dT_ksz" aria-label="kSZ instrument"></select></label>
+              <label class="inst-cell"><span class="comp-name comp-name--cmb" id="instCmbName">CMB</span><select id="instCmb" class="inst-select" data-comp="dT_cmblens" aria-label="CMB instrument"></select></label>
+              <label class="inst-cell"><span class="comp-name comp-name--tsz" id="instTszName">tSZ</span><select id="instTsz" class="inst-select" data-comp="dT_tsz" aria-label="tSZ instrument"></select></label>
+              <label class="inst-cell"><span class="comp-name comp-name--cib" id="instCibName">CIB</span><select id="instCib" class="inst-select" data-comp="dT_cib" aria-label="CIB instrument"></select></label>
+              <label class="inst-cell"><span class="comp-name comp-name--ksz" id="instKszName">kSZ</span><select id="instKsz" class="inst-select" data-comp="dT_ksz" aria-label="kSZ instrument"></select></label>
             </div>
           </div>
           <label class="check"><input type="checkbox" id="snapScale" checked> Snap notes to the A-minor pentatonic scale (less gliding)</label>
@@ -778,7 +820,7 @@ details.drawer[open] > summary { border-bottom: 1px solid var(--border); border-
           <p class="note lead" id="duetLead"></p>
           <details class="help">
             <summary>How it is computed</summary>
-            <div class="note">
+            <div class="note" id="duetHelp">
               Two voices, one per probe; voice B sits an interval above voice A. The interval follows the
               cross-correlation r<sub>&#8467;</sub> (interpolated in ln&nbsp;&#8467;), ordered by sensory dissonance:
               <span id="duetLadderText"></span>. The stereo spread grows as (1&minus;r)/2.
@@ -962,6 +1004,7 @@ details.drawer[open] > summary { border-bottom: 1px solid var(--border); border-
   <p class="page-foot note">New here, or want the details? <a href="about.html">How it works &amp; what every control does &rarr;</a></p>
 </main>
 
+<script src="universe.js"></script>
 <script src="sonify_core.js"></script>
 <script>
 'use strict';
@@ -969,13 +1012,24 @@ details.drawer[open] > summary { border-bottom: 1px solid var(--border); border-
 // Power Spectrum Sonifier: UI and Web Audio graph. The math lives in sonify_core.js
 // (window.SonifyCore; also exposed as window.SONIFY_API) and is unit-tested in tests/.
 // ============================================================================
-const Core = window.SonifyCore;
+// The universe (universe.js; the selector in the top bar): HalfDome, the default, or the DESI digital twin (web/desi/,
+// the same file names). It is read once, before anything else: switching reloads the page. The twin plays its own
+// multipole range (20-1000, its meaningful range): a second instance of the core with every pitch map, level reference
+// and sweep over that range (SonifyCore.withEllRange); HalfDome's instance is the core as loaded.
+const UNIVERSE = window.SonifyUniverse ? window.SonifyUniverse.current(window) : { id: 'halfdome', base: '', label: 'HalfDome' };
+const HALFDOME = UNIVERSE.id === 'halfdome';
+const Core = HALFDOME || !UNIVERSE.ellRange ? window.SonifyCore
+  // (one loop length in every instance: the page reads it from Core.bufferLength)
+  : Object.assign(window.SonifyCore.withEllRange(UNIVERSE.ellRange[0], UNIVERSE.ellRange[1], { layers: UNIVERSE.layers }), { bufferLength: window.SonifyCore.bufferLength });
+// the address names the universe (#u=desi&...), so a copied address or a reload keeps it (none for HalfDome)
+if (window.SonifyUniverse && !HALFDOME) window.SonifyUniverse.markAddress(window, UNIVERSE.id);
 const PAGE_VERSION = '0.1.0';
 const XF = 0.08;                     // crossfade on every rebuild / stop (s)
 const CTRL_DT = 0.02;                // step of the scheduled control automation (s)
 const LOOKAHEAD = 0.15;              // scheduling horizon on the audio clock (s)
 const LOOKAHEAD_HIDDEN = 10;         // longer when the tab is hidden (timers are throttled to ~1 Hz)
-const COMP_ORDER = ['dT_cmblens', 'dT_tsz', 'dT_cib', 'dT_ksz', 'T_tot'];
+// (another universe's fields replace them when its data load: setupUniverse)
+let COMP_ORDER = ['dT_cmblens', 'dT_tsz', 'dT_cib', 'dT_ksz', 'T_tot'];
 // the component colours (web/site.css --cmb, --tsz, --cib, --ksz, --tot); the Total is dashed in the plot
 const COLORS = { dT_cmblens: '#4a9eff', dT_tsz: '#ff9f43', dT_cib: '#2ed573', dT_ksz: '#ff6fb7', T_tot: '#c9ced9',
   // the Duet's fields observed in no band (site.css --kappa, --cmbunl): kappa only as a swatch (dimensionless, not on the
@@ -984,6 +1038,11 @@ const COLORS = { dT_cmblens: '#4a9eff', dT_tsz: '#ff9f43', dT_cib: '#2ed573', dT
 // plot chrome: neutral, so that every hue on the plot names a component (axis text >= 4.5:1 on #0d1220)
 const PLOT_INK = { tick: '#8a93b4', cursor: 'rgba(255,255,255,0.85)', window: 'rgba(255,255,255,0.12)', range: 'rgba(255,255,255,0.04)', label: '#eef1f8' };
 const COMP_LABELS = { dT_cmblens: 'CMB', dT_tsz: 'tSZ', dT_cib: 'CIB', dT_ksz: 'kSZ', T_tot: 'Total' };
+// Another universe's fields (setupUniverse): every kappa map in the kappa colour (site.css --kappa), the tSZ and the kSZ
+// in theirs; their names from the data (Core.fieldLabel). INST_SLOT: the Instruments panel's select a field takes (every
+// kappa map the first, 'CMB' in HalfDome, shown as kappa).
+const INST_SLOT = { dT_tsz: 'dT_tsz', dT_ksz: 'dT_ksz', dT_cib: 'dT_cib', dT_cmblens: 'dT_cmblens' };
+function instSlot(c) { return INST_SLOT[c] || 'dT_cmblens'; }
 const INSTRUMENTS = [['piano', 'piano'], ['violin', 'violin'], ['guitar', 'electric guitar'], ['flute', 'flute'], ['bass', 'bass'], ['synth', 'synth pad']];
 // Every palette gives the four voiced components four different instruments: all voices share one
 // pitch (the l of the sweep), so the timbre is what tells them apart. Two voices with the same
@@ -1028,6 +1087,9 @@ const DEFAULTS = {
   duetBandA: 0, duetBandB: 0,
 };
 function clone(o) { return JSON.parse(JSON.stringify(o)); }
+// Another universe's defaults (universe.js UNIVERSE.sonifier: the twin's kappa, its l range 20-1000, the twin x Planck
+// duet), in place, so the keys keep their order: its Share links list what differs from these.
+if (!HALFDOME && UNIVERSE.sonifier) Object.assign(DEFAULTS, clone(UNIVERSE.sonifier));
 const S = clone(DEFAULTS);
 
 // Runtime state (not settings)
@@ -1039,6 +1101,9 @@ const RT = {
   displayComps: null, displayBand: null, yMax: {}, lastReadout: 0, recorder: null, frameErr: false,
   live: { text: '', last: 0, timer: null },
   oneBand: { A: 'dT_tsz', B: 'dT_cib' },     // the last 'Two components in one band' pair (syncDuetPair; at first the paper's)
+  // another universe (setupUniverse): its universe.json, chips (Core.fieldChips), Duet pairs (Core.duetPairsOf), what it
+  // cannot play (Core.unsupportedFeatures: id -> reason) and each chip's last variant
+  universe: null, chips: [], pairs: null, off: {}, variant: {},
 };
 function $(id) { return document.getElementById(id); }
 function dbToGain(db) { return Math.pow(10, db / 20); }
@@ -1055,26 +1120,253 @@ async function fetchJSON(url) {
 }
 async function loadData() {
   setStatus('Loading…');
+  const base = UNIVERSE.base || '';
   try {
-    const a = await fetchJSON('cl_data.json');
-    if (a.json.version !== 2 || !a.json.Dl) throw new Error('cl_data.json is not version 2 (needs the Dl/ell grid)');
+    const a = await fetchJSON(base + 'cl_data.json');
+    // HalfDome: version 2 (the Dl/ell grid); another universe: its own file (cl_data universe = its id), on the same grid rule
+    if (!a.json.Dl || !(HALFDOME ? a.json.version === 2 : a.json.universe === UNIVERSE.id)) {
+      throw new Error(base + 'cl_data.json is not ' + (HALFDOME ? 'version 2 (needs the Dl/ell grid)' : 'the ' + UNIVERSE.label + '\u2019s'));
+    }
     RT.cl = a.json; RT.hashes.cl_data = a.hash;
     RT.bands = Core.bandsOf(RT.cl);
     extendCalibration(RT.bands);
     if (RT.bands.indexOf(S.band) < 0) S.band = RT.bands.indexOf(143) >= 0 ? 143 : RT.bands[0];
-    showTotalParts();
-    try { const x = await fetchJSON('cross_data.json'); RT.cross = x.json; RT.hashes.cross_data = x.hash; } catch (e) { RT.cross = null; }
+    if (HALFDOME) showTotalParts();
+    try { const x = await fetchJSON(base + 'cross_data.json'); RT.cross = x.json; RT.hashes.cross_data = x.hash; } catch (e) { RT.cross = null; }
+    if (!HALFDOME) {
+      try { const u = await fetchJSON(base + 'universe.json'); RT.universe = u.json; RT.hashes.universe = u.hash; } catch (e) { RT.universe = null; }
+      setupUniverse();
+    }
     fixDuetPair({});                   // a pair the data do not hold (e.g. kappa x CIB with older files): the old default
     buildBandButtons();
     setStatus('Ready');
     syncUI();
-    try { setTourLength(); } catch (e) { console.error(e); }
+    if (!RT.off.tour) { try { setTourLength(); } catch (e) { console.error(e); } }
     setTimeout(function () { try { model(); } catch (e) { console.error(e); } }, 0);   // warm the level model
   } catch (err) {
     console.error('Data load failed:', err);
     showLoadError(err);
   }
 }
+// ---------------------------------------------------------------------------
+// Another universe (the DESI digital twin, universe.js): its chips, Duet pairs and what it cannot play, all from its data
+// (Core.fieldChips, Core.duetPairsOf, Core.unsupportedFeatures). What it cannot play stays on the page, greyed
+// (aria-disabled, focusable), its reason in the control's title, announced when it is pressed, and listed in one line
+// in the universe note under the title (#universeNote).
+// ---------------------------------------------------------------------------
+/** The Map noise applies (HalfDome); another universe's cross_data carries its own sigma_r, so it does not. */
+function mapNoiseOn() { return !RT.off.mapNoise; }
+/** A field's name in the readouts: HalfDome's (Core.duetVoiceLabel); another universe's from its data (Core.fieldLabel). */
+function fieldName(c) { return HALFDOME ? Core.duetVoiceLabel(c) : Core.fieldLabel(RT.cl, c); }
+/** The Pair menu's pair of (A, B, bandA, bandB): HalfDome's (Core.duetPairId) or the universe's (Core.duetPairIdIn). */
+function pairIdOf(A, B, bA, bB) { return HALFDOME ? Core.duetPairId(A, B, bA, bB) : Core.duetPairIdIn(RT.pairs, A, B, bA, bB); }
+function pairById(id) {
+  if (HALFDOME) return Core.duetPairById(id);
+  for (const p of RT.pairs || []) if (p.id === id) return p;
+  return null;
+}
+/** Disable el (aria-disabled: it stays focusable) with its reason as its title, or enable it again (its own title back). */
+function greyOut(el, reason) {
+  if (!el) return;
+  if (el._title == null) el._title = el.getAttribute('title') || '';
+  if (reason) { el.setAttribute('aria-disabled', 'true'); el.setAttribute('title', reason); el.classList.add('is-off'); }
+  else { el.removeAttribute('aria-disabled'); if (el._title) el.setAttribute('title', el._title); el.classList.remove('is-off'); }
+}
+/** A press on a greyed control: say why (the status line and screen readers), and do nothing. */
+function refused(el) {
+  if (!el || el.getAttribute('aria-disabled') !== 'true') return false;
+  const why = el.getAttribute('title') || 'Not available here.';
+  setStatus('Not here');
+  setHTML('universeWhy', escapeHTML(why));
+  announce(why);
+  return true;
+}
+// The 'Start here' demonstrations a universe can play: those whose components it has (the tSZ null in the twin).
+function demoAvailable(id) {
+  const d = DEMOS[id];
+  if (HALFDOME || !d) return HALFDOME || id === 'tour' && !RT.off.tour || id === 'bigbang' && !RT.off.bigbang;
+  const set = linkSettings(JSON.parse(d.frag.slice(3)));
+  const ok = Core.componentsOf(RT.cl);
+  const comps = (set.comps || DEFAULTS.comps).every(function (c) { return ok.indexOf(c) >= 0; });
+  const pair = set.method !== 'duet' || !!pairIdOf(set.duetA, set.duetB, set.duetBandA, set.duetBandB);
+  return comps && pair && !(d.action === 'buildup' && RT.off.buildup);
+}
+function demoReason(id) {
+  if (id === 'tour') return RT.off.tour;
+  if (id === 'bigbang') return RT.off.bigbang;
+  const d = DEMOS[id], set = linkSettings(JSON.parse(d.frag.slice(3)));
+  const miss = (set.method === 'duet' ? [set.duetA, set.duetB] : set.comps || []).filter(function (c) { return !RT.cl.Dl[c]; });
+  const parts = miss.length ? miss : d.action === 'buildup' ? ['dT_cmblens', 'dT_cib'] : [];
+  const names = parts.filter(function (c, i, a) { return a.indexOf(c) === i; }).map(function (c) { return c === 'T_tot' ? 'Total' : COMP_LABELS[c] || c; });
+  return d.name + ' needs HalfDome\u2019s ' + (names.length ? names.join(' and ') : 'sky') + ': the ' + UNIVERSE.label + ' has no ' + (names.length ? names.join(' and no ') : 'such sky') + '.';
+}
+/** The universe's fields as the page's components: order, names and colours (every kappa map in the kappa colour). */
+function universeFields() {
+  const cl = RT.cl, kap = COLORS.kappa;
+  COMP_ORDER = [];
+  for (const g of RT.chips) for (const ch of g.chips) for (const f of ch.fields) COMP_ORDER.push(f);
+  for (const c of Object.keys(cl.field_info)) {
+    COMP_LABELS[c] = Core.capFirst(Core.fieldLabel(cl, c));
+    COLORS[c] = c === 'dT_tsz' ? '#ff9f43' : c === 'dT_ksz' ? '#ff6fb7' : kap;
+  }
+}
+/** The chips: one group per world (Twin, Surrogate, Observed, Model gas), a select beside a chip with variants. */
+function buildUniverseChips() {
+  const lg = $('legend'), mk = $('mixKey');
+  document.querySelectorAll('.toggle-btn').forEach(function (b) { b.remove(); });       // HalfDome's five chips
+  if (lg.setAttribute) lg.setAttribute('aria-label', 'Fields of the ' + UNIVERSE.label + ' (press one to play it; the plot\u2019s legend)');
+  for (const g of RT.chips) {
+    const box = document.createElement('span');
+    box.className = 'chip-group'; box.setAttribute('role', 'group'); box.setAttribute('aria-label', g.label);
+    const lab = document.createElement('span');
+    lab.className = 'chip-group__label'; lab.textContent = g.label; lab.setAttribute('aria-hidden', 'true');
+    box.appendChild(lab);
+    for (const ch of g.chips) {
+      const b = document.createElement('button');
+      b.className = 'toggle-btn chip'; b.dataset.comp = ch.fields[0]; b.dataset.chip = ch.id; b.dataset.fam = ch.family;
+      b.setAttribute('aria-pressed', 'false');
+      b.setAttribute('title', chipTitle(ch));
+      b.innerHTML = escapeHTML(ch.label) + (ch.tag ? ' <span class="badge chip-tag">' + ch.tag + '</span>' : '');
+      b.addEventListener('click', function () { toggleComp(b.dataset.comp); });
+      box.appendChild(b);
+      if (ch.fields.length > 1) {
+        const sel = document.createElement('select');
+        sel.className = 'inst-select chip-var'; sel.id = 'var-' + ch.id.replace(/[^\w-]/g, '-'); sel.dataset.chip = ch.id;
+        sel.setAttribute('aria-label', g.label + ' ' + ch.label + ': which map (choosing one plays it)');
+        ch.fields.forEach(function (f, k) { const o = document.createElement('option'); o.value = f; o.textContent = ch.variants[k]; sel.appendChild(o); });
+        sel.addEventListener('change', function (e) {
+          const f = e.target.value;
+          RT.variant[ch.id] = f; b.dataset.comp = f;
+          S.comps = Core.normalizeFields(RT.cl, [f]);
+          settingsChanged('comps');
+        });
+        box.appendChild(sel);
+      }
+    }
+    if (lg.insertBefore && mk) lg.insertBefore(box, mk); else lg.appendChild(box);
+  }
+}
+/** A chip's title: what its maps are (the data's labels), and its tag's meaning. */
+function chipTitle(ch) {
+  const fi = RT.cl.field_info[ch.fields[0]] || {}, L = (RT.universe && RT.universe.labels) || {};
+  const what = ch.fields.length > 1 ? ch.label + ': ' + ch.variants.join(', ') : Core.capFirst(String(fi.label || ch.label));
+  const tag = ch.tag === 'observed' ? ' Observed data, Wiener-filtered as on the sky pages; the Duet uses the map as released (signal plus noise).'
+    : ch.tag === 'illustrative' ? ' ' + (L.ksz || 'Illustrative.') : ch.tag === 'model' ? ' ' + (L.tsz || 'A model.') : '';
+  const sur = ch.group === 'surrogate' ? ' ' + (L.surrogate || '') : '';
+  return what + '.' + tag + sur;
+}
+/** Each chip shows the first field of list it holds (the selection, or in the Duet its voices first), or its last
+ *  variant; its select follows. */
+function syncUniverseChips(list) {
+  for (const g of RT.chips) for (const ch of g.chips) {
+    const on = list.filter(function (f) { return ch.fields.indexOf(f) >= 0; })[0];
+    const f = on || RT.variant[ch.id] || ch.fields[0];
+    if (on) RT.variant[ch.id] = on;
+    document.querySelectorAll('.toggle-btn').forEach(function (b) { if (b.dataset.chip === ch.id && b.dataset.comp !== f) b.dataset.comp = f; });
+    const sel = ch.fields.length > 1 ? $('var-' + ch.id.replace(/[^\w-]/g, '-')) : null;
+    if (sel && sel.value !== f) sel.value = f;
+  }
+}
+/** The Duet's Pair menu: the universe's pairs in their groups, HalfDome's (disabled) with their reasons. */
+function buildUniversePairs() {
+  const sel = $('duetPair');
+  sel.innerHTML = '';
+  for (const g of Core.DUET_PAIR_GROUPS) {
+    const ps = RT.pairs.filter(function (p) { return p.group === g.id; });
+    if (!ps.length) continue;
+    const og = document.createElement('optgroup');
+    og.setAttribute('label', g.id === 'halfdome' ? 'HalfDome only: not in the ' + UNIVERSE.label : g.label);
+    for (const p of ps) {
+      const o = document.createElement('option');
+      o.value = p.id;
+      o.textContent = p.available ? p.label : p.label + ' (' + p.reason.replace(/\.$/, '').replace(/^./, function (x) { return x.toLowerCase(); }) + ')';
+      if (!p.available) { o.disabled = true; o.setAttribute('disabled', ''); }
+      og.appendChild(o);
+    }
+    sel.appendChild(og);
+  }
+  $('duetAB').hidden = true;
+}
+/** Grey what the universe cannot play (RT.off), each with its reason; the Instruments selects named by their fields. */
+function greyUniverse() {
+  const off = RT.off;
+  greyOut($('buildupBtn'), off.buildup);
+  greyOut($('bigBangBtn'), off.bigbang);
+  greyOut($('tourBtn'), off.tour);
+  // its own Tour (twinTourSteps), when its data hold the pairs: the Tour's chip says what it plays
+  if (!off.tour) { const t = $('demoTour'); t._title = 'The ' + UNIVERSE.label + '\u2019s tour, step by step under the plot: its \u03ba, an \u2113-sweep, its duets with Planck and ACT \u03ba (observed), and the surrogate\u2019s with Planck, where the contrast is absent (Back, Next; Esc closes).'; t.setAttribute('title', t._title); }
+  document.querySelectorAll('.method-btn').forEach(function (b) { if (b.dataset.method === 'layers') greyOut(b, off.layers); });
+  document.querySelectorAll('.beam-btn').forEach(function (b) { if (b.dataset.beam === 'deconvolved') greyOut(b, off.beam); });
+  document.querySelectorAll('.map-noise-btn').forEach(function (b) { greyOut(b, off.mapNoise); });
+  document.querySelectorAll('.demo-chip').forEach(function (b) { greyOut(b, demoAvailable(b.dataset.demo) ? '' : demoReason(b.dataset.demo)); });
+  // Instruments: every kappa map plays on the first select's instrument, the tSZ and the kSZ on theirs; no CIB
+  const names = { instCmb: '\u03ba (every \u03ba map)', instTsz: 'tSZ', instKsz: 'kSZ', instCib: 'CIB' };
+  for (const id of Object.keys(names)) {
+    const el = $(id), lab = $(id + 'Name');
+    if (lab) lab.textContent = names[id];
+    if (el) el.setAttribute('aria-label', names[id] + ' instrument');
+  }
+  if (off.cib) { const c = $('instCib'); c.disabled = true; c.setAttribute('title', off.cib); }
+  $('duetHelp').innerHTML = duetHelpUniverse();
+}
+/** The Duet's help text in another universe: where sigma_r comes from (its data), with no Map noise. */
+function duetHelpUniverse() {
+  return 'Two voices, one per field; voice B sits an interval above voice A. The interval follows the cross-correlation r<sub>&#8467;</sub> ' +
+    '(interpolated in ln&nbsp;&#8467;), ordered by sensory dissonance: <span id="duetLadderText"></span>. The stereo spread grows as (1&minus;r)/2. ' +
+    'Where |r| &lt; 2&sigma;<sub>r</sub> the correlation is <b>not significant</b>; &sigma;<sub>r</sub> = (1&minus;r&sup2;)/&radic;(f<sub>sky</sub> N<sub>modes</sub>) ' +
+    'comes from the data, on the overlap of the two maps&rsquo; footprints. The model maps are noise-free; an observed map (Planck, ACT) carries its ' +
+    'reconstruction noise, which is in r already (its spectrum is signal plus noise), so there is no Map noise setting here. Then voice B is replaced by a ' +
+    'band-pass noise cue at voice A&rsquo;s pitch; between 2&sigma; and 3&sigma; the interval fades in. By chance alone the gate can open in a few bins of any pair. ' +
+    'The tSZ pairs depend on the band: below 217&nbsp;GHz the tSZ is a decrement, so r flips sign across the null. ' +
+    '<b>Common level</b> (default): both voices at one constant level. <b>Data levels</b> apply only to the tSZ &times; kSZ pair (&kappa; has no level in &mu;K).';
+}
+/**
+ * The universe line under the title (#universeNote): one line, what the universe is (its universe.json labels.what, up to
+ * its first colon), opening onto the rest: where, its smoothness, what it holds, the surrogate, the observed maps, its
+ * level scale, its pitch range, and what is greyed here with the reasons. #universeWhy says why when a greyed control is
+ * pressed.
+ */
+function universeNote() {
+  const el = $('universeNote');
+  if (!el) return;
+  const L = (RT.universe && RT.universe.labels) || {}, what = String(L.what || UNIVERSE.what || '');
+  const short = what.split(':')[0].replace(/^A /, 'a ');
+  setHTML('universeSum', '<strong>' + escapeHTML(UNIVERSE.label) + '</strong>: ' + escapeHTML(short) + '. <span class="universe-note__k">About this universe</span>');
+  const off = RT.off, why = [];
+  for (const k of ['buildup', 'bigbang', 'layers', 'tour', 'beam', 'mapNoise']) if (off[k]) why.push(off[k]);
+  const pitch = 'Its pitch maps span &#8467; ' + Core.ELL_MIN + '&ndash;' + Core.ELL_MAX + ' (40&ndash;8000&nbsp;Hz on the analysis map); &#8467; &gt; ' +
+    (UNIVERSE.noiseAboveEll || Core.ELL_MAX) + ' is shot noise of the resimulation, shaded on the plot and not played.';
+  setHTML('universeBody', ['<p>' + escapeHTML(what) + ' ' + escapeHTML(L.where || '') + ' ' + escapeHTML(L.smooth || '') + '</p>',
+    '<p>' + escapeHTML(L.content || '') + ' ' + escapeHTML(L.observed || '') + ' ' + escapeHTML(L.surrogate || '') + ' ' + escapeHTML(Core.surrogatePowerText(RT.universe, UNIVERSE.label)) + '</p>',
+    '<p>' + escapeHTML(L.loudness || '') + ' ' + pitch + '</p>',
+    why.length ? '<p><b>Greyed here</b>, each with its reason in its title: ' + why.map(escapeHTML).join(' ') + ' The demonstrations that need the CMB or the CIB are greyed too.</p>' : '',
+    '<p><a class="inline" href="about.html#desi">More on the ' + escapeHTML(UNIVERSE.label) + '</a></p>'].join(''));
+  el.hidden = false;
+}
+function setupUniverse() {
+  const cl = RT.cl;
+  RT.chips = Core.fieldChips(cl);
+  RT.pairs = Core.duetPairsOf(cl, RT.cross, UNIVERSE.label);
+  RT.off = Core.unsupportedFeatures(cl, RT.cross, UNIVERSE.label);
+  universeFields();
+  buildUniverseChips();
+  buildUniversePairs();
+  greyUniverse();
+  universeNote();
+  $('plotPanel').classList.add('is-universe');
+  $('sweepPosVal').textContent = 'ℓ=' + S.ellMin;
+  // the l range sliders over the universe's range
+  const lo = $('ellMinSlider'), hi = $('ellMaxSlider');
+  lo.setAttribute('min', String(Core.ELL_MIN)); lo.setAttribute('max', String(ELLMIN_TOP()));
+  hi.setAttribute('min', String(ELLMAX_BOTTOM())); hi.setAttribute('max', String(Core.ELL_MAX));
+  if (S.method === 'layers' && RT.off.layers) S.method = DEFAULTS.method;
+  if (S.beam === 'deconvolved' && RT.off.beam) S.beam = 'observed';
+  S.comps = Core.normalizeFields(cl, S.comps);
+}
+/** The l sliders' inner ends: HalfDome's (the minimum up to 1000, the maximum down to 100); another universe's at
+ *  half and a twenty-fifth of its range's top (500 and 40 for l 20-1000). */
+function ELLMIN_TOP() { return HALFDOME ? 1000 : Math.round(Core.ELL_MAX / 2); }
+function ELLMAX_BOTTOM() { return HALFDOME ? 100 : Math.max(Core.ELL_MIN + 10, Math.round(Core.ELL_MAX / 25)); }
 // The Total's composition comes from cl_data.json (T_tot_parts; CMB + tSZ + CIB in older files):
 // the component note, the Build-Up tooltip and the current selection follow it.
 function showTotalParts() {
@@ -1108,8 +1400,10 @@ function showLoadError(err) {
         'so the data cannot load. Serve the folder over HTTP instead:</p>' +
         '<pre style="background:#131829;padding:10px;border-radius:6px;text-align:left;overflow:auto;">cd web\npython -m http.server 8000</pre>' +
         '<p>then open <code>http://localhost:8000/sonifier.html</code></p>'
-      : '<p>Make sure <code>cl_data.json</code> (version 2) and <code>cross_data.json</code> sit next to ' +
-        '<code>sonifier.html</code> on the server.</p>');
+      : HALFDOME ? '<p>Make sure <code>cl_data.json</code> (version 2) and <code>cross_data.json</code> sit next to ' +
+        '<code>sonifier.html</code> on the server.</p>'
+        : '<p>Make sure <code>' + UNIVERSE.base + 'cl_data.json</code>, <code>' + UNIVERSE.base + 'cross_data.json</code> and <code>' +
+          UNIVERSE.base + 'universe.json</code> sit next to <code>sonifier.html</code> on the server.</p>');
   box.querySelector('p').textContent = msg;
   div.appendChild(box);
   document.body.appendChild(div);
@@ -1118,13 +1412,24 @@ function showLoadError(err) {
 // ---------------------------------------------------------------------------
 // Level model (one per display option set; cached)
 // ---------------------------------------------------------------------------
-function model() {
-  const key = [S.beam, S.loudComp, S.logVolume, S.windowOct].join('|');
+function model(comps) {
+  // another universe: one model per unit family (its kappa maps, or its tSZ and kSZ in muK), whose references are the
+  // maxima over that family only: each universe, and in it each kind of quantity, plays on its own scale. comps: the
+  // fields whose family applies (default the selection)
+  const fam = HALFDOME ? '' : familyOf(comps);
+  const key = [S.beam, S.loudComp, S.logVolume, S.windowOct].join('|') + (fam ? '|' + fam : '');
   if (!RT.models.has(key)) {
-    RT.models.set(key, new Core.LevelModel(RT.cl, RT.cross, {
-      deconvolve: S.beam === 'deconvolved', loudComp: S.loudComp, logVolume: S.logVolume, windowOct: S.windowOct }));
+    const o = { deconvolve: S.beam === 'deconvolved', loudComp: S.loudComp, logVolume: S.logVolume, windowOct: S.windowOct };
+    if (fam) { o.comps = Core.familyComponents(RT.cl, fam); o.deconvolve = false; }
+    RT.models.set(key, new Core.LevelModel(RT.cl, RT.cross, o));
   }
   return RT.models.get(key);
+}
+/** The unit family of some fields (another universe): 'kappa' or 'uK', of the first; the selection's by default, kappa
+ *  without any. */
+function familyOf(comps) {
+  const c = (comps && comps.length ? comps : S.comps)[0];
+  return c && RT.cl ? Core.unitFamily(RT.cl, c) : 'kappa';
 }
 function bufferMethod() { return (S.method === 'instruments' || S.method === 'duet') ? 'noise' : S.method; }
 
@@ -1142,7 +1447,7 @@ function synthArray(comps, band, method, sr, opt) {
   const key = [comps.join('+'), band, method, lo, hi, S.level, S.level === 'equalized' ? refComps.join('+') : '',
     S.beam, S.loudComp, S.logVolume, S.seed, method === 'additive' ? S.additiveSpacing : '', opt.rho ? opt.rhoKey : 'L', sr].join('|');
   if (RT.bufCache.has(key)) { const v = RT.bufCache.get(key); RT.bufCache.delete(key); RT.bufCache.set(key, v); return v; }
-  const setup = model().playSetup(comps, band, S.level, refComps);
+  const setup = model(comps).playSetup(comps, band, S.level, refComps);
   const o = { grid: Core.gridOf(RT.cl), D: setup.D, sampleRate: sr, N: Core.bufferLength(), ellLo: lo, ellHi: hi,
     scale2: setup.scale2, seed: S.seed, rho: opt.rho || null };
   let x;
@@ -1393,7 +1698,7 @@ function SweepPlayer(ctx, bus, o) {
   this.ctx = ctx; this.o = o; this.kind = 'sweep'; this.clock = o.clock;
   this.duration = sweepPeriod();
   this.comps = S.comps.slice(); this.band = S.band;
-  this.setup = this.comps.length ? model().sweepSetup(this.comps, this.band, S.level) : null;
+  this.setup = this.comps.length ? model(this.comps).sweepSetup(this.comps, this.band, S.level) : null;
   this.design = Core.bandpassDesign(S.windowOct);
   this.carrier = Core.sweepCarrierMethod(bufferMethod());   // a D-shaped carrier (Layers -> shaped noise)
   this.out = ctx.createGain();
@@ -1425,7 +1730,7 @@ SweepPlayer.prototype.ellAt = function (t) { return posToEll(clockPos(this.clock
 /** Windowed amplitude A_w (muK) at l and its ratio to REF_win. */
 SweepPlayer.prototype.windowAmp = function (ell) {
   if (!this.setup) return { amp: 0, ratio: 0 };
-  const a = model().fineAt(this.setup.amp, ell);
+  const a = model(this.comps).fineAt(this.setup.amp, ell);
   return { amp: a, ratio: this.setup.refWin > 0 ? a / this.setup.refWin : 0 };
 };
 SweepPlayer.prototype.start = function (t0, fade, r) {
@@ -1735,18 +2040,22 @@ function duetVoices() {
 /** A duet voice's instrument (Instrument voices): the component's; kappa and the unlensed CMB, which have none, take the
  *  CMB's, or the first other instrument if voice A already plays it (they would fuse). */
 function duetInstrument(c, other) {
-  if (S.instruments[c]) return S.instruments[c];
-  const own = S.instruments.dT_cmblens;
+  if (HALFDOME && S.instruments[c]) return S.instruments[c];
+  // (another universe: a field takes its Instruments slot's, every kappa map the first select's)
+  const own = HALFDOME ? S.instruments.dT_cmblens : S.instruments[instSlot(c)];
   return own !== other ? own : INSTRUMENT_IDS.filter(function (i) { return i !== other; })[0];
 }
+/** The components Instruments voices: HalfDome's four (each with a voice, silent while off); in another universe the
+ *  selected fields (one kappa map, or its tSZ and kSZ), each on its slot's instrument (instSlot). */
+function voicedComps() { return HALFDOME ? Core.VOICED : S.comps.slice(); }
 function voiceInstruments(kind) {
   if (kind === 'duet') { const d = duetVoices(); return d.A === d.B ? [d.A] : [d.A, d.B]; }
-  return Core.VOICED.map(function (c) { return S.instruments[c]; });
+  return voicedComps().map(function (c) { return S.instruments[instSlot(c)]; });
 }
 /** Active voiced components that share an instrument (they fuse: same pitch, same timbre). */
 function duplicateVoices() {
   const by = {}, out = [];
-  for (const c of Core.VOICED) if (S.comps.indexOf(c) >= 0) (by[S.instruments[c]] = by[S.instruments[c]] || []).push(c);
+  for (const c of voicedComps()) if (S.comps.indexOf(c) >= 0) { const i = S.instruments[instSlot(c)]; (by[i] = by[i] || []).push(c); }
   for (const k of Object.keys(by)) if (by[k].length > 1) out.push({ instrument: k, comps: by[k] });
   return out;
 }
@@ -1760,40 +2069,41 @@ function InstrumentPlayer(ctx, bus, o) {
   this.out = ctx.createGain();
   this.send = S.voicePreset === 'musical' ? playerSend(ctx, bus) : null;
   this.voices = {};
-  for (const c of Core.VOICED) {
-    this.voices[c] = createVoice(S.instruments[c], ctx, this.out,
+  this.list = voicedComps();
+  for (const c of this.list) {
+    this.voices[c] = createVoice(S.instruments[instSlot(c)], ctx, this.out,
       { preset: S.voicePreset, spatial: S.spatial, seed: Core.hashSeed(S.seed, c), send: this.send });
   }
 }
 InstrumentPlayer.prototype.ellAt = function (t) { return posToEll(clockPos(this.clock, t)); };
 InstrumentPlayer.prototype.values = function (ell) {
-  const M = model(), f = Core.musicalFreq(ell, S.band, RT.bands, S.snap), sr = this.ctx.sampleRate, out = {};
-  for (const c of Core.VOICED) {
+  const M = model(this.list), f = Core.musicalFreq(ell, S.band, RT.bands, S.snap), sr = this.ctx.sampleRate, out = {};
+  for (const c of this.list) {
     const on = S.comps.indexOf(c) >= 0, lv = M.voiceLevel(c, S.band, ell, S.level);
-    out[c] = { f: f, level: lv, gain: on ? lv.rms / calAt(S.instruments[c], sr, f) : 0, on: on };
+    out[c] = { f: f, level: lv, gain: on ? lv.rms / calAt(S.instruments[instSlot(c)], sr, f) : 0, on: on };
   }
   return out;
 };
 InstrumentPlayer.prototype.start = function (t0, fade, r) {
   startEnvelopes(this, t0, fade, r);
   this.next = t0;
-  for (const c of Core.VOICED) this.voices[c].start(t0);
+  for (const c of this.list) this.voices[c].start(t0);
   this.schedule(t0 + (this.o.offline ? this.duration + 0.05 : LOOKAHEAD), true);
 };
 InstrumentPlayer.prototype.schedule = function (tEnd, first) {
   for (; this.next <= tEnd + 1e-9; this.next += CTRL_DT) {
     const t = this.next, v = this.values(this.ellAt(t));
-    for (const c of Core.VOICED) {
-      if (first) { this.voices[c].init(v[c].f, v[c].gain, t); this.voices[c].position(SPATIAL_POS[c], t, true); }
+    for (const c of this.list) {
+      if (first) { this.voices[c].init(v[c].f, v[c].gain, t); this.voices[c].position(SPATIAL_POS[instSlot(c)], t, true); }
       else this.voices[c].at(v[c].f, v[c].gain, t);
     }
     first = false;
   }
-  for (const c of Core.VOICED) this.voices[c].articulate(tEnd + 0.5);
+  for (const c of this.list) this.voices[c].articulate(tEnd + 0.5);
 };
 InstrumentPlayer.prototype.stop = function (fade, t0, r) {
   let src = [];
-  for (const c of Core.VOICED) src = src.concat(this.voices[c].sources());
+  for (const c of this.list) src = src.concat(this.voices[c].sources());
   fadeOutStop(this.ctx, [this.g, this.send], src, fade, t0, r);
 };
 
@@ -1837,12 +2147,12 @@ function DuetPlayer(ctx, bus, o) {
 const DUET_CUE_Q = 4;
 DuetPlayer.prototype.ellAt = function (t) { return posToEll(clockPos(this.clock, t)); };
 DuetPlayer.prototype.values = function (ell) {
-  const A = this.A, B = this.B, M = model(), sr = this.ctx.sampleRate, V = this.voices;
+  const A = this.A, B = this.B, M = model([A]), sr = this.ctx.sampleRate, V = this.voices;
   const bA = this.bandA || S.band, bB = this.bandB || S.band;
   // r, n_modes, sigma_r with the Map noise of each voice's band (S.mapNoise; never added to the sound; none on kappa
   // and the unlensed CMB, observed in no band: Core.duetStats) and the gate weight s. A two-band pair passes voice B's
   // band and noise (o); every other pair calls duetStats as before.
-  const w0 = Core.noiseLevel(S.mapNoise, bA), wB0 = Core.noiseLevel(S.mapNoise, bB);
+  const w0 = mapNoiseOn() ? Core.noiseLevel(S.mapNoise, bA) : 0, wB0 = mapNoiseOn() ? Core.noiseLevel(S.mapNoise, bB) : 0;
   const o = bB !== bA ? { bandB: bB, wB: wB0 } : undefined;
   const st = Core.duetStats(RT.cl, RT.cross, A, B, bA, ell, w0, o), w = st.w;
   const r = st.r, n = st.n, sig = st.sig, s = st.s;
@@ -2009,6 +2319,7 @@ function makePlayer(kind, ctx, bus, o) {
 let startToken = 0;
 async function startAction(action, keepClock) {
   if (!RT.cl) return;
+  if ((action === 'buildup' && RT.off.buildup) || (action === 'bigbang' && RT.off.bigbang)) return;   // (greyed in this universe)
   initAudio();
   const token = ++startToken, kind = kindFor(action);
   if (kind === 'instruments' || kind === 'duet') {
@@ -2083,6 +2394,7 @@ const RESTART_ON = {
 };
 function settingsChanged(what) {
   // what: the kind of change ('all': any setting may have changed, e.g. Reset to defaults; it restarts every mode)
+  if (!HALFDOME) setHTML('universeWhy', '');           // (a greyed control's reason, shown until the next change)
   if ((what === 'sweepopt' || what === 'all') && RT.clock && RT.ctx) {
     // a new sweep speed applies from the first step the scheduler has not written yet
     const p = RT.player, tc = (p && p.next != null) ? Math.max(p.next, RT.ctx.currentTime) : RT.ctx.currentTime;
@@ -2117,13 +2429,15 @@ function renderDuration(kind) {
  * or, for a two-band pair, multiprobe_duet_tsz_143x353GHz_seed42; every other render multiprobe_<kind>_<method>_<band>GHz_seed<seed>.
  */
 function renderName(kind) {
+  // another universe's renders name it first (multiprobe_desi_...); a field without a short name is its id
+  const pre = 'multiprobe_' + (HALFDOME ? '' : UNIVERSE.id + '_'), sh = function (c) { return Core.SHORT[c] || c; };
   if (kind === 'duet') {
     const two = S.duetA === S.duetB && S.duetBandA && S.duetBandB && S.duetBandA !== S.duetBandB;
-    const tag = two ? Core.SHORT[S.duetA] + '_' + S.duetBandA + 'x' + S.duetBandB + 'GHz'
-      : Core.SHORT[S.duetA] + '-' + Core.SHORT[S.duetB] + '_' + (S.duetBandB || S.band) + 'GHz';
-    return 'multiprobe_duet_' + tag + '_seed' + S.seed;
+    const tag = two ? sh(S.duetA) + '_' + S.duetBandA + 'x' + S.duetBandB + 'GHz'
+      : sh(S.duetA) + '-' + sh(S.duetB) + '_' + (S.duetBandB || S.band) + 'GHz';
+    return pre + 'duet_' + tag + '_seed' + S.seed;
   }
-  return 'multiprobe_' + kind + '_' + S.method + '_' + S.band + 'GHz_seed' + S.seed;
+  return pre + kind + '_' + S.method + '_' + S.band + 'GHz_seed' + S.seed;
 }
 async function renderWav() {
   if (!RT.cl) return;
@@ -2140,7 +2454,7 @@ async function renderWav() {
     const buf = await octx.startRendering();
     const wav = Core.encodeWAV([buf.getChannelData(0), buf.getChannelData(1)], sr, S.bitDepth);
     const name = renderName(kind);
-    const M = model();
+    const M = model(kind === 'duet' ? [S.duetA] : S.comps);
     const sidecar = {
       generator: 'sonifier.html ' + PAGE_VERSION, core_version: Core.VERSION, rendered_at: new Date().toISOString(),
       mode: kind, settings: clone(S), seed: S.seed, map_noise: noiseConventions(),
@@ -2160,6 +2474,10 @@ async function renderWav() {
       },
       data: { cl_data_fnv1a32: RT.hashes.cl_data || null, cross_data_fnv1a32: RT.hashes.cross_data || null,
         cl_data_version: RT.cl.version, bands: RT.bands, T_tot_parts: Core.totalParts(RT.cl) },
+      // another universe: which, where its data are, and the units of the references (one family each)
+      universe: HALFDOME ? undefined : { id: UNIVERSE.id, label: UNIVERSE.label, data_dir: UNIVERSE.base, universe_fnv1a32: RT.hashes.universe || null,
+        ell_range: [Core.ELL_MIN, Core.ELL_MAX], references_family: familyOf(kind === 'duet' ? [S.duetA] : S.comps),
+        references_units: familyOf(kind === 'duet' ? [S.duetA] : S.comps) === 'kappa' ? 'dimensionless (the references_muK values are kappa)' : 'muK' },
       voice_calibration: (kind === 'instruments' || kind === 'duet') ? { freqs_hz: CAL_F,
         rms: voiceInstruments(kind).reduce(function (o, i) { o[i] = RT.cal[i + '@' + sr]; return o; }, {}) } : null,
       determinism: 'The same settings, data and browser give a byte-identical WAV. Noise, Additive and Layers ' +
@@ -2182,7 +2500,7 @@ async function renderWav() {
 function duetConventions() {
   const D = Core.DUET, V = duetVoices();
   return {
-    pitch_map: 'f_A = ' + D.BASE_HZ + ' Hz (l/2)^' + Core.DUET_GAMMA.toFixed(6) + ' (' + D.OCTAVES + ' octaves over l 2-6000, no band offset)' +
+    pitch_map: 'f_A = ' + D.BASE_HZ + ' Hz (l/' + Core.ELL_MIN + ')^' + Core.DUET_GAMMA.toFixed(6) + ' (' + D.OCTAVES + ' octaves over l ' + Core.ELL_MIN + '-' + Core.ELL_MAX + ', no band offset)' +
       (S.snap ? ', snapped to A-minor pentatonic' : ''),
     root_range_hz: [Core.duetFreq(Core.ELL_MIN, false), Core.duetFreq(Core.ELL_MAX, false)],
     voice_b: 'f_B = f_A 2^(semis/12) with semis from the ladder (never a unison)',
@@ -2192,7 +2510,11 @@ function duetConventions() {
     calibrated_for_dissonance: V.timbre === 'tone',
     pair: duetPairConventions(),
     levels: duetLevelConventions(),
-    gate: { sigma_r: S.mapNoise === 'none' || !Core.NOISE[S.mapNoise] ? '(1 - r^2)/sqrt(N_modes)'
+    gate: !mapNoiseOn() ? { sigma_r: 'cross_data.json pair_info sigma_r = (1 - r^2)/sqrt(f_sky N_modes) on the pair\'s mask, interpolated in ln l; ' +
+        'an observed map\'s noise is in r (its auto-spectrum is signal plus noise); no Map noise', closed_below_sigma: 2, equal_power_at_sigma: 2.5, open_at_sigma: 3,
+      voice_b_tone_amplitude: 'sqrt(s) x voice B level at f_B', cue_amplitude: 'sqrt(1 - s) x voice B level at f_A',
+      cue: 'band-pass noise, Q ' + DUET_CUE_Q + ', centred on f_A', spread: '0.95 (1 - r)/2 s' }
+      : { sigma_r: S.mapNoise === 'none' || !Core.NOISE[S.mapNoise] ? '(1 - r^2)/sqrt(N_modes)'
       : 'sqrt([alpha beta + r^2 (1 + alpha^2/2 + beta^2/2 - 2 alpha - 2 beta + r^2)]/N_modes), alpha = 1 + D^N_l/D^A_l, beta = 1 + D^N_l/D^B_l (stored beam-convolved D_l), D^N_l = l(l+1)(w arcmin)^2/2pi',
       noise_on: 'observed maps only, each at its own band: kappa and the unlensed CMB (observed in no band) are noise-free (factor 1)',
       map_noise: 'the sidecar\'s map_noise record (Map noise ' + S.mapNoise + ')', closed_below_sigma: 2, equal_power_at_sigma: 2.5, open_at_sigma: 3,
@@ -2203,6 +2525,21 @@ function duetConventions() {
 /** The duet pair as played (sidecar conventions.duet.pair): the menu id, each voice's component, band, whether it is an
  *  observed map and the white noise its map carries in the gate, and where r comes from. */
 function duetPairConventions() {
+  if (!HALFDOME) {
+    // another universe: each voice's field, whether it is observed, and r and sigma_r from its cross_data (pair_info)
+    const id = pairIdOf(S.duetA, S.duetB, S.duetBandA, S.duetBandB), P = pairById(id), info = Core.pairInfo(RT.cross, S.duetA, S.duetB) || {};
+    const v = function (c, own) {
+      const fi = Core.fieldInfo(RT.cl, c) || {}, free = Core.bandFree(RT.cl, c);
+      return { component: c, label: fieldName(c), band_ghz: free ? null : (own || S.band), band_from: free ? 'the same in every band' : own ? 'the pair' : 'the band buttons',
+        observed: !!fi.observed, world: fi.world || null, noise: fi.noise || null, units: Core.isDimensionless(RT.cl, c) ? 'dimensionless' : 'muK' };
+    };
+    const two = S.duetA === S.duetB && S.duetBandA && S.duetBandB && S.duetBandA !== S.duetBandB;
+    return { universe: UNIVERSE.id, id: id, label: P ? P.label : null, A: v(S.duetA, S.duetBandA), B: v(S.duetB, S.duetBandB),
+      r: two ? 'exact by construction: one map in two bands, r = ' + Core.twoBandR(RT.cl, S.duetA, S.duetBandA, S.duetBandB) + ' (cross_data.json two_band_note)'
+        : 'cross_data.json pairs[\'' + (Core.pairEntry(RT.cross.pairs, S.duetA, S.duetB) ? S.duetA + '-' + S.duetB : '?') + '\'], interpolated in ln l',
+      sigma_r: two ? 0 : 'cross_data.json pair_info sigma_r (mask ' + (info.mask || '?') + ', f_sky ' + info.f_sky + ')',
+      data_levels: Core.duetDataLevels(RT.cl, S.duetA, S.duetB) ? 'available' : 'not for this pair: kappa is dimensionless (common level)' };
+  }
   const id = Core.duetPairId(S.duetA, S.duetB, S.duetBandA, S.duetBandB), P = Core.duetPairById(id);
   // (a field observed in no band, kappa or the unlensed CMB, has no band: band_ghz null)
   const voice = function (c, own) {
@@ -2223,6 +2560,10 @@ function duetPairConventions() {
 /** The Map noise as used (sidecar map_noise and conventions.duet.gate.map_noise): the setting, w per band of the data,
  *  the SO band each band takes, the source; never added to the sound. */
 function noiseConventions() {
+  if (!mapNoiseOn()) {
+    return { setting: null, label: null, applies_to: 'none: the ' + UNIVERSE.label + '\'s model maps are noise-free, and its observed maps carry their own ' +
+      'measured noise, in r and in cross_data.json pair_info sigma_r; never added to the sound', model: 'the data\'s' };
+  }
   const N = Core.NOISE[S.mapNoise] || Core.NOISE.none, w = {}, so = {};
   for (const b of RT.bands) { w[b] = Core.noiseLevel(S.mapNoise, b); so[b] = Core.noiseSoBand(b); }
   return { setting: S.mapNoise, label: N.label, white_noise_uK_arcmin: w, so_band: N.w ? so : null, source: N.w ? Core.NOISE_SOURCE : null,
@@ -2269,7 +2610,9 @@ const ENUMS = {
   method: ['noise', 'additive', 'layers', 'instruments', 'duet'], stereo: ['mono', 'comp', 'freq'],
   level: ['absolute', 'equalized'], beam: ['observed', 'deconvolved'], windowOct: [0.25, 0.5, 1],
   // voice A may be kappa, voice B the unlensed CMB (Core.DUET_PAIRS); fixDuetPair keeps the pair one of the menu's
-  voicePreset: ['analysis', 'musical'], duetA: Core.VOICED.concat(['kappa']), duetB: Core.VOICED.concat(['dT_cmbunl']), duetTimbre: ['tone', 'instruments'],
+  // (another universe: any of its fields; fixDuetPair keeps the pair one of its menu's once the data load)
+  voicePreset: ['analysis', 'musical'], duetA: HALFDOME ? Core.VOICED.concat(['kappa']) : null, duetB: HALFDOME ? Core.VOICED.concat(['dT_cmbunl']) : null,
+  duetTimbre: ['tone', 'instruments'],
   duetLevel: Core.DUET_LEVELS, mapNoise: Core.NOISE_MODES,
   additiveSpacing: ['semitone', 'grid'], bitDepth: [16, 24],
 };
@@ -2280,16 +2623,23 @@ function applySettings(obj) {
   for (const k of Object.keys(DEFAULTS)) {
     if (!(k in src)) continue;
     const v = src[k], d = DEFAULTS[k];
-    if (Array.isArray(d)) { if (Array.isArray(v)) S[k] = v.filter(function (c) { return COMP_ORDER.indexOf(c) >= 0; }); }
+    if (Array.isArray(d)) {
+      // (another universe before its data load: its field names are not known yet; setupUniverse checks them)
+      if (Array.isArray(v)) S[k] = v.filter(function (c) { return HALFDOME || RT.cl ? COMP_ORDER.indexOf(c) >= 0 : typeof c === 'string'; });
+    }
     else if (typeof d === 'object') {
       if (v && typeof v === 'object') for (const c of Object.keys(d)) if (INSTRUMENT_IDS.indexOf(v[c]) >= 0) S[k][c] = v[c];
     } else if (typeof d === typeof v && (!ENUMS[k] || ENUMS[k].indexOf(v) >= 0)) S[k] = v;
   }
   if (ENUMS.method.indexOf(S.method) < 0) S.method = DEFAULTS.method;
-  try { S.comps = Core.validateSelection(S.comps, RT.cl); } catch (e) { S.comps = keepTotal(S.comps); }
+  if (S.method === 'layers' && RT.off.layers) S.method = DEFAULTS.method;
+  if (S.beam === 'deconvolved' && RT.off.beam) S.beam = 'observed';
+  if (HALFDOME) { try { S.comps = Core.validateSelection(S.comps, RT.cl); } catch (e) { S.comps = keepTotal(S.comps); } }
+  else if (RT.cl) S.comps = Core.normalizeFields(RT.cl, S.comps);
   if (RT.bands.length && RT.bands.indexOf(S.band) < 0) S.band = RT.bands[0];
-  S.ellMin = Math.max(2, Math.min(1000, Math.round(S.ellMin))); S.ellMax = Math.max(100, Math.min(6000, Math.round(S.ellMax)));
-  if (S.ellMin >= S.ellMax) S.ellMin = Math.max(2, S.ellMax - 10);
+  // the l range: within the universe's (HalfDome 2-6000: the minimum up to 1000, the maximum down to 100)
+  S.ellMin = Math.max(Core.ELL_MIN, Math.min(ELLMIN_TOP(), Math.round(S.ellMin))); S.ellMax = Math.max(ELLMAX_BOTTOM(), Math.min(Core.ELL_MAX, Math.round(S.ellMax)));
+  if (S.ellMin >= S.ellMax) S.ellMin = Math.max(Core.ELL_MIN, S.ellMax - 10);
   S.seed = (Math.round(Math.abs(S.seed)) >>> 0);
   S.sweepSpeed = Core.clamp(Math.round(S.sweepSpeed), 2, 30);
   S.monitorDb = Core.clamp(Math.round(S.monitorDb), -40, 12);
@@ -2305,6 +2655,7 @@ function applySettings(obj) {
  */
 function fixDuetPair(src) {
   src = src || {};
+  if (!HALFDOME) { fixUniversePair(src); return; }
   const ok = function () {
     const id = Core.duetPairId(S.duetA, S.duetB, S.duetBandA, S.duetBandB);
     return !!id && (!RT.cl || Core.duetPairAvailable(RT.cl, RT.cross, id));
@@ -2319,6 +2670,19 @@ function fixDuetPair(src) {
   if (ok()) return;
   S.duetA = L.A; S.duetB = L.B;
 }
+/** fixDuetPair in another universe: a pair of its menu (Core.duetPairIdIn; not checked before the data load); a voice the
+ *  settings name keeps its value, with the first pair it has in that voice; else the universe's default pair. */
+function fixUniversePair(src) {
+  S.duetBandA = Math.round(Number(S.duetBandA)) || 0; S.duetBandB = Math.round(Number(S.duetBandB)) || 0;
+  if (!RT.pairs) return;
+  if (pairIdOf(S.duetA, S.duetB, S.duetBandA, S.duetBandB)) return;
+  S.duetBandA = 0; S.duetBandB = 0;
+  if (pairIdOf(S.duetA, S.duetB, 0, 0)) return;
+  const keepA = 'duetA' in src || !('duetB' in src);
+  const p = RT.pairs.filter(function (q) { return q.available && !q.bandA && (keepA ? q.A === S.duetA : q.B === S.duetB); })[0];
+  if (p) { S.duetA = p.A; S.duetB = p.B; return; }
+  S.duetA = DEFAULTS.duetA; S.duetB = DEFAULTS.duetB;
+}
 /**
  * The settings a Share link stands for. In Duet mode a link without duetA or duetB was made before kappa x CIB became
  * the default (2026-12-27): the missing voice is the old default's (Core.DUET_LEGACY_PAIR, CMB x tSZ), so an old link
@@ -2326,7 +2690,8 @@ function fixDuetPair(src) {
  * duet link names its pair (the paper's tSZ x CIB fragments, which name both, are written as printed).
  */
 function linkSettings(obj) {
-  if (!obj || typeof obj !== 'object' || obj.method !== 'duet') return obj;
+  // (another universe's links were all made with its own defaults: a missing voice is its default's)
+  if (!obj || typeof obj !== 'object' || obj.method !== 'duet' || !HALFDOME) return obj;
   const L = Core.DUET_LEGACY_PAIR, out = Object.assign({}, obj);
   if (!('duetA' in out)) out.duetA = L.A;
   if (!('duetB' in out)) out.duetB = L.B;
@@ -2334,7 +2699,7 @@ function linkSettings(obj) {
 }
 /** What a Share link leaves out for setting k: its default; nothing for the duet voices in Duet mode (linkSettings). */
 function linkBase(k) {
-  if (S.method === 'duet' && (k === 'duetA' || k === 'duetB')) return undefined;
+  if (HALFDOME && S.method === 'duet' && (k === 'duetA' || k === 'duetB')) return undefined;
   return DEFAULTS[k];
 }
 /**
@@ -2366,15 +2731,19 @@ function flashLabel(b, html, ms) {
   clearTimeout(b._flash);
   b._flash = setTimeout(function () { b.innerHTML = b._label; b._label = null; }, ms);
 }
+/** A fragment of this page in its universe: '#u=desi&<frag>' in another universe (universe.js hashWith), as it is for HalfDome. */
+function withUniverse(frag) { return HALFDOME || !window.SonifyUniverse ? frag : window.SonifyUniverse.hashWith(frag, UNIVERSE.id); }
 function shareLink() {
-  const url = location.origin + location.pathname + '#' + shareParams();
+  const url = location.origin + location.pathname + withUniverse('#' + shareParams());
   // feedback on Share (Render & export) and on its copy in the transport
   const done = function () { flashLabel($('shareBtn'), '&#10003; Copied', 1400); flashLabel($('shareProxy'), '&#10003; Copied', 1400); announce('Link copied'); };
   if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(url).then(done, function () { prompt('Copy this link:', url); });
   else prompt('Copy this link:', url);
 }
+/** The page's own state in the address: the fragment without the universe's u (universe.js stateOf). */
+function pageHash() { return window.SonifyUniverse ? window.SonifyUniverse.stateOf(location.hash) : String(location.hash || '').slice(1); }
 function applyShareParams() {
-  const h = location.hash.slice(1);
+  const h = pageHash();
   if (!h) return;
   const p = new URLSearchParams(h), sv = p.get('s');
   // v2 links: s = JSON of the settings that differ from the defaults. v1 links: c, f, m, s (the stereo
@@ -2399,7 +2768,7 @@ function resetToDefaults() {
   stopTour();
   applySettings(clone(DEFAULTS));
   settingsChanged('all');
-  try { if (typeof history !== 'undefined' && history.replaceState && location.hash) history.replaceState(null, '', location.pathname + location.search); } catch (e) { /* ignore */ }
+  try { if (typeof history !== 'undefined' && history.replaceState && location.hash) history.replaceState(null, '', location.pathname + location.search + withUniverse('')); } catch (e) { /* ignore */ }
   announce('Settings reset to the defaults');
 }
 
@@ -2430,7 +2799,7 @@ function demoSig(d) { if (d.sig == null) d.sig = settingsSig(linkSettings(JSON.p
 /** The demo is playing: its button's action runs, with its settings. */
 function demoPlaying(id) {
   const d = DEMOS[id];
-  return !!(d && RT.player && RT.action === d.action && settingsSig(S) === demoSig(d));
+  return !!(d && demoAvailable(id) && RT.player && RT.action === d.action && settingsSig(S) === demoSig(d));
 }
 /** DEFAULTS + the demo's fragment, through the share-link path; the address then shows the fragment. */
 function applyDemoSettings(d) {
@@ -2439,7 +2808,7 @@ function applyDemoSettings(d) {
   let viaLink = false;
   try {
     if (typeof history !== 'undefined' && history.replaceState) {
-      history.replaceState(history.state, '', location.pathname + location.search + d.frag);
+      history.replaceState(history.state, '', location.pathname + location.search + withUniverse(d.frag));
       viaLink = true;
     }
   } catch (e) { /* no history (e.g. a sandboxed frame): the same settings, without the address */ }
@@ -2453,6 +2822,7 @@ function rovingTab(chips, on) {
 }
 let tourOpenerNext = null;           // the chip that starts the Tour (focus returns to it when the Tour ends)
 function startDemo(id, chip) {
+  if (chip && refused(chip)) return;
   if (id === 'tour') { tourOpenerNext = chip || null; $('tourBtn').click(); tourOpenerNext = null; return; }
   if (id === 'bigbang') {
     if (RT.kind === 'bigbang') { stopAll(); return; }
@@ -2509,14 +2879,14 @@ const ARRIVAL = { id: null, btn: null, sig: null };
 const LOADED = { chip: null, sig: null };     // the demo chip of the link the page opened with (aria-current)
 /** At load, after the share link is applied: is this a demo's link (or #tour)? */
 function detectArrival() {
-  const h = String(location.hash || '').slice(1);
-  if (h === 'tour') { setArrival('tour'); return; }
+  const h = pageHash();
+  if (h === 'tour') { if (demoAvailable('tour')) setArrival('tour'); return; }
   let sv = null;
   try { sv = h ? new URLSearchParams(h).get('s') : null; } catch (e) { sv = null; }
   if (!sv || ENUMS.stereo.indexOf(sv) >= 0) return;            // no v2 settings (none, or a v1 link: s = stereo mode)
   try { JSON.parse(sv); } catch (e) { return; }                 // a broken link opens at the defaults, not as a demo
   const sig = settingsSig(S);
-  for (const id of Object.keys(DEMOS)) if (demoSig(DEMOS[id]) === sig) { setArrival(id); return; }
+  for (const id of Object.keys(DEMOS)) if (demoAvailable(id) && demoSig(DEMOS[id]) === sig) { setArrival(id); return; }
 }
 function setArrival(id) {
   const b = id === 'tour' ? $('demoTour') : $(DEMOS[id].press);
@@ -2605,6 +2975,7 @@ function drawSpectrum() {
   const W = rect.width, H = rect.height;
   ctx.fillStyle = '#0d1220'; ctx.fillRect(0, 0, W, H);
   if (!RT.cl) return;
+  if (!HALFDOME) { drawUniverseSpectrum(ctx, W, H); return; }
   const pad = { left: 58, right: 16, top: 40, bottom: 36 }, pW = W - pad.left - pad.right, pH = H - pad.top - pad.bottom;
   const eMin = Core.ELL_MIN, eMax = Core.ELL_MAX, dMin = 1e-4, dMax = plotYMax();
   const xOf = function (e) { return pad.left + Math.log(e / eMin) / Math.log(eMax / eMin) * pW; };
@@ -2709,6 +3080,136 @@ function drawSpectrum() {
   // the legend is the component chips above the plot (it used to be drawn here, over the CMB curve on phones)
   syncLegend(comps, mixHeard, duetPlot);
 }
+// ---------------------------------------------------------------------------
+// The plot in another universe (the DESI digital twin): one axis per unit family (kappa, dimensionless; or the tSZ and
+// the kSZ in muK^2), l from the universe's l_min to its data's l_max, the range above its noise multipole shaded (shot
+// noise of the resimulation: drawn, not played), the fields of the family drawn faint and the selection (or the duet's
+// voices) bold; an observed map as played (Wiener-filtered).
+// ---------------------------------------------------------------------------
+/** The field drawn for a field: an observed map's Wiener-filtered version when the data have it (as played). */
+function plotField(c) { return RT.cl.Dl[c + '_wf'] && (Core.fieldInfo(RT.cl, c) || {}).observed ? c + '_wf' : c; }
+/** [dMin, dMax] of a family's plot axis: whole decades around every field of it in every band, l_min to l_max. */
+function universeYRange(fam) {
+  const k = 'u:' + fam;
+  if (RT.yMax[k]) return RT.yMax[k];
+  const lo = Core.ELL_MIN, hi = RT.cl.ell_max || Core.ELL_MAX, ell = RT.cl.ell;
+  let mn = Infinity, mx = 0;
+  for (const c of COMP_ORDER) {
+    if (Core.unitFamily(RT.cl, c) !== fam) continue;
+    for (const b of Core.bandFree(RT.cl, c) ? [RT.bands[0]] : RT.bands) {
+      const D = Core.getSpectrum(RT.cl, c, b);
+      if (D) for (let i = 0; i < ell.length; i++) if (ell[i] >= lo && ell[i] <= hi && D[i] > 0) { if (D[i] < mn) mn = D[i]; if (D[i] > mx) mx = D[i]; }
+    }
+  }
+  if (!(mx > 0)) { mn = 1e-6; mx = 1; }
+  const top = Math.pow(10, Math.ceil(Math.log10(mx * 1.5)));
+  RT.yMax[k] = [Math.max(Math.pow(10, Math.floor(Math.log10(mn))), top * 1e-9), top];
+  return RT.yMax[k];
+}
+/** The duet's voices on the plot in another universe: voice A, and voice B (dashed) when it is on A's axis. */
+function universeDuetVoices(band) {
+  const A = S.duetA, B = S.duetB, bA = S.duetBandA || band, bB = S.duetBandB || band, out = [{ comp: A, band: bA, dash: null }];
+  if (!(A === B && String(bA) === String(bB)) && Core.unitFamily(RT.cl, A) === Core.unitFamily(RT.cl, B)) out.push({ comp: B, band: bB, dash: [5, 3] });
+  return out;
+}
+function drawUniverseSpectrum(ctx, W, H) {
+  const pad = { left: 58, right: 16, top: 40, bottom: 36 }, pW = W - pad.left - pad.right, pH = H - pad.top - pad.bottom;
+  const eMin = Core.ELL_MIN, eMax = Math.max(RT.cl.ell_max || Core.ELL_MAX, Core.ELL_MAX), eNoise = UNIVERSE.noiseAboveEll || Core.ELL_MAX;
+  const musical = S.method === 'instruments', duet = S.method === 'duet', pl = RT.player;
+  const duetPlot = duet && (!pl || pl.kind === 'duet'), voicesPlot = musical && (!pl || pl.kind === 'instruments');
+  const band = activeBand(), ell = RT.cl.ell;
+  const bold = duetPlot ? universeDuetVoices(band) : activeComps().map(function (c) { return { comp: c, band: band, dash: null }; });
+  const fam = bold.length ? Core.unitFamily(RT.cl, bold[0].comp) : 'kappa', yr = universeYRange(fam), dMin = yr[0], dMax = yr[1];
+  const xOf = function (e) { return pad.left + Math.log(e / eMin) / Math.log(eMax / eMin) * pW; };
+  const yOf = function (d) { return d <= dMin ? pad.top + pH : pad.top + (1 - Math.log(d / dMin) / Math.log(dMax / dMin)) * pH; };
+  const p0 = Math.round(Math.log10(dMin)), p1 = Math.round(Math.log10(dMax)), stepP = p1 - p0 > 6 ? 2 : 1;
+  ctx.strokeStyle = '#1a2040'; ctx.lineWidth = 0.5;
+  for (const e of [100, 1000]) if (e > eMin && e < eMax) { const x = xOf(e); ctx.beginPath(); ctx.moveTo(x, pad.top); ctx.lineTo(x, pad.top + pH); ctx.stroke(); }
+  for (let q = p0; q <= p1; q++) { const y = yOf(Math.pow(10, q)); ctx.beginPath(); ctx.moveTo(pad.left, y); ctx.lineTo(pad.left + pW, y); ctx.stroke(); }
+  ctx.fillStyle = PLOT_INK.tick; ctx.font = '11px system-ui'; ctx.textAlign = 'center';
+  for (const e of [20, 50, 100, 200, 500, 1000, 2000]) if (e >= eMin && e <= eMax) ctx.fillText(String(e), xOf(e), pad.top + pH + 15);
+  ctx.fillText('ℓ', pad.left + pW / 2, H - 4);
+  ctx.textAlign = 'right';
+  for (let q = p0; q <= p1; q += stepP) ctx.fillText('1e' + q, pad.left - 5, yOf(Math.pow(10, q)) + 4);
+  ctx.save(); ctx.translate(12, pad.top + pH / 2); ctx.rotate(-Math.PI / 2); ctx.textAlign = 'center';
+  ctx.fillText(fam === 'kappa' ? 'Dℓ of κ (dimensionless)' : 'Dℓ [μK²] (2′ beam)', 0, 0); ctx.restore();
+  // the audio frequency of each played l (the map of the method), up to the noise multipole
+  ctx.fillStyle = PLOT_INK.tick; ctx.font = '11px system-ui'; ctx.textAlign = 'left';
+  const marks = [20, 50, 100, 200, 500, 1000].filter(function (e) { return e >= eMin && e <= eNoise; });
+  let last = -Infinity;
+  marks.forEach(function (e, i) {
+    const f = duet ? Core.duetFreq(e, false) : musical ? Core.musicalFreq(e, band, RT.bands, false) : Core.ellToFreq(e);
+    const t = Math.round(f) + ' Hz', w = ctx.measureText(t).width;
+    const x0 = i === 0 ? pad.left : Math.max(2, Math.min(xOf(e) - w / 2, W - w - 2));
+    if (x0 >= last + 6) { ctx.fillText(t, x0, pad.top - 8); last = x0 + w; }
+  });
+  ctx.fillText(duet ? 'pitch of voice A (duet map, unsnapped)' : musical ? 'pitch (musical map, unsnapped)' : 'audio frequency (analysis map)', pad.left, 14);
+  // above the noise multipole: shot noise, not played
+  if (eMax > eNoise) {
+    const xn = xOf(eNoise);
+    ctx.fillStyle = 'rgba(255,255,255,0.05)'; ctx.fillRect(xn, pad.top, pad.left + pW - xn, pH);
+    ctx.strokeStyle = 'rgba(255,255,255,0.10)'; ctx.lineWidth = 1;
+    for (let x = xn - pH; x < pad.left + pW; x += 9) { ctx.beginPath(); ctx.moveTo(Math.max(x, xn), pad.top + pH - Math.max(0, xn - x)); ctx.lineTo(Math.min(x + pH, pad.left + pW), pad.top + pH - Math.min(pH, pad.left + pW - x)); ctx.stroke(); }
+    ctx.fillStyle = PLOT_INK.tick; ctx.textAlign = 'center';
+    ctx.fillText('shot noise', (xn + pad.left + pW) / 2, pad.top + 14); ctx.fillText('not played', (xn + pad.left + pW) / 2, pad.top + 28);
+  }
+  ctx.textAlign = 'center';
+  ctx.fillStyle = PLOT_INK.range;
+  ctx.fillRect(xOf(S.ellMin), pad.top, xOf(S.ellMax) - xOf(S.ellMin), pH);
+  function line(D, color, width, alpha, dash) {
+    ctx.globalAlpha = alpha; ctx.strokeStyle = color; ctx.lineWidth = width; ctx.setLineDash(dash || []);
+    ctx.beginPath();
+    let started = false;
+    for (let i = 0; i < ell.length; i++) {
+      if (!(D[i] > 0) || ell[i] < eMin || ell[i] > eMax) continue;
+      const x = xOf(ell[i]), y = yOf(Math.max(D[i], dMin));
+      if (!started) { ctx.moveTo(x, y); started = true; } else ctx.lineTo(x, y);
+    }
+    ctx.stroke(); ctx.setLineDash([]); ctx.globalAlpha = 1;
+  }
+  // the family's chips (each its current map) faint, the selection or the voices bold
+  const boldIds = bold.map(function (v) { return plotField(v.comp); });
+  for (const g of RT.chips) for (const ch of g.chips) {
+    if (ch.family !== fam) continue;
+    const f = ch.fields.filter(function (x) { return boldIds.indexOf(x) >= 0; })[0] || RT.variant[ch.id] || ch.fields[0];
+    if (boldIds.indexOf(f) >= 0) continue;
+    const D = Core.getSpectrum(RT.cl, f, band);
+    if (D) line(D, COLORS[f], 0.8, 0.15, null);
+  }
+  for (const v of bold) { const D = plotSpectrum([plotField(v.comp)], v.band); if (D) line(D, COLORS[v.comp], 2, 1, v.dash); }
+  const comps = bold.map(function (v) { return v.comp; });
+  const mixHeard = comps.length > 1 && !duetPlot && !voicesPlot;
+  if (mixHeard) { const Dm = plotSpectrum(comps, band); if (Dm) line(Dm, '#ffffff', 1.4, 0.85, [3, 3]); }
+  // the sweep cursor, the window as applied (not in the duet) and a dot on each bold curve
+  if (pl && pl.ellAt && RT.ctx) {
+    const se = pl.ellAt(RT.ctx.currentTime), xs = xOf(se);
+    if (pl.kind !== 'duet') {
+      ctx.fillStyle = PLOT_INK.window;
+      ctx.beginPath(); ctx.moveTo(pad.left, pad.top + pH);
+      const fc = Core.ellToFreq(se), useDigital = pl.kind === 'sweep' && !S.fixedPitch;
+      const resp = useDigital ? Core.sweepFilterResponse(pl.design || Core.bandpassDesign(S.windowOct), fc, RT.ctx.sampleRate) : null;
+      for (let i = 0; i <= 240; i++) {
+        const e = eMin * Math.pow(eMax / eMin, i / 240);
+        const w = e > Core.ELL_MAX ? 0 : resp ? resp.power(Core.ellToFreq(e)) : Core.windowPower(Math.log(e / se), S.windowOct);
+        ctx.lineTo(xOf(e), pad.top + pH - Math.min(1, w) * pH * 0.92);
+      }
+      ctx.lineTo(pad.left + pW, pad.top + pH); ctx.closePath(); ctx.fill();
+    }
+    ctx.strokeStyle = PLOT_INK.cursor; ctx.lineWidth = 1.5;
+    ctx.beginPath(); ctx.moveTo(xs, pad.top); ctx.lineTo(xs, pad.top + pH); ctx.stroke();
+    for (const v of bold) {
+      const D = plotSpectrum([plotField(v.comp)], v.band);
+      if (!D) continue;
+      const d = Core.dlAt(Core.gridOf(RT.cl), D, se);
+      if (d > 0) { ctx.fillStyle = COLORS[v.comp]; ctx.beginPath(); ctx.arc(xs, yOf(d), 5, 0, 2 * Math.PI); ctx.fill(); ctx.strokeStyle = '#fff'; ctx.lineWidth = 1.5; ctx.stroke(); }
+    }
+    ctx.fillStyle = PLOT_INK.label; ctx.font = 'bold 11px system-ui'; ctx.textAlign = 'center';
+    const lt = 'ℓ=' + Math.round(se), lhw = ctx.measureText(lt).width / 2;
+    ctx.fillText(lt, Math.max(lhw + 2, Math.min(xs, W - lhw - 2)), pad.top + pH + 30);
+  }
+  ctx.globalAlpha = 1;
+  syncLegend(comps.map(plotField), mixHeard, duetPlot);
+}
 /**
  * The duet's voices on the plot: { own, voices: [{ comp, band, dash }] }. own is false for two observed components in the
  * band of the band buttons (the plot loop draws them, as before); otherwise each voice in its own band, without kappa
@@ -2725,6 +3226,12 @@ function duetPlotVoices(band) {
 }
 /** The note under the plot in Duet mode (#legendNote): what the fill and checks mean, and how this pair is drawn. */
 function legendNoteHTML() {
+  if (!HALFDOME) {
+    let u = 'Legend: voices A and B are filled (drawn bold, B dashed); a &#10003; marks the selection, which &nu;-Sweep plays in this mode.';
+    if (Core.unitFamily(RT.cl, S.duetA) !== Core.unitFamily(RT.cl, S.duetB)) u += ' ' + fieldName(S.duetB) + ' is not on this ' + (Core.isDimensionless(RT.cl, S.duetA) ? '&kappa;' : '&mu;K&sup2;') + ' axis.';
+    if ([S.duetA, S.duetB].some(function (c) { return (Core.fieldInfo(RT.cl, c) || {}).observed; })) u += ' An observed map is drawn as played (Wiener-filtered).';
+    return u;
+  }
   let t = 'Legend: voices A and B are filled (drawn bold); a &#10003; marks the components Build-Up and &nu;-Sweep play in this mode.';
   if (S.duetA === 'kappa') t += ' &kappa; is dimensionless, so it is not on this &mu;K&sup2; plot.';
   if (S.duetB === 'dT_cmbunl') t += ' The unlensed CMB has no chip; it is drawn dashed.';
@@ -2739,9 +3246,11 @@ function legendNoteHTML() {
  * when the dashed mix is drawn. Writes only on change (this runs every frame during playback).
  */
 function syncLegend(comps, mix, duetPlot) {
+  // (another universe: an observed voice's chip is its map as played, plotField)
+  const vA = HALFDOME ? S.duetA : plotField(S.duetA), vB = HALFDOME ? S.duetB : plotField(S.duetB);
   document.querySelectorAll('.toggle-btn').forEach(function (b) {
     const c = b.dataset.comp, plot = comps.indexOf(c) >= 0 ? 'on' : 'off';
-    const voice = duetPlot ? (c === S.duetA ? 'A' : c === S.duetB ? 'B' : '') : '';
+    const voice = duetPlot ? (c === vA ? 'A' : c === vB ? 'B' : '') : '';
     if (b.dataset.plot !== plot) b.dataset.plot = plot;
     if ((b.dataset.voice || '') !== voice) b.dataset.voice = voice;
   });
@@ -2800,6 +3309,10 @@ function buildBandButtons() {
 function setPressed(el, on) { el.classList.toggle('active', !!on); if (el.setAttribute) el.setAttribute('aria-pressed', on ? 'true' : 'false'); }
 function syncUI() {
   const comps = activeComps(), band = activeBand();
+  // (in the Duet a chip shows the map its voice plays first, then the selection's)
+  if (!HALFDOME && RT.chips.length) syncUniverseChips(S.method === 'duet' ? [plotField(S.duetA), plotField(S.duetB)].concat(comps) : comps);
+  // (another universe: the bands change only the tSZ; the kappa maps and the kSZ are the same in every band)
+  if (!HALFDOME && RT.cl) $('bandsLabel').setAttribute('title', 'Observing frequency: it changes only the tSZ (the \u03ba maps and the kSZ are the same in every band)');
   document.querySelectorAll('.toggle-btn').forEach(function (b) { setPressed(b, comps.indexOf(b.dataset.comp) >= 0); });
   document.querySelectorAll('.freq-btn').forEach(function (b) { setPressed(b, parseInt(b.dataset.freq, 10) === band); });
   document.querySelectorAll('.method-btn').forEach(function (b) { setPressed(b, b.dataset.method === S.method); });
@@ -2815,7 +3328,8 @@ function syncUI() {
     setPressed(b, b.dataset.dlevel === dLevel);
     if (b.dataset.dlevel === 'data') { b.disabled = !dataOk; if (dataOk) b.removeAttribute('aria-disabled'); else b.setAttribute('aria-disabled', 'true'); }
   });
-  document.querySelectorAll('.map-noise-btn').forEach(function (b) { setPressed(b, b.dataset.mapNoise === S.mapNoise); });
+  // (another universe without Map noise, RT.off.mapNoise: both greyed and neither pressed, so none reads as assumed)
+  document.querySelectorAll('.map-noise-btn').forEach(function (b) { setPressed(b, mapNoiseOn() && b.dataset.mapNoise === S.mapNoise); });
   document.querySelectorAll('.preset-btn').forEach(function (b) {
     const pal = PALETTES[b.dataset.preset];
     setPressed(b, !!pal && Core.VOICED.every(function (c) { return pal[c] === S.instruments[c]; }));
@@ -2866,6 +3380,14 @@ function setHTML(id, html) { const el = $(id); if (el && el.innerHTML !== html) 
  * disabled when the data lack what a pair needs.
  */
 function syncDuetPair() {
+  if (!HALFDOME) {
+    // another universe: its menu (buildUniversePairs); no 'Two components in one band' voices
+    const sel = $('duetPair'), id = pairIdOf(S.duetA, S.duetB, S.duetBandA, S.duetBandB) || '';
+    if (sel.value !== id) sel.value = id;
+    $('duetAB').hidden = true;
+    setHTML('duetPairNote', duetPairNote());
+    return;
+  }
   const id = Core.duetPairId(S.duetA, S.duetB, S.duetBandA, S.duetBandB) || 'one-band';
   if (id === 'one-band' && Core.VOICED.indexOf(S.duetA) >= 0 && Core.VOICED.indexOf(S.duetB) >= 0) RT.oneBand = { A: S.duetA, B: S.duetB };
   const sel = $('duetPair');
@@ -2877,8 +3399,8 @@ function syncDuetPair() {
 }
 /** The Pair menu's choice: the pair's voices and bands; 'one-band' brings back the last two components in one band. */
 function setDuetPair(id) {
-  const p = Core.duetPairById(id);
-  if (!p) return;
+  const p = pairById(id);
+  if (!p || p.available === false) return;
   if (id === 'one-band') { S.duetA = RT.oneBand.A; S.duetB = RT.oneBand.B; S.duetBandA = 0; S.duetBandB = 0; }
   else { S.duetA = p.A; S.duetB = p.B; S.duetBandA = p.bandA || 0; S.duetBandB = p.bandB || 0; }
 }
@@ -2887,6 +3409,7 @@ function setDuetPair(id) {
  * With Map noise Off no map has noise, and the line says so.
  */
 function duetPairNote() {
+  if (!HALFDOME) return universePairNote();
   const id = Core.duetPairId(S.duetA, S.duetB, S.duetBandA, S.duetBandB), on = !!(Core.NOISE[S.mapNoise] && Core.NOISE[S.mapNoise].w);
   const other = function (name) { return on ? 'the ' + name + ' has its band&rsquo;s.' : 'with Map noise Off, the ' + name + ' has none either.'; };
   const bands = on ? 'Each band has its own map noise.' : 'With Map noise Off, neither band has map noise.';
@@ -2897,6 +3420,26 @@ function duetPairNote() {
     case 'tsz-143-353': return 'One map in two bands on either side of the tSZ null, so r = &minus;1 exactly, by construction. ' + bands + ' The band buttons do not change this pair.';
     default: return '';
   }
+}
+
+/**
+ * The pair's line in another universe: which voice is observed (its noise is in r and sigma_r) or a model (noise-free),
+ * the footprint r is measured on (pair_info: mask, f_sky), the tSZ's band, the illustrative kSZ.
+ */
+function universePairNote() {
+  const A = S.duetA, B = S.duetB, info = Core.pairInfo(RT.cross, A, B) || {};
+  const fa = Core.fieldInfo(RT.cl, A) || {}, fb = Core.fieldInfo(RT.cl, B) || {};
+  if (A === B && S.duetBandA && S.duetBandB) {
+    return 'One map in two bands on either side of the tSZ null, so r = &minus;1 exactly, by construction (a model: noise-free). The band buttons do not change this pair.';
+  }
+  const obs = [A, B].filter(function (c) { return (Core.fieldInfo(RT.cl, c) || {}).observed; }).map(fieldName);
+  const noise = obs.length === 2 ? 'Both maps are observed: their reconstruction noise is in r and &sigma;<sub>r</sub>.'
+    : obs.length ? obs[0] + ' is observed: its reconstruction noise is in r and &sigma;<sub>r</sub>; the other map is the ' + escapeHTML(UNIVERSE.label) + '&rsquo;s (noise-free).'
+      : 'Both maps are the ' + escapeHTML(UNIVERSE.label) + '&rsquo;s own (noise-free).';
+  const sky = info.f_sky ? ' r is measured where both maps exist (f<sub>sky</sub> = ' + info.f_sky.toFixed(2) + ').' : '';
+  const band = [A, B].indexOf('dT_tsz') >= 0 ? ' The tSZ&rsquo;s sign follows the band (a decrement below 217&nbsp;GHz).' : '';
+  const ill = fa.illustrative || fb.illustrative ? ' The kSZ is illustrative.' : '';
+  return noise + sky + band + ill;
 }
 
 // ---------------------------------------------------------------------------
@@ -2958,13 +3501,22 @@ function methodLead() {
     case 'noise': return 'Low &#8467; plays as low pitch, and the loudness at each pitch follows D<sub>&#8467;</sub>.';
     case 'additive': return 'A sum of sine tones: low &#8467; at low pitch, the loudness at each pitch following D<sub>&#8467;</sub>.';
     case 'layers': return 'Three layers, each as loud as its band power: a low tone, tones at the CMB acoustic peaks, and noise for the small scales. The timbres are decorative.';
-    case 'instruments': return 'Play sweeps &#8467;: each active component is an instrument whose loudness follows its band power.';
+    case 'instruments': return HALFDOME ? 'Play sweeps &#8467;: each active component is an instrument whose loudness follows its band power.'
+      : 'Play sweeps &#8467;: the selected field (or the tSZ and the kSZ, each its own) is an instrument whose loudness follows its band power.';
     case 'duet': return 'Play sweeps &#8467;: two probes as two voices, the interval between them set by their correlation (below).';
     default: return '';
   }
 }
 function levelLead() {
   if (!RT.cl) return '';
+  if (!HALFDOME) {
+    let u = S.level === 'absolute'
+      ? '<b>Absolute</b>: one reference for every &kappa; map, one for the tSZ and the kSZ (&mu;K), both the ' + escapeHTML(UNIVERSE.label) + '&rsquo;s own (not HalfDome&rsquo;s), so levels compare within each.'
+      : '<b>Equalized</b>: each selection at its own maximum over the bands; levels do not compare between selections.';
+    if (S.method === 'duet' && duetCommonLevel()) u += ' In the Duet these apply only with <b>Data levels</b>.';
+    if (!RT.cross) u += ' <b class="warn">cross_data.json missing: mixes have no cross terms, the Duet has no r.</b>';
+    return u;
+  }
   let s = S.level === 'absolute'
     ? '<b>Absolute</b>: one reference for every component, band and selection, so levels compare.'
     : '<b>Equalized</b>: each selection at its own maximum over the bands; levels do not compare between selections.';
@@ -3002,7 +3554,7 @@ function tszNullNote() {
   el.hidden = !html;
 }
 function methodNote() {
-  const pm = 'Pitch: f = 40 Hz &middot; (&#8467;/2)<sup>' + Core.ALPHA.toFixed(3) + '</sup> (&#8467; 2&ndash;6000 &rarr; 40&ndash;8000 Hz). ';
+  const pm = 'Pitch: f = 40 Hz &middot; (&#8467;/' + Core.ELL_MIN + ')<sup>' + Core.ALPHA.toFixed(3) + '</sup> (&#8467; ' + Core.ELL_MIN + '&ndash;' + Core.ELL_MAX + ' &rarr; 40&ndash;8000 Hz). ';
   const lv = 'Audio power per log-frequency interval &prop; D<sub>&#8467;</sub>. ';
   const lband = function (k) {                // 'a-b (f(a)-f(b) Hz)' for layer band k, on the analysis map
     const b = Core.LAYER_BANDS[k];
@@ -3026,8 +3578,8 @@ function methodNote() {
 function duetMapText() {
   const D = Core.DUET, hi = Core.duetFreq(Core.ELL_MAX, false), V = duetVoices();
   const top = hi * Math.pow(2, Math.max.apply(null, Core.DUET_LADDER.map(function (r) { return r.semis; })) / 12);
-  return 'Duet pitch map: voice A at f = ' + D.BASE_HZ + ' Hz &middot; (&#8467;/2)<sup>' + Core.DUET_GAMMA.toFixed(3) + '</sup> (' +
-    D.OCTAVES + ' octaves, ' + D.BASE_HZ + '&ndash;' + Math.round(hi) + ' Hz over &#8467; 2&ndash;6000, the same in every band' +
+  return 'Duet pitch map: voice A at f = ' + D.BASE_HZ + ' Hz &middot; (&#8467;/' + Core.ELL_MIN + ')<sup>' + Core.DUET_GAMMA.toFixed(3) + '</sup> (' +
+    D.OCTAVES + ' octaves, ' + D.BASE_HZ + '&ndash;' + Math.round(hi) + ' Hz over &#8467; ' + Core.ELL_MIN + '&ndash;' + Core.ELL_MAX + ', the same in every band' +
     (S.snap ? '; snapped to the A-minor pentatonic scale' : '') + '); voice B at most an octave above (&le; ' + Math.round(top) + ' Hz). ' +
     (V.timbre === 'tone'
       ? 'Timbre: both voices play one harmonic tone (' + D.N_HARM + ' harmonics, amplitude &times;' + D.ROLLOFF + ' per harmonic, no body filters), sustained; each voice&rsquo;s RMS is calibrated. '
@@ -3051,8 +3603,8 @@ function musicalNote() {
   if (!RT.bands.length) return '';
   const notes = RT.bands.map(function (b) { return b + '&rarr;' + Core.bandNote(b, RT.bands).name; }).join(', ');
   const dup = S.method === 'instruments' ? duplicateVoices() : [];
-  return 'Musical map (Instruments; the Duet has its own 3-octave map): f = f<sub>&nu;</sub> (&#8467;/2)<sup>' + Core.BETA.toFixed(3) + '</sup> (5 octaves over &#8467; 2&ndash;6000), ' +
-    'f<sub>&nu;</sub> = the band&rsquo;s A-minor-pentatonic note at &#8467; = 2: ' + notes + '. All voices share this pitch; the instrument tells them apart. ' +
+  return 'Musical map (Instruments; the Duet has its own 3-octave map): f = f<sub>&nu;</sub> (&#8467;/' + Core.ELL_MIN + ')<sup>' + Core.BETA.toFixed(3) + '</sup> (5 octaves over &#8467; ' + Core.ELL_MIN + '&ndash;' + Core.ELL_MAX + '), ' +
+    'f<sub>&nu;</sub> = the band&rsquo;s A-minor-pentatonic note at &#8467; = ' + Core.ELL_MIN + ': ' + notes + '. All voices share this pitch; the instrument tells them apart. ' +
     (S.voicePreset === 'musical' ? '<b>Musical preset: articulation, vibrato, auto-wah, the detuned chorus (beating) and reverb are decorative; levels are approximate.</b>'
       : 'Analysis preset: sustained voices with every partial at a multiple of the pitch (no detuning, so no beating); each voice&rsquo;s RMS = the data level (calibrated per instrument and pitch).') +
     dup.map(function (d) {
@@ -3063,9 +3615,11 @@ function musicalNote() {
 function sweepNote() {
   const w = S.windowOct, n = Core.windowOrder(w), des = Core.bandpassDesign(w);
   let leak = -Infinity;
-  for (const lc of [4, 100, 1000, 3000, 6000]) {
+  // window centres across the range (HalfDome's l 4-6000; another universe's l_min-l_max)
+  const lcs = HALFDOME ? [4, 100, 1000, 3000, 6000] : [2 * Core.ELL_MIN, 100, 300, Core.ELL_MAX];
+  for (const lc of lcs) {
     const resp = Core.sweepFilterResponse(des, Core.ellToFreq(lc), 44100);
-    for (const l2 of [lc / 2, 2 * lc]) if (l2 >= 2 && l2 <= 6000) leak = Math.max(leak, 10 * Math.log10(resp.power(Core.ellToFreq(l2))));
+    for (const l2 of [lc / 2, 2 * lc]) if (l2 >= Core.ELL_MIN && l2 <= Core.ELL_MAX) leak = Math.max(leak, 10 * Math.log10(resp.power(Core.ellToFreq(l2))));
   }
   return 'The &#8467;-sweep passes a D<sub>&#8467;</sub>-shaped carrier (' + (Core.sweepCarrierMethod(bufferMethod()) === 'additive' ? 'the Additive partials' : 'Shaped Noise') +
     ') through a Butterworth band-pass window (order ' + (2 * n) + ', ' + n + ' biquads) that moves across [&#8467;<sub>min</sub>, &#8467;<sub>max</sub>]; ' +
@@ -3074,6 +3628,7 @@ function sweepNote() {
 }
 function levelNote() {
   if (!RT.cl) return '';
+  if (!HALFDOME) return universeLevelNote();
   let s = S.level === 'absolute'
     ? '<b>Absolute</b>: one reference REF for every component, band and selection (0 dB re REF = &minus;20 dBFS RMS): ' +
       'REF = the largest sky RMS &radic;(&int;D dln&#8467;) of any component or the Total in any band; for windowed modes REF<sub>win</sub> = the largest windowed amplitude.'
@@ -3082,6 +3637,22 @@ function levelNote() {
   if (S.logVolume) s += ' Log volume: dB-linear, floor &minus;60 dB re REF.';
   if (S.loudComp) s += ' Loudness compensation on (ISO 226:2003, 60 phon, boost &le; +30 dB); REF is recomputed on the compensated spectra.';
   s += S.beam === 'deconvolved' ? ' Beam-deconvolved spectra (D/B&sup2;).' : ' Observed spectra (2&prime; beam).';
+  if (S.method === 'duet' && duetCommonLevel()) s += ' <b>Duet: common level</b> (' + fmtDb(Core.DUET.COMMON_DB) +
+    ' dB re REF<sub>voice</sub> for both voices); Absolute/Equalized and log volume apply to the Duet only with <b>Data levels</b>.';
+  if (!RT.cross) s += ' <b>cross_data.json missing: mixes have no cross terms, the Duet has no r.</b>';
+  return s;
+}
+/** levelNote in another universe: each unit family on its own reference, the universe's (its universe.json loudness). */
+function universeLevelNote() {
+  const L = (RT.universe && RT.universe.labels) || {};
+  let s = S.level === 'absolute'
+    ? '<b>Absolute</b>: one reference per kind of field, the ' + escapeHTML(UNIVERSE.label) + '&rsquo;s own (0 dB re REF = &minus;20 dBFS RMS): ' +
+      'for the &kappa; maps REF = the largest RMS &radic;(&int;D dln&#8467;) over &#8467; ' + Core.ELL_MIN + '&ndash;' + Core.ELL_MAX + ' of any of them (dimensionless); ' +
+      'for the tSZ and the kSZ the largest of theirs in any band (&mu;K); for windowed modes REF<sub>win</sub> = the largest windowed amplitude. ' + escapeHTML(L.loudness || '')
+    : '<b>Equalized</b>: each selection (Play, sweeps) or voice (Instruments, Duet) is scaled to its own maximum over the bands; levels are <b>not</b> comparable between selections.';
+  if (S.logVolume) s += ' Log volume: dB-linear, floor &minus;60 dB re REF.';
+  if (S.loudComp) s += ' Loudness compensation on (ISO 226:2003, 60 phon, boost &le; +30 dB); REF is recomputed on the compensated spectra.';
+  s += ' Spectra as stored: the &kappa; maps with their pixel window, the tSZ and the kSZ with the 2&prime; beam.';
   if (S.method === 'duet' && duetCommonLevel()) s += ' <b>Duet: common level</b> (' + fmtDb(Core.DUET.COMMON_DB) +
     ' dB re REF<sub>voice</sub> for both voices); Absolute/Equalized and log volume apply to the Duet only with <b>Data levels</b>.';
   if (!RT.cross) s += ' <b>cross_data.json missing: mixes have no cross terms, the Duet has no r.</b>';
@@ -3126,12 +3697,28 @@ function refLabel(lab) {
   return p[0].split('+').map(function (c) { return COMP_LABELS[c] || c; }).join(' + ') + (p.length > 1 ? ' at ' + p[1] : '');
 }
 function playLevelText(comps, band, refComps) {
-  const M = model(), db = M.playLevelDb(comps, band, S.level, S.ellMin, S.ellMax, refComps);
-  return comps.map(function (c) { return COMP_LABELS[c]; }).join(' + ') + ' at ' + band + ' GHz ' + fmtDb(db) + ' dB';
+  const M = model(comps), db = M.playLevelDb(comps, band, S.level, S.ellMin, S.ellMax, refComps);
+  return comps.map(function (c) { return COMP_LABELS[c]; }).join(' + ') + atBand(comps, band) + ' ' + fmtDb(db) + ' dB';
+}
+/** ' at 143 GHz' after a selection's name; '' in another universe for fields that are the same in every band (kappa). */
+function atBand(comps, band) {
+  return HALFDOME || !RT.cl || comps.some(function (c) { return !Core.bandFree(RT.cl, c); }) ? ' at ' + band + ' GHz' : '';
+}
+/** A reference or an amplitude in the selection's units: HalfDome's in muK (one decimal; two for an amplitude); another
+ *  universe's to three figures, kappa dimensionless. */
+function fmtRef(x, comps, amp) {
+  if (HALFDOME) return x.toFixed(amp ? 2 : 1) + ' &mu;K';
+  return x.toPrecision(3) + (familyOf(comps) === 'kappa' ? ' (dimensionless)' : ' &mu;K');
+}
+/** A level reference's label 'comp@band' as text (refLabel); another universe's band-free fields without the band. */
+function refText(lab) {
+  if (HALFDOME) return refLabel(lab) + ' GHz';
+  const p = String(lab).split('@'), cs = p[0].split('+');
+  return cs.map(function (c) { return COMP_LABELS[c] || c; }).join(' + ') + (p.length > 1 ? atBand(cs, p[1]) : '') + ', on the ' + escapeHTML(UNIVERSE.label) + '&rsquo;s own scale';
 }
 function updateReadouts() {
   if (!RT.cl) return;
-  const el = $('levelReadout'), M = model(), p = RT.player, now = RT.ctx ? RT.ctx.currentTime : 0;
+  const el = $('levelReadout'), M = model(activeComps()), p = RT.player, now = RT.ctx ? RT.ctx.currentTime : 0;
   let txt = '';
   const sel = activeComps().map(function (c) { return COMP_LABELS[c]; }).join(' + ');
   if (!p || p.kind === 'play' || p.kind === 'buildup' || p.kind === 'freqsweep') {
@@ -3139,7 +3726,7 @@ function updateReadouts() {
     const refComps = (p && p.kind === 'buildup') ? BUILDUP_REF : S.comps.length ? S.comps : comps;
     if (comps.length) {
       const ref = S.level === 'absolute' ? M.REF_PLAY : M.selectionRefs(refComps).refPlay;
-      const refTxt = ' (REF = ' + ref.toFixed(1) + ' &mu;K' + (S.level === 'absolute' ? ', ' + refLabel(M.refLabels.play) + ' GHz'
+      const refTxt = ' (REF = ' + fmtRef(ref, comps) + (S.level === 'absolute' ? ', ' + refText(M.refLabels.play)
         : ', ' + (p && p.kind === 'buildup' ? 'the Total&rsquo;s, shared by all Build-Up stages' : 'this selection')) + ').';
       const stereo = (!p || p.kind === 'play') && S.stereo !== 'mono' ? playChannels() : null;
       if (stereo && stereo.length === 2) {
@@ -3151,7 +3738,7 @@ function updateReadouts() {
         // Instruments and Duet: Play plays the voices (their own readouts); this line is the selection, which Build-Up
         // and nu-Sweep play, so it says so while nothing plays
         const pre = !p && (S.method === 'duet' || S.method === 'instruments') ? 'Build-Up &amp; &nu;-Sweep selection: ' : '';
-        txt = pre + '<b>' + sel + '</b> at ' + band + ' GHz, &#8467; ' + S.ellMin + '&ndash;' + S.ellMax + ': level <b>' + fmtDb(db) + ' dB re REF</b>' + refTxt;
+        txt = pre + '<b>' + sel + '</b>' + atBand(comps, band) + ', &#8467; ' + S.ellMin + '&ndash;' + S.ellMax + ': level <b>' + fmtDb(db) + ' dB re REF</b>' + refTxt;
       }
     } else txt = 'Select a component.';
   } else if (p.kind === 'sweep') {
@@ -3159,14 +3746,15 @@ function updateReadouts() {
     else {
       const ell = p.ellAt(now), w = p.windowAmp(ell);
       txt = '<b>' + sel + '</b>: &#8467; = <b>' + Math.round(ell) + '</b> (f = ' + Math.round(Core.ellToFreq(ell)) + ' Hz); ' +
-        S.windowOct + '-&#8467;-octave window: ' + w.amp.toFixed(2) + ' &mu;K = <b>' + fmtDb(20 * Math.log10(Math.max(w.ratio, 1e-12))) +
-        ' dB re REF<sub>win</sub></b> (' + p.setup.refWin.toFixed(1) + ' &mu;K)' + (S.fixedPitch ? '; fixed pitch 440 Hz' :
+        S.windowOct + '-&#8467;-octave window: ' + fmtRef(w.amp, p.comps, true) + ' = <b>' + fmtDb(20 * Math.log10(Math.max(w.ratio, 1e-12))) +
+        ' dB re REF<sub>win</sub></b> (' + fmtRef(p.setup.refWin, p.comps) + ')' + (S.fixedPitch ? '; fixed pitch 440 Hz' :
         (p.carrier !== bufferMethod() ? '; carrier: Shaped Noise' : '')) + '.';
     }
   } else if (p.kind === 'instruments') {
-    const ell = p.ellAt(now), v = p.values(ell), n = Core.freqToNote(v.dT_cmblens.f);
-    txt = '&#8467; = <b>' + Math.round(ell) + '</b>, note ' + n.name + ' (' + Math.round(v.dT_cmblens.f) + ' Hz): ' +
-      Core.VOICED.map(function (c) { return '<span style="color:' + COLORS[c] + '">' + COMP_LABELS[c] + '</span> ' +
+    const ell = p.ellAt(now), v = p.values(ell), keys = Object.keys(v);
+    const f0 = keys.length ? v[keys[0]].f : Core.musicalFreq(ell, S.band, RT.bands, S.snap), n = Core.freqToNote(f0);
+    txt = '&#8467; = <b>' + Math.round(ell) + '</b>, note ' + n.name + ' (' + Math.round(f0) + ' Hz): ' +
+      keys.map(function (c) { return '<span style="color:' + COLORS[c] + '">' + COMP_LABELS[c] + '</span> ' +
         (v[c].on ? fmtDb(v[c].level.db) + ' dB' : 'off'); }).join(', ') + ' re REF<sub>voice</sub>' + (S.level === 'equalized' ? ' (equalized per voice)' : '');
   } else if (p.kind === 'duet') {
     // (l is in the duet readout under the plot, written every frame with the cursor: not repeated here)
@@ -3197,7 +3785,7 @@ function updateReadouts() {
  */
 function duetVoiceName(which, p, noBand) {
   const A = p ? p.A : S.duetA, B = p ? p.B : S.duetB, c = which === 'A' ? A : B, own = duetVoiceBand(which, p);
-  const name = c === 'dT_cmblens' && (A === 'dT_cmbunl' || B === 'dT_cmbunl') ? 'lensed CMB' : Core.duetVoiceLabel(c);
+  const name = !HALFDOME ? fieldName(c) : c === 'dT_cmblens' && (A === 'dT_cmbunl' || B === 'dT_cmbunl') ? 'lensed CMB' : Core.duetVoiceLabel(c);
   return name + (own && !noBand ? ' at ' + own + '&nbsp;GHz' : '');
 }
 /** A duet voice's own band (a two-band pair), or 0: the band buttons' band. p: the duet player, or the settings. */
@@ -3207,11 +3795,14 @@ function duetVoiceBand(which, p) {
 /** The pair as played: each voice with its data-colour swatch, and the band (each voice's own, for a two-band pair). */
 function duetPairHTML(A, B, p) {
   const own = !!duetVoiceBand('B', p);
+  // (another universe: the swatch in the field's colour; the band only for a pair that depends on it, the tSZ's)
+  const sw = function (c) { return HALFDOME ? '' : ' style="--sw-c: ' + COLORS[c] + '"'; };
   const v = function (c, which) {
-    return '<span class="sw" data-comp="' + c + '" aria-hidden="true"></span><b>' + duetVoiceName(which, p, true) + '</b>' +
+    return '<span class="sw" data-comp="' + c + '"' + sw(c) + ' aria-hidden="true"></span><b>' + duetVoiceName(which, p, true) + '</b>' +
       (own ? ' <span class="df__band">at ' + duetVoiceBand(which, p) + '&nbsp;GHz</span>' : '');
   };
-  return '<span class="df df--pair">' + v(A, 'A') + ' &times; ' + v(B, 'B') + (own ? '' : ' <span class="df__sub">at ' + S.band + '&nbsp;GHz</span>') + '</span>';
+  const banded = HALFDOME || !RT.cl || [A, B].some(function (c) { return !Core.bandFree(RT.cl, c); });
+  return '<span class="df df--pair">' + v(A, 'A') + ' &times; ' + v(B, 'B') + (own || !banded ? '' : ' <span class="df__sub">at ' + S.band + '&nbsp;GHz</span>') + '</span>';
 }
 /**
  * The new pairs' words in the readout (one-band pairs of observed components keep theirs): sub, after r in the
@@ -3228,6 +3819,19 @@ function duetNoiseText(v, p) {
     const name = free === 'kappa' ? '&kappa;' : 'The ' + duetVoiceName(free === p.A ? 'A' : 'B', p), other = duetVoiceName(free === p.A ? 'B' : 'A', p);
     note = name + ' has no map noise' + (v.w > 0 ? '; the ' + other + ' has ' + lab + ' noise.' : '.');
   } else if (v.twoBand && v.w > 0) note = 'Two maps, each with its band&rsquo;s ' + lab + ' noise.';
+  return { sub: parts.length ? ' <span class="df__sub">(' + parts.join(', ') + ')</span>' : '', note: note };
+}
+/** duetNoiseText in another universe: sigma_r is the data's (f_sky of the pair's footprint, N_modes); the note says which
+ *  map is observed (its noise is in r) or that both are models (noise-free). */
+function universeNoiseText(v, p) {
+  const parts = [], info = Core.pairInfo(RT.cross, p.A, p.B) || {};
+  if (v.exact && v.twoBand) parts.push('exact by construction');
+  else if (info.f_sky) parts.push('f<sub>sky</sub> = ' + info.f_sky.toFixed(2));
+  if (v.n && isFinite(v.sig) && v.sig) parts.push('N<sub>modes</sub> &asymp; ' + Math.round(v.n));
+  const obs = [p.A, p.B].filter(function (c, i, a) { return a.indexOf(c) === i && (Core.fieldInfo(RT.cl, c) || {}).observed; }).map(fieldName);
+  const note = v.twoBand ? 'One map in two bands (a model: noise-free).'
+    : obs.length ? obs.join(' and ') + (obs.length > 1 ? ' are' : ' is') + ' observed: the reconstruction noise is in r and &sigma;<sub>r</sub>.'
+      : 'Both maps are models: noise-free.';
   return { sub: parts.length ? ' <span class="df__sub">(' + parts.join(', ') + ')</span>' : '', note: note };
 }
 /** The r bar's rungs, left (r = -1) to right (r = +1), from Core.DUET_LADDER (idx 0 = the top rung, r > 0.5). */
@@ -3268,8 +3872,10 @@ function duetReadout(v, p) {
     : v.s < 1 ? 'Voice B&rsquo;s ' + v.iv.name + ' fades in over the noise cue (' + (2 + v.s).toFixed(1) + '&sigma;; full at 3&sigma;).'
       : v.exact && v.twoBand && !sig ? 'Exact by construction: voice B plays the ' + v.iv.name + ' above voice A.'
         : 'Significant (|r| &ge; 3&sigma;): voice B plays the ' + v.iv.name + ' above voice A.';
-  // one-band pairs of observed components: the field as before; the other pairs say where the noise is (duetNoiseText)
-  const plainPair = !v.twoBand && !Core.isUnobserved(p.A) && !Core.isUnobserved(p.B), nt = plainPair ? null : duetNoiseText(v, p);
+  // one-band pairs of observed components: the field as before; the other pairs say where the noise is (duetNoiseText);
+  // another universe: sigma_r from its data, with the pair's sky fraction (universeNoiseText)
+  const plainPair = HALFDOME && !v.twoBand && !Core.isUnobserved(p.A) && !Core.isUnobserved(p.B);
+  const nt = plainPair ? null : HALFDOME ? duetNoiseText(v, p) : universeNoiseText(v, p);
   const rTxt = plainPair ? (sig ? ' &plusmn; ' + sig.toFixed(3) + ' <span class="df__sub">(N<sub>modes</sub> &asymp; ' + Math.round(v.n) +
       (v.w > 0 ? ', ' + Core.NOISE[S.mapNoise].label + ' noise' : '') + ')</span>' : '')
     : (sig ? ' &plusmn; ' + sig.toFixed(3) : '') + nt.sub;
@@ -3323,7 +3929,7 @@ function statusLine() {
   const mode = { play: 'Playing', sweep: 'l sweep', instruments: 'Instruments', duet: 'Duet', buildup: 'Build-Up', freqsweep: 'nu sweep', bigbang: 'Big Bang' }[k] || 'Stopped';
   if (k === 'duet') return (mode + ': ' + duetVoiceName('A') + ' and ' + duetVoiceName('B') + (S.duetBandB ? '' : ' at ' + S.band + ' GHz')).replace(/&nbsp;/g, ' ');
   if (k === 'bigbang') return mode + ', artistic';
-  return mode + ': ' + comps + ' at ' + activeBand() + ' GHz, ' + S.method + ', ' + S.level + ' levels';
+  return mode + ': ' + comps + atBand(activeComps(), activeBand()) + ', ' + S.method + ', ' + S.level + ' levels';
 }
 function announce(text) {
   const L = RT.live, el = $('srLive');
@@ -3354,6 +3960,8 @@ function animate(ts) {
 // Event wiring
 // ---------------------------------------------------------------------------
 function toggleComp(c) {
+  // another universe: a kappa map plays alone (it replaces the selection), its tSZ and kSZ mix (Core.toggleField)
+  if (!HALFDOME) { S.comps = Core.toggleField(RT.cl, S.comps, c, COMP_ORDER); settingsChanged('comps'); return; }
   const set = new Set(S.comps);
   if (set.has(c)) set.delete(c);
   else {
@@ -3366,6 +3974,8 @@ function toggleComp(c) {
   settingsChanged('comps');
 }
 function setup() {
+  // the universe selector (universe.js): switching reloads the page in the other universe
+  if (window.SonifyUniverse) window.SonifyUniverse.wire(document, window, { current: UNIVERSE });
   for (const id of ['instCmb', 'instTsz', 'instCib', 'instKsz']) {
     const el = $(id);
     for (const [v, t] of INSTRUMENTS) { const o = document.createElement('option'); o.value = v; o.textContent = t; el.appendChild(o); }
@@ -3373,7 +3983,7 @@ function setup() {
   }
   document.querySelectorAll('.toggle-btn').forEach(function (b) { b.addEventListener('click', function () { toggleComp(b.dataset.comp); }); });
   document.querySelectorAll('.method-btn').forEach(function (b) {
-    b.addEventListener('click', function () { S.method = b.dataset.method; settingsChanged('method'); });
+    b.addEventListener('click', function () { if (refused(b)) return; S.method = b.dataset.method; settingsChanged('method'); });
   });
   $('additiveSpacing').addEventListener('change', function (e) { S.additiveSpacing = e.target.value; settingsChanged('spectrum'); });
   document.querySelectorAll('.voice-preset-btn').forEach(function (b) {
@@ -3400,26 +4010,26 @@ function setup() {
   });
   document.querySelectorAll('.map-noise-btn').forEach(function (b) {
     // read live by DuetPlayer.values (sigma_r, the gate) at every control step: no restart
-    b.addEventListener('click', function () { S.mapNoise = b.dataset.mapNoise; settingsChanged('mapNoise'); });
+    b.addEventListener('click', function () { if (refused(b)) return; S.mapNoise = b.dataset.mapNoise; settingsChanged('mapNoise'); });
   });
   $('duetPair').addEventListener('change', function (e) { setDuetPair(e.target.value); settingsChanged('voices'); });
   // voices A and B (only shown for 'Two components in one band'): a one-band pair, whatever was playing
   $('duetA').addEventListener('change', function (e) { S.duetA = e.target.value; S.duetB = RT.oneBand.B; S.duetBandA = 0; S.duetBandB = 0; settingsChanged('voices'); });
   $('duetB').addEventListener('change', function (e) { S.duetB = e.target.value; S.duetA = RT.oneBand.A; S.duetBandA = 0; S.duetBandB = 0; settingsChanged('voices'); });
   document.querySelectorAll('.level-btn').forEach(function (b) { b.addEventListener('click', function () { S.level = b.dataset.level; settingsChanged('spectrum'); }); });
-  document.querySelectorAll('.beam-btn').forEach(function (b) { b.addEventListener('click', function () { S.beam = b.dataset.beam; settingsChanged('spectrum'); }); });
+  document.querySelectorAll('.beam-btn').forEach(function (b) { b.addEventListener('click', function () { if (refused(b)) return; S.beam = b.dataset.beam; settingsChanged('spectrum'); }); });
   $('logVolBtn').addEventListener('click', function () { S.logVolume = !S.logVolume; settingsChanged('spectrum'); });
   $('loudCompBtn').addEventListener('click', function () { S.loudComp = !S.loudComp; settingsChanged('spectrum'); });
   $('isoHelp').addEventListener('toggle', function () { if ($('isoHelp').open) drawIsoHelp(); });
   document.querySelectorAll('.stereo-btn').forEach(function (b) { b.addEventListener('click', function () { S.stereo = b.dataset.stereo; settingsChanged('stereo'); }); });
   $('ellMinSlider').addEventListener('input', function (e) {
     S.ellMin = parseInt(e.target.value, 10);
-    if (S.ellMin >= S.ellMax) { S.ellMax = Math.min(6000, S.ellMin + 10); }
+    if (S.ellMin >= S.ellMax) { S.ellMax = Math.min(Core.ELL_MAX, S.ellMin + 10); }
     settingsChanged('range');
   });
   $('ellMaxSlider').addEventListener('input', function (e) {
     S.ellMax = parseInt(e.target.value, 10);
-    if (S.ellMax <= S.ellMin) { S.ellMin = Math.max(2, S.ellMax - 10); }
+    if (S.ellMax <= S.ellMin) { S.ellMin = Math.max(Core.ELL_MIN, S.ellMax - 10); }
     settingsChanged('range');
   });
   $('volumeSlider').addEventListener('input', function (e) {
@@ -3475,11 +4085,12 @@ function setup() {
   // transport
   $('playBtn').addEventListener('click', function () { if (RT.action === 'play' && RT.player) stopAll(); else startAction('play'); });
   $('sweepBtn').addEventListener('click', function () { if (RT.action === 'sweep' && RT.player) stopAll(); else startAction('sweep'); });
-  $('buildupBtn').addEventListener('click', function () { if (RT.kind === 'buildup') stopAll(); else startAction('buildup'); });
+  $('buildupBtn').addEventListener('click', function () { if (refused($('buildupBtn'))) return; if (RT.kind === 'buildup') stopAll(); else startAction('buildup'); });
   $('freqSweepBtn').addEventListener('click', function () { if (RT.kind === 'freqsweep') stopAll(); else startAction('freqsweep'); });
   $('stopBtn').addEventListener('click', function () { stopTour(); stopAll(); });
   // Big Bang: pressed while it plays, and pressing it again stops it (as its 'Start here' chip); a running Tour ends first
   $('bigBangBtn').addEventListener('click', function () {
+    if (refused($('bigBangBtn'))) return;
     if (RT.kind === 'bigbang') { stopTour(); stopAll(); return; }
     stopTour(); startAction('bigbang');
   });
@@ -3487,7 +4098,7 @@ function setup() {
   $('skipToPlay').addEventListener('click', function (e) { e.preventDefault(); $('playBtn').focus(); });
   $('recBtn').addEventListener('click', toggleRecord);
   $('shareBtn').addEventListener('click', shareLink);
-  $('tourBtn').addEventListener('click', runTour);
+  $('tourBtn').addEventListener('click', function () { if (!refused($('tourBtn'))) runTour(); });
   // the transport's copies of Share and Render WAV (one element per id: each clicks the original)
   $('shareProxy').addEventListener('click', function () { $('shareBtn').click(); });
   $('renderProxy').addEventListener('click', function () { $('renderBtn').click(); });
@@ -3568,12 +4179,13 @@ function observeLayout() {
 }
 /**
  * The Share and Render WAV copies live in the top bar's page-actions slot (their place in the markup). Between 720 and
- * 960 px the top bar has no room for them beside the site links, so they move to the end of the transport's second row
+ * 1140 px the top bar has no room for them beside the site links and the universe selector, so they move to the end of the transport's second row
  * (the same two elements: ids, handlers and labels unchanged), and back when the width changes. Browser-only.
  */
 function placePageActions() {
   if (typeof window.matchMedia !== 'function') return;
-  const mq = window.matchMedia('(min-width: 720px) and (max-width: 959.98px)');
+  // (up to 1140 px since the universe selector shares the top bar)
+  const mq = window.matchMedia('(min-width: 720px) and (max-width: 1139.98px)');
   const home = document.querySelector('.topbar__actions'), alt = $('transportMore');
   const place = function () {
     const dest = mq.matches ? alt : home;
@@ -3700,6 +4312,7 @@ function duetSummary(A, B, band) {
 }
 /** The steps: { cap() (HTML), set (settings), action (a startAction mode, or null: silence), dur (ms, or a function) }. */
 function tourSteps() {
+  if (!HALFDOME) return twinTourSteps();          // another universe: its own tour (Core.twinTourOk), never HalfDome's
   const TB = tourBands();
   const eq = ' <span class="tour-flag">(levels equalized for this step)</span>';
   const kHz = function (ell) { return (Core.ellToFreq(ell) / 1000).toFixed(1); };   // analysis map, as heard in Play
@@ -3770,6 +4383,56 @@ function tourSteps() {
     { cap: function () { return 'That&rsquo;s the multi-probe sky. <b>Now explore it yourself</b>: mix components, sweep, or render a WAV.'; },
       set: null, action: null, dur: 6000 });
   return steps;
+}
+/**
+ * The DESI digital twin's tour (Core.TWIN_TOUR_PAIRS; its numbers from its cross_data.json: Core.duetPairSummary over its
+ * l range): its CMB kappa, a sweep across its scales, its duets with the observed Planck and ACT kappa (r with the pair's
+ * own sigma_r, the Duet's significance gate), and the null, its surrogate against Planck: B's tone gives way to the noise
+ * cue. The duets play the analysis tone at the common level, one 10 s pass each, as in HalfDome's tour.
+ */
+function twinTourSteps() {
+  const lo = DEFAULTS.ellMin, hi = DEFAULTS.ellMax, X = Core.TWIN_TOUR_PAIRS;
+  const timing = { sweepSpeed: DEFAULTS.sweepSpeed, linearSweep: DEFAULTS.linearSweep, pingPong: DEFAULTS.pingPong };
+  const base = { band: DEFAULTS.band, ellMin: lo, ellMax: hi, level: 'absolute', beam: 'observed' };
+  const kap = Object.assign({ method: 'noise', comps: ['kappa'] }, base);
+  const duet = function (p) {
+    return Object.assign({ method: 'duet', duetA: p[0], duetB: p[1], duetBandA: 0, duetBandB: 0, comps: [p[0]], duetTimbre: 'tone', duetLevel: 'common',
+      mapNoise: DEFAULTS.mapNoise, snap: true }, base, timing);
+  };
+  const pass = function () { return Math.round(timing.sweepSpeed * (timing.pingPong ? 2 : 1) * 1000) + 600; };
+  const sum = function (p) { return Core.duetPairSummary(RT.cross, p[0], p[1], lo, hi); };
+  const name = function (c) { return escapeHTML(Core.fieldLabel(RT.cl, c)); };
+  const pct = function (x) { return Math.round(100 * x) + '%'; };
+  const fx = function (v, d) { return v.toFixed(d).replace('-', '&minus;'); };
+  const r = function (p) {
+    const d = sum(p);
+    return 'r is largest at low &#8467;, ' + fx(d.rMax, 2) + ' at &#8467; &asymp; ' + Math.round(d.ellAtMax) + ' (up to ' + fx(d.snrMax, 1) + '&sigma;<sub>r</sub>), and B&rsquo;s tone sounds over ' +
+      pct(d.open) + ' of the sweep, where |r| &ge; 2&sigma;<sub>r</sub>';
+  };
+  return [
+    { cap: function () {
+      return '<b>The digital twin&rsquo;s CMB lensing &kappa;</b>: a model of our Universe, not an observation, its matter at 0.4 &lt; z &lt; 1.1 in the DESI footprint. ' +
+        'Its spectrum over ' + lo + ' &le; &#8467; &le; ' + hi + ': large scales are low pitches.';
+    }, set: kap, action: 'play', dur: 7000 },
+    { cap: function () {
+      return 'Now we <b>sweep across its scales</b>, &#8467; = ' + lo + ' to ' + hi + ': the loudness is the fluctuation power of &kappa; in a half-octave window.';
+    }, set: Object.assign({}, kap, timing, { windowOct: DEFAULTS.windowOct, fixedPitch: DEFAULTS.fixedPitch }), action: 'sweep', dur: 10000 },
+    { cap: function () {
+      return '<b>The digital twin &times; ' + name(X[0][1]) + '</b>, the observed sky: voice A follows &#8467;, and voice B sits an interval above it, set by their correlation r ' +
+        '(the bar under the plot). ' + r(X[0]) + '; elsewhere a noise cue replaces it.';
+    }, set: duet(X[0]), action: 'play', dur: pass },
+    { cap: function () {
+      return '&hellip;and <b>&times; ' + name(X[1][1]) + '</b>, a second observed map over a smaller part of the footprint: ' + r(X[1]) + '.';
+    }, set: duet(X[1]), action: 'play', dur: pass },
+    { cap: function () {
+      const d = sum(X[2]);
+      return 'No contrast here: <b>the surrogate &times; ' + name(X[2][1]) + '</b>. The surrogate is the digital twin resimulated from random initial phases, so it does not ' +
+        'follow our Universe: r stays near zero (median ' + fx(d.median, 3) + ', at most ' + fx(d.snrMax, 1) + '&sigma;<sub>r</sub>) and B&rsquo;s tone ' +
+        (d.open > 0 ? 'sounds over only ' + pct(d.open) + ' of the sweep' : 'never sounds') + ': one tone and the noise cue.';
+    }, set: duet(X[2]), action: 'play', dur: pass },
+    { cap: function () { return 'That&rsquo;s the digital twin against the observed sky. <b>Now explore it yourself</b>: its galaxy-lensing bins, the slices, the model tSZ and the illustrative kSZ.'; },
+      set: null, action: null, dur: 6000 },
+  ];
 }
 /** The dock for the current step: 'Step n of N', the step strip, the caption (with the step for screen readers), Back / Next. */
 function renderTourStep() {

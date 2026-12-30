@@ -1,14 +1,14 @@
 {
  "generated_by": "export_field_tools.py",
  "version": 1,
- "generated_utc": "2026-12-29T02:32:39Z",
+ "generated_utc": "2026-12-29T18:26:35Z",
  "host": "worker5023",
  "python": "3.9.18",
  "numpy": "1.26.2",
  "healpy": "1.16.6",
  "omp_num_threads": "64",
  "pairs_with": {
-  "field_level.json": "753a99eae21a65dcbf151c43e917e4f282a802ff2269cbf591ba9140f4aed256",
+  "field_level.json": "15895cae67da219ed123b0dc42b093d0b64b62ca3e9506dc02791855069ab202",
   "sky_img.json": "a48c3ab0b2ca818ab313fcbe8a492c6bef5deeed937b1d885e36e29c50a2fc59",
   "halos.json": "0bb95e1f13921acf99842fc75de77317e1d884fb89a09dfb54d7d7301e1c3e9f"
  },
@@ -19,7 +19,7 @@
   "lmax": 3000,
   "taper": [2500,3000],
   "beam_fwhm_arcmin": 2.0,
-  "twin": "field_level.json twin phases (seed 20261228, phase_sha256 reproduced)",
+  "surrogate": "field_level.json surrogate phases (seed 20261228, phase_sha256 reproduced)",
   "interpolation": "healpy get_interp_weights (bilinear, as get_interp_val)"
  },
  "geometry": {
@@ -97,7 +97,7 @@
   "frac_receding": 0.55,
   "rms_3d_kms": 479.34974972361294,
   "sign_check": {
-   "rule": "the kSZ of a halo is -T_CMB tau v_los / c: cold when it recedes. Fraction of centres whose kSZ has the sign -sign(v_los): frac_centre from the bilinear value at the centre (no background subtraction), frac_inner_bgsub from the first theta_200c bin minus the background. Verified if the real haloes exceed 0.75 while the twin haloes and the random positions (paired signs) are within 0.04 of 0.5",
+   "rule": "the kSZ of a halo is -T_CMB tau v_los / c: cold when it recedes. Fraction of centres whose kSZ has the sign -sign(v_los): frac_centre from the bilinear value at the centre (no background subtraction), frac_inner_bgsub from the first theta_200c bin minus the background. Verified if the real haloes exceed 0.75 while the surrogate haloes and the random positions (paired signs) are within 0.04 of 0.5",
    "fractions": {
     "real:haloes": {
      "frac_centre": 0.943,
@@ -107,11 +107,11 @@
      "frac_centre": 0.5056666666666667,
      "frac_inner_bgsub": 0.49933333333333335
     },
-    "twin:haloes": {
+    "surrogate:haloes": {
      "frac_centre": 0.513,
      "frac_inner_bgsub": 0.5086666666666667
     },
-    "twin:randoms": {
+    "surrogate:randoms": {
      "frac_centre": 0.5166666666666667,
      "frac_inner_bgsub": 0.5063333333333333
     }
@@ -158,7 +158,7 @@
   },
   "lens_d_dipole": {
    "units": "muK",
-   "measures": "the lensing dipole: 2 <d cos(psi - psi_g)> on each ring, psi the position angle of the sample and psi_g the direction of grad T_unl at the centre (the unlensed CMB: a simulation privilege; real and twin each with its own T_unl); a dipole A cos(psi - psi_g) gives A, no background term. Two parts. (1) At every point, halo or not: lensing smooths the CMB everywhere, so d is correlated with the local T_unl pattern (their cross-spectrum, which the twin keeps), and its dipole along grad T_unl is not zero: the random positions (and the twin) measure this two-point term. (2) The halo's own lensing: the CMB seen near the halo comes from closer to it, so on the side the gradient points to (the hotter side) the sky reads cooler: negative. pos haloes_minus_randoms (random i paired with halo i, the same bootstrap counts) removes (1) and leaves (2)"
+   "measures": "the lensing dipole: 2 <d cos(psi - psi_g)> on each ring, psi the position angle of the sample and psi_g the direction of grad T_unl at the centre (the unlensed CMB: a simulation privilege; real and surrogate each with its own T_unl); a dipole A cos(psi - psi_g) gives A, no background term. Two parts. (1) At every point, halo or not: lensing smooths the CMB everywhere, so d is correlated with the local T_unl pattern (their cross-spectrum, which the surrogate keeps), and its dipole along grad T_unl is not zero: the random positions (and the surrogate) measure this two-point term. (2) The halo's own lensing: the CMB seen near the halo comes from closer to it, so on the side the gradient points to (the hotter side) the sky reads cooler: negative. pos haloes_minus_randoms (random i paired with halo i, the same bootstrap counts) removes (1) and leaves (2)"
   }
  },
  "bootstrap": {
@@ -231,9 +231,9 @@
   },
   "nulls_consistent_with_zero": {
    "stacks": 158,
-   "rule": "every stack expected to vanish, all haloes, both radius units, must have chi^2 against zero PTE > 0.0001: every field at the random positions (real and twin sky) and on the twin sky at the haloes, except the raw lens_d_dipole there (it holds the two-point term, see fields.lens_d_dipole), for which the twin's haloes_minus_randoms is the null",
+   "rule": "every stack expected to vanish, all haloes, both radius units, must have chi^2 against zero PTE > 0.0001: every field at the random positions (real and surrogate sky) and on the surrogate sky at the haloes, except the raw lens_d_dipole there (it holds the two-point term, see fields.lens_d_dipole), for which the surrogate's haloes_minus_randoms is the null",
    "min_pte": 0.0362,
-   "min_pte_stack": "twin:randoms:lens_d/None/arcmin",
+   "min_pte_stack": "surrogate:randoms:lens_d/None/arcmin",
    "max_abs_inner_snr": 1.65,
    "n_pte_below_0.01": 0,
    "pass": true
@@ -491,7 +491,7 @@
   {
    "field": "dT_tsz",
    "band": 93,
-   "world": "twin",
+   "world": "surrogate",
    "pos": "haloes",
    "units": "theta200",
    "mbin": "all",
@@ -505,7 +505,7 @@
   {
    "field": "dT_tsz",
    "band": 93,
-   "world": "twin",
+   "world": "surrogate",
    "pos": "haloes",
    "units": "theta200",
    "mbin": 0,
@@ -518,7 +518,7 @@
   {
    "field": "dT_tsz",
    "band": 93,
-   "world": "twin",
+   "world": "surrogate",
    "pos": "haloes",
    "units": "theta200",
    "mbin": 1,
@@ -531,7 +531,7 @@
   {
    "field": "dT_tsz",
    "band": 93,
-   "world": "twin",
+   "world": "surrogate",
    "pos": "haloes",
    "units": "theta200",
    "mbin": 2,
@@ -544,7 +544,7 @@
   {
    "field": "dT_tsz",
    "band": 93,
-   "world": "twin",
+   "world": "surrogate",
    "pos": "haloes",
    "units": "arcmin",
    "mbin": "all",
@@ -558,7 +558,7 @@
   {
    "field": "dT_tsz",
    "band": 93,
-   "world": "twin",
+   "world": "surrogate",
    "pos": "haloes",
    "units": "arcmin",
    "mbin": 0,
@@ -571,7 +571,7 @@
   {
    "field": "dT_tsz",
    "band": 93,
-   "world": "twin",
+   "world": "surrogate",
    "pos": "haloes",
    "units": "arcmin",
    "mbin": 1,
@@ -584,7 +584,7 @@
   {
    "field": "dT_tsz",
    "band": 93,
-   "world": "twin",
+   "world": "surrogate",
    "pos": "haloes",
    "units": "arcmin",
    "mbin": 2,
@@ -597,7 +597,7 @@
   {
    "field": "dT_tsz",
    "band": 93,
-   "world": "twin",
+   "world": "surrogate",
    "pos": "randoms",
    "units": "theta200",
    "mbin": "all",
@@ -611,7 +611,7 @@
   {
    "field": "dT_tsz",
    "band": 93,
-   "world": "twin",
+   "world": "surrogate",
    "pos": "randoms",
    "units": "theta200",
    "mbin": 0,
@@ -624,7 +624,7 @@
   {
    "field": "dT_tsz",
    "band": 93,
-   "world": "twin",
+   "world": "surrogate",
    "pos": "randoms",
    "units": "theta200",
    "mbin": 1,
@@ -637,7 +637,7 @@
   {
    "field": "dT_tsz",
    "band": 93,
-   "world": "twin",
+   "world": "surrogate",
    "pos": "randoms",
    "units": "theta200",
    "mbin": 2,
@@ -650,7 +650,7 @@
   {
    "field": "dT_tsz",
    "band": 93,
-   "world": "twin",
+   "world": "surrogate",
    "pos": "randoms",
    "units": "arcmin",
    "mbin": "all",
@@ -664,7 +664,7 @@
   {
    "field": "dT_tsz",
    "band": 93,
-   "world": "twin",
+   "world": "surrogate",
    "pos": "randoms",
    "units": "arcmin",
    "mbin": 0,
@@ -677,7 +677,7 @@
   {
    "field": "dT_tsz",
    "band": 93,
-   "world": "twin",
+   "world": "surrogate",
    "pos": "randoms",
    "units": "arcmin",
    "mbin": 1,
@@ -690,7 +690,7 @@
   {
    "field": "dT_tsz",
    "band": 93,
-   "world": "twin",
+   "world": "surrogate",
    "pos": "randoms",
    "units": "arcmin",
    "mbin": 2,
@@ -915,7 +915,7 @@
   {
    "field": "dT_tsz",
    "band": 143,
-   "world": "twin",
+   "world": "surrogate",
    "pos": "haloes",
    "units": "theta200",
    "mbin": "all",
@@ -929,7 +929,7 @@
   {
    "field": "dT_tsz",
    "band": 143,
-   "world": "twin",
+   "world": "surrogate",
    "pos": "haloes",
    "units": "theta200",
    "mbin": 0,
@@ -942,7 +942,7 @@
   {
    "field": "dT_tsz",
    "band": 143,
-   "world": "twin",
+   "world": "surrogate",
    "pos": "haloes",
    "units": "theta200",
    "mbin": 1,
@@ -955,7 +955,7 @@
   {
    "field": "dT_tsz",
    "band": 143,
-   "world": "twin",
+   "world": "surrogate",
    "pos": "haloes",
    "units": "theta200",
    "mbin": 2,
@@ -968,7 +968,7 @@
   {
    "field": "dT_tsz",
    "band": 143,
-   "world": "twin",
+   "world": "surrogate",
    "pos": "haloes",
    "units": "arcmin",
    "mbin": "all",
@@ -982,7 +982,7 @@
   {
    "field": "dT_tsz",
    "band": 143,
-   "world": "twin",
+   "world": "surrogate",
    "pos": "haloes",
    "units": "arcmin",
    "mbin": 0,
@@ -995,7 +995,7 @@
   {
    "field": "dT_tsz",
    "band": 143,
-   "world": "twin",
+   "world": "surrogate",
    "pos": "haloes",
    "units": "arcmin",
    "mbin": 1,
@@ -1008,7 +1008,7 @@
   {
    "field": "dT_tsz",
    "band": 143,
-   "world": "twin",
+   "world": "surrogate",
    "pos": "haloes",
    "units": "arcmin",
    "mbin": 2,
@@ -1021,7 +1021,7 @@
   {
    "field": "dT_tsz",
    "band": 143,
-   "world": "twin",
+   "world": "surrogate",
    "pos": "randoms",
    "units": "theta200",
    "mbin": "all",
@@ -1035,7 +1035,7 @@
   {
    "field": "dT_tsz",
    "band": 143,
-   "world": "twin",
+   "world": "surrogate",
    "pos": "randoms",
    "units": "theta200",
    "mbin": 0,
@@ -1048,7 +1048,7 @@
   {
    "field": "dT_tsz",
    "band": 143,
-   "world": "twin",
+   "world": "surrogate",
    "pos": "randoms",
    "units": "theta200",
    "mbin": 1,
@@ -1061,7 +1061,7 @@
   {
    "field": "dT_tsz",
    "band": 143,
-   "world": "twin",
+   "world": "surrogate",
    "pos": "randoms",
    "units": "theta200",
    "mbin": 2,
@@ -1074,7 +1074,7 @@
   {
    "field": "dT_tsz",
    "band": 143,
-   "world": "twin",
+   "world": "surrogate",
    "pos": "randoms",
    "units": "arcmin",
    "mbin": "all",
@@ -1088,7 +1088,7 @@
   {
    "field": "dT_tsz",
    "band": 143,
-   "world": "twin",
+   "world": "surrogate",
    "pos": "randoms",
    "units": "arcmin",
    "mbin": 0,
@@ -1101,7 +1101,7 @@
   {
    "field": "dT_tsz",
    "band": 143,
-   "world": "twin",
+   "world": "surrogate",
    "pos": "randoms",
    "units": "arcmin",
    "mbin": 1,
@@ -1114,7 +1114,7 @@
   {
    "field": "dT_tsz",
    "band": 143,
-   "world": "twin",
+   "world": "surrogate",
    "pos": "randoms",
    "units": "arcmin",
    "mbin": 2,
@@ -1339,7 +1339,7 @@
   {
    "field": "dT_tsz",
    "band": 145,
-   "world": "twin",
+   "world": "surrogate",
    "pos": "haloes",
    "units": "theta200",
    "mbin": "all",
@@ -1353,7 +1353,7 @@
   {
    "field": "dT_tsz",
    "band": 145,
-   "world": "twin",
+   "world": "surrogate",
    "pos": "haloes",
    "units": "theta200",
    "mbin": 0,
@@ -1366,7 +1366,7 @@
   {
    "field": "dT_tsz",
    "band": 145,
-   "world": "twin",
+   "world": "surrogate",
    "pos": "haloes",
    "units": "theta200",
    "mbin": 1,
@@ -1379,7 +1379,7 @@
   {
    "field": "dT_tsz",
    "band": 145,
-   "world": "twin",
+   "world": "surrogate",
    "pos": "haloes",
    "units": "theta200",
    "mbin": 2,
@@ -1392,7 +1392,7 @@
   {
    "field": "dT_tsz",
    "band": 145,
-   "world": "twin",
+   "world": "surrogate",
    "pos": "haloes",
    "units": "arcmin",
    "mbin": "all",
@@ -1406,7 +1406,7 @@
   {
    "field": "dT_tsz",
    "band": 145,
-   "world": "twin",
+   "world": "surrogate",
    "pos": "haloes",
    "units": "arcmin",
    "mbin": 0,
@@ -1419,7 +1419,7 @@
   {
    "field": "dT_tsz",
    "band": 145,
-   "world": "twin",
+   "world": "surrogate",
    "pos": "haloes",
    "units": "arcmin",
    "mbin": 1,
@@ -1432,7 +1432,7 @@
   {
    "field": "dT_tsz",
    "band": 145,
-   "world": "twin",
+   "world": "surrogate",
    "pos": "haloes",
    "units": "arcmin",
    "mbin": 2,
@@ -1445,7 +1445,7 @@
   {
    "field": "dT_tsz",
    "band": 145,
-   "world": "twin",
+   "world": "surrogate",
    "pos": "randoms",
    "units": "theta200",
    "mbin": "all",
@@ -1459,7 +1459,7 @@
   {
    "field": "dT_tsz",
    "band": 145,
-   "world": "twin",
+   "world": "surrogate",
    "pos": "randoms",
    "units": "theta200",
    "mbin": 0,
@@ -1472,7 +1472,7 @@
   {
    "field": "dT_tsz",
    "band": 145,
-   "world": "twin",
+   "world": "surrogate",
    "pos": "randoms",
    "units": "theta200",
    "mbin": 1,
@@ -1485,7 +1485,7 @@
   {
    "field": "dT_tsz",
    "band": 145,
-   "world": "twin",
+   "world": "surrogate",
    "pos": "randoms",
    "units": "theta200",
    "mbin": 2,
@@ -1498,7 +1498,7 @@
   {
    "field": "dT_tsz",
    "band": 145,
-   "world": "twin",
+   "world": "surrogate",
    "pos": "randoms",
    "units": "arcmin",
    "mbin": "all",
@@ -1512,7 +1512,7 @@
   {
    "field": "dT_tsz",
    "band": 145,
-   "world": "twin",
+   "world": "surrogate",
    "pos": "randoms",
    "units": "arcmin",
    "mbin": 0,
@@ -1525,7 +1525,7 @@
   {
    "field": "dT_tsz",
    "band": 145,
-   "world": "twin",
+   "world": "surrogate",
    "pos": "randoms",
    "units": "arcmin",
    "mbin": 1,
@@ -1538,7 +1538,7 @@
   {
    "field": "dT_tsz",
    "band": 145,
-   "world": "twin",
+   "world": "surrogate",
    "pos": "randoms",
    "units": "arcmin",
    "mbin": 2,
@@ -1763,7 +1763,7 @@
   {
    "field": "dT_tsz",
    "band": 217,
-   "world": "twin",
+   "world": "surrogate",
    "pos": "haloes",
    "units": "theta200",
    "mbin": "all",
@@ -1777,7 +1777,7 @@
   {
    "field": "dT_tsz",
    "band": 217,
-   "world": "twin",
+   "world": "surrogate",
    "pos": "haloes",
    "units": "theta200",
    "mbin": 0,
@@ -1790,7 +1790,7 @@
   {
    "field": "dT_tsz",
    "band": 217,
-   "world": "twin",
+   "world": "surrogate",
    "pos": "haloes",
    "units": "theta200",
    "mbin": 1,
@@ -1803,7 +1803,7 @@
   {
    "field": "dT_tsz",
    "band": 217,
-   "world": "twin",
+   "world": "surrogate",
    "pos": "haloes",
    "units": "theta200",
    "mbin": 2,
@@ -1816,7 +1816,7 @@
   {
    "field": "dT_tsz",
    "band": 217,
-   "world": "twin",
+   "world": "surrogate",
    "pos": "haloes",
    "units": "arcmin",
    "mbin": "all",
@@ -1830,7 +1830,7 @@
   {
    "field": "dT_tsz",
    "band": 217,
-   "world": "twin",
+   "world": "surrogate",
    "pos": "haloes",
    "units": "arcmin",
    "mbin": 0,
@@ -1843,7 +1843,7 @@
   {
    "field": "dT_tsz",
    "band": 217,
-   "world": "twin",
+   "world": "surrogate",
    "pos": "haloes",
    "units": "arcmin",
    "mbin": 1,
@@ -1856,7 +1856,7 @@
   {
    "field": "dT_tsz",
    "band": 217,
-   "world": "twin",
+   "world": "surrogate",
    "pos": "haloes",
    "units": "arcmin",
    "mbin": 2,
@@ -1869,7 +1869,7 @@
   {
    "field": "dT_tsz",
    "band": 217,
-   "world": "twin",
+   "world": "surrogate",
    "pos": "randoms",
    "units": "theta200",
    "mbin": "all",
@@ -1883,7 +1883,7 @@
   {
    "field": "dT_tsz",
    "band": 217,
-   "world": "twin",
+   "world": "surrogate",
    "pos": "randoms",
    "units": "theta200",
    "mbin": 0,
@@ -1896,7 +1896,7 @@
   {
    "field": "dT_tsz",
    "band": 217,
-   "world": "twin",
+   "world": "surrogate",
    "pos": "randoms",
    "units": "theta200",
    "mbin": 1,
@@ -1909,7 +1909,7 @@
   {
    "field": "dT_tsz",
    "band": 217,
-   "world": "twin",
+   "world": "surrogate",
    "pos": "randoms",
    "units": "theta200",
    "mbin": 2,
@@ -1922,7 +1922,7 @@
   {
    "field": "dT_tsz",
    "band": 217,
-   "world": "twin",
+   "world": "surrogate",
    "pos": "randoms",
    "units": "arcmin",
    "mbin": "all",
@@ -1936,7 +1936,7 @@
   {
    "field": "dT_tsz",
    "band": 217,
-   "world": "twin",
+   "world": "surrogate",
    "pos": "randoms",
    "units": "arcmin",
    "mbin": 0,
@@ -1949,7 +1949,7 @@
   {
    "field": "dT_tsz",
    "band": 217,
-   "world": "twin",
+   "world": "surrogate",
    "pos": "randoms",
    "units": "arcmin",
    "mbin": 1,
@@ -1962,7 +1962,7 @@
   {
    "field": "dT_tsz",
    "band": 217,
-   "world": "twin",
+   "world": "surrogate",
    "pos": "randoms",
    "units": "arcmin",
    "mbin": 2,
@@ -2187,7 +2187,7 @@
   {
    "field": "dT_tsz",
    "band": 225,
-   "world": "twin",
+   "world": "surrogate",
    "pos": "haloes",
    "units": "theta200",
    "mbin": "all",
@@ -2201,7 +2201,7 @@
   {
    "field": "dT_tsz",
    "band": 225,
-   "world": "twin",
+   "world": "surrogate",
    "pos": "haloes",
    "units": "theta200",
    "mbin": 0,
@@ -2214,7 +2214,7 @@
   {
    "field": "dT_tsz",
    "band": 225,
-   "world": "twin",
+   "world": "surrogate",
    "pos": "haloes",
    "units": "theta200",
    "mbin": 1,
@@ -2227,7 +2227,7 @@
   {
    "field": "dT_tsz",
    "band": 225,
-   "world": "twin",
+   "world": "surrogate",
    "pos": "haloes",
    "units": "theta200",
    "mbin": 2,
@@ -2240,7 +2240,7 @@
   {
    "field": "dT_tsz",
    "band": 225,
-   "world": "twin",
+   "world": "surrogate",
    "pos": "haloes",
    "units": "arcmin",
    "mbin": "all",
@@ -2254,7 +2254,7 @@
   {
    "field": "dT_tsz",
    "band": 225,
-   "world": "twin",
+   "world": "surrogate",
    "pos": "haloes",
    "units": "arcmin",
    "mbin": 0,
@@ -2267,7 +2267,7 @@
   {
    "field": "dT_tsz",
    "band": 225,
-   "world": "twin",
+   "world": "surrogate",
    "pos": "haloes",
    "units": "arcmin",
    "mbin": 1,
@@ -2280,7 +2280,7 @@
   {
    "field": "dT_tsz",
    "band": 225,
-   "world": "twin",
+   "world": "surrogate",
    "pos": "haloes",
    "units": "arcmin",
    "mbin": 2,
@@ -2293,7 +2293,7 @@
   {
    "field": "dT_tsz",
    "band": 225,
-   "world": "twin",
+   "world": "surrogate",
    "pos": "randoms",
    "units": "theta200",
    "mbin": "all",
@@ -2307,7 +2307,7 @@
   {
    "field": "dT_tsz",
    "band": 225,
-   "world": "twin",
+   "world": "surrogate",
    "pos": "randoms",
    "units": "theta200",
    "mbin": 0,
@@ -2320,7 +2320,7 @@
   {
    "field": "dT_tsz",
    "band": 225,
-   "world": "twin",
+   "world": "surrogate",
    "pos": "randoms",
    "units": "theta200",
    "mbin": 1,
@@ -2333,7 +2333,7 @@
   {
    "field": "dT_tsz",
    "band": 225,
-   "world": "twin",
+   "world": "surrogate",
    "pos": "randoms",
    "units": "theta200",
    "mbin": 2,
@@ -2346,7 +2346,7 @@
   {
    "field": "dT_tsz",
    "band": 225,
-   "world": "twin",
+   "world": "surrogate",
    "pos": "randoms",
    "units": "arcmin",
    "mbin": "all",
@@ -2360,7 +2360,7 @@
   {
    "field": "dT_tsz",
    "band": 225,
-   "world": "twin",
+   "world": "surrogate",
    "pos": "randoms",
    "units": "arcmin",
    "mbin": 0,
@@ -2373,7 +2373,7 @@
   {
    "field": "dT_tsz",
    "band": 225,
-   "world": "twin",
+   "world": "surrogate",
    "pos": "randoms",
    "units": "arcmin",
    "mbin": 1,
@@ -2386,7 +2386,7 @@
   {
    "field": "dT_tsz",
    "band": 225,
-   "world": "twin",
+   "world": "surrogate",
    "pos": "randoms",
    "units": "arcmin",
    "mbin": 2,
@@ -2611,7 +2611,7 @@
   {
    "field": "dT_tsz",
    "band": 280,
-   "world": "twin",
+   "world": "surrogate",
    "pos": "haloes",
    "units": "theta200",
    "mbin": "all",
@@ -2625,7 +2625,7 @@
   {
    "field": "dT_tsz",
    "band": 280,
-   "world": "twin",
+   "world": "surrogate",
    "pos": "haloes",
    "units": "theta200",
    "mbin": 0,
@@ -2638,7 +2638,7 @@
   {
    "field": "dT_tsz",
    "band": 280,
-   "world": "twin",
+   "world": "surrogate",
    "pos": "haloes",
    "units": "theta200",
    "mbin": 1,
@@ -2651,7 +2651,7 @@
   {
    "field": "dT_tsz",
    "band": 280,
-   "world": "twin",
+   "world": "surrogate",
    "pos": "haloes",
    "units": "theta200",
    "mbin": 2,
@@ -2664,7 +2664,7 @@
   {
    "field": "dT_tsz",
    "band": 280,
-   "world": "twin",
+   "world": "surrogate",
    "pos": "haloes",
    "units": "arcmin",
    "mbin": "all",
@@ -2678,7 +2678,7 @@
   {
    "field": "dT_tsz",
    "band": 280,
-   "world": "twin",
+   "world": "surrogate",
    "pos": "haloes",
    "units": "arcmin",
    "mbin": 0,
@@ -2691,7 +2691,7 @@
   {
    "field": "dT_tsz",
    "band": 280,
-   "world": "twin",
+   "world": "surrogate",
    "pos": "haloes",
    "units": "arcmin",
    "mbin": 1,
@@ -2704,7 +2704,7 @@
   {
    "field": "dT_tsz",
    "band": 280,
-   "world": "twin",
+   "world": "surrogate",
    "pos": "haloes",
    "units": "arcmin",
    "mbin": 2,
@@ -2717,7 +2717,7 @@
   {
    "field": "dT_tsz",
    "band": 280,
-   "world": "twin",
+   "world": "surrogate",
    "pos": "randoms",
    "units": "theta200",
    "mbin": "all",
@@ -2731,7 +2731,7 @@
   {
    "field": "dT_tsz",
    "band": 280,
-   "world": "twin",
+   "world": "surrogate",
    "pos": "randoms",
    "units": "theta200",
    "mbin": 0,
@@ -2744,7 +2744,7 @@
   {
    "field": "dT_tsz",
    "band": 280,
-   "world": "twin",
+   "world": "surrogate",
    "pos": "randoms",
    "units": "theta200",
    "mbin": 1,
@@ -2757,7 +2757,7 @@
   {
    "field": "dT_tsz",
    "band": 280,
-   "world": "twin",
+   "world": "surrogate",
    "pos": "randoms",
    "units": "theta200",
    "mbin": 2,
@@ -2770,7 +2770,7 @@
   {
    "field": "dT_tsz",
    "band": 280,
-   "world": "twin",
+   "world": "surrogate",
    "pos": "randoms",
    "units": "arcmin",
    "mbin": "all",
@@ -2784,7 +2784,7 @@
   {
    "field": "dT_tsz",
    "band": 280,
-   "world": "twin",
+   "world": "surrogate",
    "pos": "randoms",
    "units": "arcmin",
    "mbin": 0,
@@ -2797,7 +2797,7 @@
   {
    "field": "dT_tsz",
    "band": 280,
-   "world": "twin",
+   "world": "surrogate",
    "pos": "randoms",
    "units": "arcmin",
    "mbin": 1,
@@ -2810,7 +2810,7 @@
   {
    "field": "dT_tsz",
    "band": 280,
-   "world": "twin",
+   "world": "surrogate",
    "pos": "randoms",
    "units": "arcmin",
    "mbin": 2,
@@ -3035,7 +3035,7 @@
   {
    "field": "dT_tsz",
    "band": 353,
-   "world": "twin",
+   "world": "surrogate",
    "pos": "haloes",
    "units": "theta200",
    "mbin": "all",
@@ -3049,7 +3049,7 @@
   {
    "field": "dT_tsz",
    "band": 353,
-   "world": "twin",
+   "world": "surrogate",
    "pos": "haloes",
    "units": "theta200",
    "mbin": 0,
@@ -3062,7 +3062,7 @@
   {
    "field": "dT_tsz",
    "band": 353,
-   "world": "twin",
+   "world": "surrogate",
    "pos": "haloes",
    "units": "theta200",
    "mbin": 1,
@@ -3075,7 +3075,7 @@
   {
    "field": "dT_tsz",
    "band": 353,
-   "world": "twin",
+   "world": "surrogate",
    "pos": "haloes",
    "units": "theta200",
    "mbin": 2,
@@ -3088,7 +3088,7 @@
   {
    "field": "dT_tsz",
    "band": 353,
-   "world": "twin",
+   "world": "surrogate",
    "pos": "haloes",
    "units": "arcmin",
    "mbin": "all",
@@ -3102,7 +3102,7 @@
   {
    "field": "dT_tsz",
    "band": 353,
-   "world": "twin",
+   "world": "surrogate",
    "pos": "haloes",
    "units": "arcmin",
    "mbin": 0,
@@ -3115,7 +3115,7 @@
   {
    "field": "dT_tsz",
    "band": 353,
-   "world": "twin",
+   "world": "surrogate",
    "pos": "haloes",
    "units": "arcmin",
    "mbin": 1,
@@ -3128,7 +3128,7 @@
   {
    "field": "dT_tsz",
    "band": 353,
-   "world": "twin",
+   "world": "surrogate",
    "pos": "haloes",
    "units": "arcmin",
    "mbin": 2,
@@ -3141,7 +3141,7 @@
   {
    "field": "dT_tsz",
    "band": 353,
-   "world": "twin",
+   "world": "surrogate",
    "pos": "randoms",
    "units": "theta200",
    "mbin": "all",
@@ -3155,7 +3155,7 @@
   {
    "field": "dT_tsz",
    "band": 353,
-   "world": "twin",
+   "world": "surrogate",
    "pos": "randoms",
    "units": "theta200",
    "mbin": 0,
@@ -3168,7 +3168,7 @@
   {
    "field": "dT_tsz",
    "band": 353,
-   "world": "twin",
+   "world": "surrogate",
    "pos": "randoms",
    "units": "theta200",
    "mbin": 1,
@@ -3181,7 +3181,7 @@
   {
    "field": "dT_tsz",
    "band": 353,
-   "world": "twin",
+   "world": "surrogate",
    "pos": "randoms",
    "units": "theta200",
    "mbin": 2,
@@ -3194,7 +3194,7 @@
   {
    "field": "dT_tsz",
    "band": 353,
-   "world": "twin",
+   "world": "surrogate",
    "pos": "randoms",
    "units": "arcmin",
    "mbin": "all",
@@ -3208,7 +3208,7 @@
   {
    "field": "dT_tsz",
    "band": 353,
-   "world": "twin",
+   "world": "surrogate",
    "pos": "randoms",
    "units": "arcmin",
    "mbin": 0,
@@ -3221,7 +3221,7 @@
   {
    "field": "dT_tsz",
    "band": 353,
-   "world": "twin",
+   "world": "surrogate",
    "pos": "randoms",
    "units": "arcmin",
    "mbin": 1,
@@ -3234,7 +3234,7 @@
   {
    "field": "dT_tsz",
    "band": 353,
-   "world": "twin",
+   "world": "surrogate",
    "pos": "randoms",
    "units": "arcmin",
    "mbin": 2,
@@ -3459,7 +3459,7 @@
   {
    "field": "dT_cib",
    "band": 93,
-   "world": "twin",
+   "world": "surrogate",
    "pos": "haloes",
    "units": "theta200",
    "mbin": "all",
@@ -3473,7 +3473,7 @@
   {
    "field": "dT_cib",
    "band": 93,
-   "world": "twin",
+   "world": "surrogate",
    "pos": "haloes",
    "units": "theta200",
    "mbin": 0,
@@ -3486,7 +3486,7 @@
   {
    "field": "dT_cib",
    "band": 93,
-   "world": "twin",
+   "world": "surrogate",
    "pos": "haloes",
    "units": "theta200",
    "mbin": 1,
@@ -3499,7 +3499,7 @@
   {
    "field": "dT_cib",
    "band": 93,
-   "world": "twin",
+   "world": "surrogate",
    "pos": "haloes",
    "units": "theta200",
    "mbin": 2,
@@ -3512,7 +3512,7 @@
   {
    "field": "dT_cib",
    "band": 93,
-   "world": "twin",
+   "world": "surrogate",
    "pos": "haloes",
    "units": "arcmin",
    "mbin": "all",
@@ -3526,7 +3526,7 @@
   {
    "field": "dT_cib",
    "band": 93,
-   "world": "twin",
+   "world": "surrogate",
    "pos": "haloes",
    "units": "arcmin",
    "mbin": 0,
@@ -3539,7 +3539,7 @@
   {
    "field": "dT_cib",
    "band": 93,
-   "world": "twin",
+   "world": "surrogate",
    "pos": "haloes",
    "units": "arcmin",
    "mbin": 1,
@@ -3552,7 +3552,7 @@
   {
    "field": "dT_cib",
    "band": 93,
-   "world": "twin",
+   "world": "surrogate",
    "pos": "haloes",
    "units": "arcmin",
    "mbin": 2,
@@ -3565,7 +3565,7 @@
   {
    "field": "dT_cib",
    "band": 93,
-   "world": "twin",
+   "world": "surrogate",
    "pos": "randoms",
    "units": "theta200",
    "mbin": "all",
@@ -3579,7 +3579,7 @@
   {
    "field": "dT_cib",
    "band": 93,
-   "world": "twin",
+   "world": "surrogate",
    "pos": "randoms",
    "units": "theta200",
    "mbin": 0,
@@ -3592,7 +3592,7 @@
   {
    "field": "dT_cib",
    "band": 93,
-   "world": "twin",
+   "world": "surrogate",
    "pos": "randoms",
    "units": "theta200",
    "mbin": 1,
@@ -3605,7 +3605,7 @@
   {
    "field": "dT_cib",
    "band": 93,
-   "world": "twin",
+   "world": "surrogate",
    "pos": "randoms",
    "units": "theta200",
    "mbin": 2,
@@ -3618,7 +3618,7 @@
   {
    "field": "dT_cib",
    "band": 93,
-   "world": "twin",
+   "world": "surrogate",
    "pos": "randoms",
    "units": "arcmin",
    "mbin": "all",
@@ -3632,7 +3632,7 @@
   {
    "field": "dT_cib",
    "band": 93,
-   "world": "twin",
+   "world": "surrogate",
    "pos": "randoms",
    "units": "arcmin",
    "mbin": 0,
@@ -3645,7 +3645,7 @@
   {
    "field": "dT_cib",
    "band": 93,
-   "world": "twin",
+   "world": "surrogate",
    "pos": "randoms",
    "units": "arcmin",
    "mbin": 1,
@@ -3658,7 +3658,7 @@
   {
    "field": "dT_cib",
    "band": 93,
-   "world": "twin",
+   "world": "surrogate",
    "pos": "randoms",
    "units": "arcmin",
    "mbin": 2,
@@ -3883,7 +3883,7 @@
   {
    "field": "dT_cib",
    "band": 143,
-   "world": "twin",
+   "world": "surrogate",
    "pos": "haloes",
    "units": "theta200",
    "mbin": "all",
@@ -3897,7 +3897,7 @@
   {
    "field": "dT_cib",
    "band": 143,
-   "world": "twin",
+   "world": "surrogate",
    "pos": "haloes",
    "units": "theta200",
    "mbin": 0,
@@ -3910,7 +3910,7 @@
   {
    "field": "dT_cib",
    "band": 143,
-   "world": "twin",
+   "world": "surrogate",
    "pos": "haloes",
    "units": "theta200",
    "mbin": 1,
@@ -3923,7 +3923,7 @@
   {
    "field": "dT_cib",
    "band": 143,
-   "world": "twin",
+   "world": "surrogate",
    "pos": "haloes",
    "units": "theta200",
    "mbin": 2,
@@ -3936,7 +3936,7 @@
   {
    "field": "dT_cib",
    "band": 143,
-   "world": "twin",
+   "world": "surrogate",
    "pos": "haloes",
    "units": "arcmin",
    "mbin": "all",
@@ -3950,7 +3950,7 @@
   {
    "field": "dT_cib",
    "band": 143,
-   "world": "twin",
+   "world": "surrogate",
    "pos": "haloes",
    "units": "arcmin",
    "mbin": 0,
@@ -3963,7 +3963,7 @@
   {
    "field": "dT_cib",
    "band": 143,
-   "world": "twin",
+   "world": "surrogate",
    "pos": "haloes",
    "units": "arcmin",
    "mbin": 1,
@@ -3976,7 +3976,7 @@
   {
    "field": "dT_cib",
    "band": 143,
-   "world": "twin",
+   "world": "surrogate",
    "pos": "haloes",
    "units": "arcmin",
    "mbin": 2,
@@ -3989,7 +3989,7 @@
   {
    "field": "dT_cib",
    "band": 143,
-   "world": "twin",
+   "world": "surrogate",
    "pos": "randoms",
    "units": "theta200",
    "mbin": "all",
@@ -4003,7 +4003,7 @@
   {
    "field": "dT_cib",
    "band": 143,
-   "world": "twin",
+   "world": "surrogate",
    "pos": "randoms",
    "units": "theta200",
    "mbin": 0,
@@ -4016,7 +4016,7 @@
   {
    "field": "dT_cib",
    "band": 143,
-   "world": "twin",
+   "world": "surrogate",
    "pos": "randoms",
    "units": "theta200",
    "mbin": 1,
@@ -4029,7 +4029,7 @@
   {
    "field": "dT_cib",
    "band": 143,
-   "world": "twin",
+   "world": "surrogate",
    "pos": "randoms",
    "units": "theta200",
    "mbin": 2,
@@ -4042,7 +4042,7 @@
   {
    "field": "dT_cib",
    "band": 143,
-   "world": "twin",
+   "world": "surrogate",
    "pos": "randoms",
    "units": "arcmin",
    "mbin": "all",
@@ -4056,7 +4056,7 @@
   {
    "field": "dT_cib",
    "band": 143,
-   "world": "twin",
+   "world": "surrogate",
    "pos": "randoms",
    "units": "arcmin",
    "mbin": 0,
@@ -4069,7 +4069,7 @@
   {
    "field": "dT_cib",
    "band": 143,
-   "world": "twin",
+   "world": "surrogate",
    "pos": "randoms",
    "units": "arcmin",
    "mbin": 1,
@@ -4082,7 +4082,7 @@
   {
    "field": "dT_cib",
    "band": 143,
-   "world": "twin",
+   "world": "surrogate",
    "pos": "randoms",
    "units": "arcmin",
    "mbin": 2,
@@ -4307,7 +4307,7 @@
   {
    "field": "dT_cib",
    "band": 145,
-   "world": "twin",
+   "world": "surrogate",
    "pos": "haloes",
    "units": "theta200",
    "mbin": "all",
@@ -4321,7 +4321,7 @@
   {
    "field": "dT_cib",
    "band": 145,
-   "world": "twin",
+   "world": "surrogate",
    "pos": "haloes",
    "units": "theta200",
    "mbin": 0,
@@ -4334,7 +4334,7 @@
   {
    "field": "dT_cib",
    "band": 145,
-   "world": "twin",
+   "world": "surrogate",
    "pos": "haloes",
    "units": "theta200",
    "mbin": 1,
@@ -4347,7 +4347,7 @@
   {
    "field": "dT_cib",
    "band": 145,
-   "world": "twin",
+   "world": "surrogate",
    "pos": "haloes",
    "units": "theta200",
    "mbin": 2,
@@ -4360,7 +4360,7 @@
   {
    "field": "dT_cib",
    "band": 145,
-   "world": "twin",
+   "world": "surrogate",
    "pos": "haloes",
    "units": "arcmin",
    "mbin": "all",
@@ -4374,7 +4374,7 @@
   {
    "field": "dT_cib",
    "band": 145,
-   "world": "twin",
+   "world": "surrogate",
    "pos": "haloes",
    "units": "arcmin",
    "mbin": 0,
@@ -4387,7 +4387,7 @@
   {
    "field": "dT_cib",
    "band": 145,
-   "world": "twin",
+   "world": "surrogate",
    "pos": "haloes",
    "units": "arcmin",
    "mbin": 1,
@@ -4400,7 +4400,7 @@
   {
    "field": "dT_cib",
    "band": 145,
-   "world": "twin",
+   "world": "surrogate",
    "pos": "haloes",
    "units": "arcmin",
    "mbin": 2,
@@ -4413,7 +4413,7 @@
   {
    "field": "dT_cib",
    "band": 145,
-   "world": "twin",
+   "world": "surrogate",
    "pos": "randoms",
    "units": "theta200",
    "mbin": "all",
@@ -4427,7 +4427,7 @@
   {
    "field": "dT_cib",
    "band": 145,
-   "world": "twin",
+   "world": "surrogate",
    "pos": "randoms",
    "units": "theta200",
    "mbin": 0,
@@ -4440,7 +4440,7 @@
   {
    "field": "dT_cib",
    "band": 145,
-   "world": "twin",
+   "world": "surrogate",
    "pos": "randoms",
    "units": "theta200",
    "mbin": 1,
@@ -4453,7 +4453,7 @@
   {
    "field": "dT_cib",
    "band": 145,
-   "world": "twin",
+   "world": "surrogate",
    "pos": "randoms",
    "units": "theta200",
    "mbin": 2,
@@ -4466,7 +4466,7 @@
   {
    "field": "dT_cib",
    "band": 145,
-   "world": "twin",
+   "world": "surrogate",
    "pos": "randoms",
    "units": "arcmin",
    "mbin": "all",
@@ -4480,7 +4480,7 @@
   {
    "field": "dT_cib",
    "band": 145,
-   "world": "twin",
+   "world": "surrogate",
    "pos": "randoms",
    "units": "arcmin",
    "mbin": 0,
@@ -4493,7 +4493,7 @@
   {
    "field": "dT_cib",
    "band": 145,
-   "world": "twin",
+   "world": "surrogate",
    "pos": "randoms",
    "units": "arcmin",
    "mbin": 1,
@@ -4506,7 +4506,7 @@
   {
    "field": "dT_cib",
    "band": 145,
-   "world": "twin",
+   "world": "surrogate",
    "pos": "randoms",
    "units": "arcmin",
    "mbin": 2,
@@ -4731,7 +4731,7 @@
   {
    "field": "dT_cib",
    "band": 217,
-   "world": "twin",
+   "world": "surrogate",
    "pos": "haloes",
    "units": "theta200",
    "mbin": "all",
@@ -4745,7 +4745,7 @@
   {
    "field": "dT_cib",
    "band": 217,
-   "world": "twin",
+   "world": "surrogate",
    "pos": "haloes",
    "units": "theta200",
    "mbin": 0,
@@ -4758,7 +4758,7 @@
   {
    "field": "dT_cib",
    "band": 217,
-   "world": "twin",
+   "world": "surrogate",
    "pos": "haloes",
    "units": "theta200",
    "mbin": 1,
@@ -4771,7 +4771,7 @@
   {
    "field": "dT_cib",
    "band": 217,
-   "world": "twin",
+   "world": "surrogate",
    "pos": "haloes",
    "units": "theta200",
    "mbin": 2,
@@ -4784,7 +4784,7 @@
   {
    "field": "dT_cib",
    "band": 217,
-   "world": "twin",
+   "world": "surrogate",
    "pos": "haloes",
    "units": "arcmin",
    "mbin": "all",
@@ -4798,7 +4798,7 @@
   {
    "field": "dT_cib",
    "band": 217,
-   "world": "twin",
+   "world": "surrogate",
    "pos": "haloes",
    "units": "arcmin",
    "mbin": 0,
@@ -4811,7 +4811,7 @@
   {
    "field": "dT_cib",
    "band": 217,
-   "world": "twin",
+   "world": "surrogate",
    "pos": "haloes",
    "units": "arcmin",
    "mbin": 1,
@@ -4824,7 +4824,7 @@
   {
    "field": "dT_cib",
    "band": 217,
-   "world": "twin",
+   "world": "surrogate",
    "pos": "haloes",
    "units": "arcmin",
    "mbin": 2,
@@ -4837,7 +4837,7 @@
   {
    "field": "dT_cib",
    "band": 217,
-   "world": "twin",
+   "world": "surrogate",
    "pos": "randoms",
    "units": "theta200",
    "mbin": "all",
@@ -4851,7 +4851,7 @@
   {
    "field": "dT_cib",
    "band": 217,
-   "world": "twin",
+   "world": "surrogate",
    "pos": "randoms",
    "units": "theta200",
    "mbin": 0,
@@ -4864,7 +4864,7 @@
   {
    "field": "dT_cib",
    "band": 217,
-   "world": "twin",
+   "world": "surrogate",
    "pos": "randoms",
    "units": "theta200",
    "mbin": 1,
@@ -4877,7 +4877,7 @@
   {
    "field": "dT_cib",
    "band": 217,
-   "world": "twin",
+   "world": "surrogate",
    "pos": "randoms",
    "units": "theta200",
    "mbin": 2,
@@ -4890,7 +4890,7 @@
   {
    "field": "dT_cib",
    "band": 217,
-   "world": "twin",
+   "world": "surrogate",
    "pos": "randoms",
    "units": "arcmin",
    "mbin": "all",
@@ -4904,7 +4904,7 @@
   {
    "field": "dT_cib",
    "band": 217,
-   "world": "twin",
+   "world": "surrogate",
    "pos": "randoms",
    "units": "arcmin",
    "mbin": 0,
@@ -4917,7 +4917,7 @@
   {
    "field": "dT_cib",
    "band": 217,
-   "world": "twin",
+   "world": "surrogate",
    "pos": "randoms",
    "units": "arcmin",
    "mbin": 1,
@@ -4930,7 +4930,7 @@
   {
    "field": "dT_cib",
    "band": 217,
-   "world": "twin",
+   "world": "surrogate",
    "pos": "randoms",
    "units": "arcmin",
    "mbin": 2,
@@ -5155,7 +5155,7 @@
   {
    "field": "dT_cib",
    "band": 225,
-   "world": "twin",
+   "world": "surrogate",
    "pos": "haloes",
    "units": "theta200",
    "mbin": "all",
@@ -5169,7 +5169,7 @@
   {
    "field": "dT_cib",
    "band": 225,
-   "world": "twin",
+   "world": "surrogate",
    "pos": "haloes",
    "units": "theta200",
    "mbin": 0,
@@ -5182,7 +5182,7 @@
   {
    "field": "dT_cib",
    "band": 225,
-   "world": "twin",
+   "world": "surrogate",
    "pos": "haloes",
    "units": "theta200",
    "mbin": 1,
@@ -5195,7 +5195,7 @@
   {
    "field": "dT_cib",
    "band": 225,
-   "world": "twin",
+   "world": "surrogate",
    "pos": "haloes",
    "units": "theta200",
    "mbin": 2,
@@ -5208,7 +5208,7 @@
   {
    "field": "dT_cib",
    "band": 225,
-   "world": "twin",
+   "world": "surrogate",
    "pos": "haloes",
    "units": "arcmin",
    "mbin": "all",
@@ -5222,7 +5222,7 @@
   {
    "field": "dT_cib",
    "band": 225,
-   "world": "twin",
+   "world": "surrogate",
    "pos": "haloes",
    "units": "arcmin",
    "mbin": 0,
@@ -5235,7 +5235,7 @@
   {
    "field": "dT_cib",
    "band": 225,
-   "world": "twin",
+   "world": "surrogate",
    "pos": "haloes",
    "units": "arcmin",
    "mbin": 1,
@@ -5248,7 +5248,7 @@
   {
    "field": "dT_cib",
    "band": 225,
-   "world": "twin",
+   "world": "surrogate",
    "pos": "haloes",
    "units": "arcmin",
    "mbin": 2,
@@ -5261,7 +5261,7 @@
   {
    "field": "dT_cib",
    "band": 225,
-   "world": "twin",
+   "world": "surrogate",
    "pos": "randoms",
    "units": "theta200",
    "mbin": "all",
@@ -5275,7 +5275,7 @@
   {
    "field": "dT_cib",
    "band": 225,
-   "world": "twin",
+   "world": "surrogate",
    "pos": "randoms",
    "units": "theta200",
    "mbin": 0,
@@ -5288,7 +5288,7 @@
   {
    "field": "dT_cib",
    "band": 225,
-   "world": "twin",
+   "world": "surrogate",
    "pos": "randoms",
    "units": "theta200",
    "mbin": 1,
@@ -5301,7 +5301,7 @@
   {
    "field": "dT_cib",
    "band": 225,
-   "world": "twin",
+   "world": "surrogate",
    "pos": "randoms",
    "units": "theta200",
    "mbin": 2,
@@ -5314,7 +5314,7 @@
   {
    "field": "dT_cib",
    "band": 225,
-   "world": "twin",
+   "world": "surrogate",
    "pos": "randoms",
    "units": "arcmin",
    "mbin": "all",
@@ -5328,7 +5328,7 @@
   {
    "field": "dT_cib",
    "band": 225,
-   "world": "twin",
+   "world": "surrogate",
    "pos": "randoms",
    "units": "arcmin",
    "mbin": 0,
@@ -5341,7 +5341,7 @@
   {
    "field": "dT_cib",
    "band": 225,
-   "world": "twin",
+   "world": "surrogate",
    "pos": "randoms",
    "units": "arcmin",
    "mbin": 1,
@@ -5354,7 +5354,7 @@
   {
    "field": "dT_cib",
    "band": 225,
-   "world": "twin",
+   "world": "surrogate",
    "pos": "randoms",
    "units": "arcmin",
    "mbin": 2,
@@ -5579,7 +5579,7 @@
   {
    "field": "dT_cib",
    "band": 280,
-   "world": "twin",
+   "world": "surrogate",
    "pos": "haloes",
    "units": "theta200",
    "mbin": "all",
@@ -5593,7 +5593,7 @@
   {
    "field": "dT_cib",
    "band": 280,
-   "world": "twin",
+   "world": "surrogate",
    "pos": "haloes",
    "units": "theta200",
    "mbin": 0,
@@ -5606,7 +5606,7 @@
   {
    "field": "dT_cib",
    "band": 280,
-   "world": "twin",
+   "world": "surrogate",
    "pos": "haloes",
    "units": "theta200",
    "mbin": 1,
@@ -5619,7 +5619,7 @@
   {
    "field": "dT_cib",
    "band": 280,
-   "world": "twin",
+   "world": "surrogate",
    "pos": "haloes",
    "units": "theta200",
    "mbin": 2,
@@ -5632,7 +5632,7 @@
   {
    "field": "dT_cib",
    "band": 280,
-   "world": "twin",
+   "world": "surrogate",
    "pos": "haloes",
    "units": "arcmin",
    "mbin": "all",
@@ -5646,7 +5646,7 @@
   {
    "field": "dT_cib",
    "band": 280,
-   "world": "twin",
+   "world": "surrogate",
    "pos": "haloes",
    "units": "arcmin",
    "mbin": 0,
@@ -5659,7 +5659,7 @@
   {
    "field": "dT_cib",
    "band": 280,
-   "world": "twin",
+   "world": "surrogate",
    "pos": "haloes",
    "units": "arcmin",
    "mbin": 1,
@@ -5672,7 +5672,7 @@
   {
    "field": "dT_cib",
    "band": 280,
-   "world": "twin",
+   "world": "surrogate",
    "pos": "haloes",
    "units": "arcmin",
    "mbin": 2,
@@ -5685,7 +5685,7 @@
   {
    "field": "dT_cib",
    "band": 280,
-   "world": "twin",
+   "world": "surrogate",
    "pos": "randoms",
    "units": "theta200",
    "mbin": "all",
@@ -5699,7 +5699,7 @@
   {
    "field": "dT_cib",
    "band": 280,
-   "world": "twin",
+   "world": "surrogate",
    "pos": "randoms",
    "units": "theta200",
    "mbin": 0,
@@ -5712,7 +5712,7 @@
   {
    "field": "dT_cib",
    "band": 280,
-   "world": "twin",
+   "world": "surrogate",
    "pos": "randoms",
    "units": "theta200",
    "mbin": 1,
@@ -5725,7 +5725,7 @@
   {
    "field": "dT_cib",
    "band": 280,
-   "world": "twin",
+   "world": "surrogate",
    "pos": "randoms",
    "units": "theta200",
    "mbin": 2,
@@ -5738,7 +5738,7 @@
   {
    "field": "dT_cib",
    "band": 280,
-   "world": "twin",
+   "world": "surrogate",
    "pos": "randoms",
    "units": "arcmin",
    "mbin": "all",
@@ -5752,7 +5752,7 @@
   {
    "field": "dT_cib",
    "band": 280,
-   "world": "twin",
+   "world": "surrogate",
    "pos": "randoms",
    "units": "arcmin",
    "mbin": 0,
@@ -5765,7 +5765,7 @@
   {
    "field": "dT_cib",
    "band": 280,
-   "world": "twin",
+   "world": "surrogate",
    "pos": "randoms",
    "units": "arcmin",
    "mbin": 1,
@@ -5778,7 +5778,7 @@
   {
    "field": "dT_cib",
    "band": 280,
-   "world": "twin",
+   "world": "surrogate",
    "pos": "randoms",
    "units": "arcmin",
    "mbin": 2,
@@ -6003,7 +6003,7 @@
   {
    "field": "dT_cib",
    "band": 353,
-   "world": "twin",
+   "world": "surrogate",
    "pos": "haloes",
    "units": "theta200",
    "mbin": "all",
@@ -6017,7 +6017,7 @@
   {
    "field": "dT_cib",
    "band": 353,
-   "world": "twin",
+   "world": "surrogate",
    "pos": "haloes",
    "units": "theta200",
    "mbin": 0,
@@ -6030,7 +6030,7 @@
   {
    "field": "dT_cib",
    "band": 353,
-   "world": "twin",
+   "world": "surrogate",
    "pos": "haloes",
    "units": "theta200",
    "mbin": 1,
@@ -6043,7 +6043,7 @@
   {
    "field": "dT_cib",
    "band": 353,
-   "world": "twin",
+   "world": "surrogate",
    "pos": "haloes",
    "units": "theta200",
    "mbin": 2,
@@ -6056,7 +6056,7 @@
   {
    "field": "dT_cib",
    "band": 353,
-   "world": "twin",
+   "world": "surrogate",
    "pos": "haloes",
    "units": "arcmin",
    "mbin": "all",
@@ -6070,7 +6070,7 @@
   {
    "field": "dT_cib",
    "band": 353,
-   "world": "twin",
+   "world": "surrogate",
    "pos": "haloes",
    "units": "arcmin",
    "mbin": 0,
@@ -6083,7 +6083,7 @@
   {
    "field": "dT_cib",
    "band": 353,
-   "world": "twin",
+   "world": "surrogate",
    "pos": "haloes",
    "units": "arcmin",
    "mbin": 1,
@@ -6096,7 +6096,7 @@
   {
    "field": "dT_cib",
    "band": 353,
-   "world": "twin",
+   "world": "surrogate",
    "pos": "haloes",
    "units": "arcmin",
    "mbin": 2,
@@ -6109,7 +6109,7 @@
   {
    "field": "dT_cib",
    "band": 353,
-   "world": "twin",
+   "world": "surrogate",
    "pos": "randoms",
    "units": "theta200",
    "mbin": "all",
@@ -6123,7 +6123,7 @@
   {
    "field": "dT_cib",
    "band": 353,
-   "world": "twin",
+   "world": "surrogate",
    "pos": "randoms",
    "units": "theta200",
    "mbin": 0,
@@ -6136,7 +6136,7 @@
   {
    "field": "dT_cib",
    "band": 353,
-   "world": "twin",
+   "world": "surrogate",
    "pos": "randoms",
    "units": "theta200",
    "mbin": 1,
@@ -6149,7 +6149,7 @@
   {
    "field": "dT_cib",
    "band": 353,
-   "world": "twin",
+   "world": "surrogate",
    "pos": "randoms",
    "units": "theta200",
    "mbin": 2,
@@ -6162,7 +6162,7 @@
   {
    "field": "dT_cib",
    "band": 353,
-   "world": "twin",
+   "world": "surrogate",
    "pos": "randoms",
    "units": "arcmin",
    "mbin": "all",
@@ -6176,7 +6176,7 @@
   {
    "field": "dT_cib",
    "band": 353,
-   "world": "twin",
+   "world": "surrogate",
    "pos": "randoms",
    "units": "arcmin",
    "mbin": 0,
@@ -6189,7 +6189,7 @@
   {
    "field": "dT_cib",
    "band": 353,
-   "world": "twin",
+   "world": "surrogate",
    "pos": "randoms",
    "units": "arcmin",
    "mbin": 1,
@@ -6202,7 +6202,7 @@
   {
    "field": "dT_cib",
    "band": 353,
-   "world": "twin",
+   "world": "surrogate",
    "pos": "randoms",
    "units": "arcmin",
    "mbin": 2,
@@ -6427,7 +6427,7 @@
   {
    "field": "dT_ksz",
    "band": null,
-   "world": "twin",
+   "world": "surrogate",
    "pos": "haloes",
    "units": "theta200",
    "mbin": "all",
@@ -6441,7 +6441,7 @@
   {
    "field": "dT_ksz",
    "band": null,
-   "world": "twin",
+   "world": "surrogate",
    "pos": "haloes",
    "units": "theta200",
    "mbin": 0,
@@ -6454,7 +6454,7 @@
   {
    "field": "dT_ksz",
    "band": null,
-   "world": "twin",
+   "world": "surrogate",
    "pos": "haloes",
    "units": "theta200",
    "mbin": 1,
@@ -6467,7 +6467,7 @@
   {
    "field": "dT_ksz",
    "band": null,
-   "world": "twin",
+   "world": "surrogate",
    "pos": "haloes",
    "units": "theta200",
    "mbin": 2,
@@ -6480,7 +6480,7 @@
   {
    "field": "dT_ksz",
    "band": null,
-   "world": "twin",
+   "world": "surrogate",
    "pos": "haloes",
    "units": "arcmin",
    "mbin": "all",
@@ -6494,7 +6494,7 @@
   {
    "field": "dT_ksz",
    "band": null,
-   "world": "twin",
+   "world": "surrogate",
    "pos": "haloes",
    "units": "arcmin",
    "mbin": 0,
@@ -6507,7 +6507,7 @@
   {
    "field": "dT_ksz",
    "band": null,
-   "world": "twin",
+   "world": "surrogate",
    "pos": "haloes",
    "units": "arcmin",
    "mbin": 1,
@@ -6520,7 +6520,7 @@
   {
    "field": "dT_ksz",
    "band": null,
-   "world": "twin",
+   "world": "surrogate",
    "pos": "haloes",
    "units": "arcmin",
    "mbin": 2,
@@ -6533,7 +6533,7 @@
   {
    "field": "dT_ksz",
    "band": null,
-   "world": "twin",
+   "world": "surrogate",
    "pos": "randoms",
    "units": "theta200",
    "mbin": "all",
@@ -6547,7 +6547,7 @@
   {
    "field": "dT_ksz",
    "band": null,
-   "world": "twin",
+   "world": "surrogate",
    "pos": "randoms",
    "units": "theta200",
    "mbin": 0,
@@ -6560,7 +6560,7 @@
   {
    "field": "dT_ksz",
    "band": null,
-   "world": "twin",
+   "world": "surrogate",
    "pos": "randoms",
    "units": "theta200",
    "mbin": 1,
@@ -6573,7 +6573,7 @@
   {
    "field": "dT_ksz",
    "band": null,
-   "world": "twin",
+   "world": "surrogate",
    "pos": "randoms",
    "units": "theta200",
    "mbin": 2,
@@ -6586,7 +6586,7 @@
   {
    "field": "dT_ksz",
    "band": null,
-   "world": "twin",
+   "world": "surrogate",
    "pos": "randoms",
    "units": "arcmin",
    "mbin": "all",
@@ -6600,7 +6600,7 @@
   {
    "field": "dT_ksz",
    "band": null,
-   "world": "twin",
+   "world": "surrogate",
    "pos": "randoms",
    "units": "arcmin",
    "mbin": 0,
@@ -6613,7 +6613,7 @@
   {
    "field": "dT_ksz",
    "band": null,
-   "world": "twin",
+   "world": "surrogate",
    "pos": "randoms",
    "units": "arcmin",
    "mbin": 1,
@@ -6626,7 +6626,7 @@
   {
    "field": "dT_ksz",
    "band": null,
-   "world": "twin",
+   "world": "surrogate",
    "pos": "randoms",
    "units": "arcmin",
    "mbin": 2,
@@ -6851,7 +6851,7 @@
   {
    "field": "dT_ksz_signed",
    "band": null,
-   "world": "twin",
+   "world": "surrogate",
    "pos": "haloes",
    "units": "theta200",
    "mbin": "all",
@@ -6865,7 +6865,7 @@
   {
    "field": "dT_ksz_signed",
    "band": null,
-   "world": "twin",
+   "world": "surrogate",
    "pos": "haloes",
    "units": "theta200",
    "mbin": 0,
@@ -6878,7 +6878,7 @@
   {
    "field": "dT_ksz_signed",
    "band": null,
-   "world": "twin",
+   "world": "surrogate",
    "pos": "haloes",
    "units": "theta200",
    "mbin": 1,
@@ -6891,7 +6891,7 @@
   {
    "field": "dT_ksz_signed",
    "band": null,
-   "world": "twin",
+   "world": "surrogate",
    "pos": "haloes",
    "units": "theta200",
    "mbin": 2,
@@ -6904,7 +6904,7 @@
   {
    "field": "dT_ksz_signed",
    "band": null,
-   "world": "twin",
+   "world": "surrogate",
    "pos": "haloes",
    "units": "arcmin",
    "mbin": "all",
@@ -6918,7 +6918,7 @@
   {
    "field": "dT_ksz_signed",
    "band": null,
-   "world": "twin",
+   "world": "surrogate",
    "pos": "haloes",
    "units": "arcmin",
    "mbin": 0,
@@ -6931,7 +6931,7 @@
   {
    "field": "dT_ksz_signed",
    "band": null,
-   "world": "twin",
+   "world": "surrogate",
    "pos": "haloes",
    "units": "arcmin",
    "mbin": 1,
@@ -6944,7 +6944,7 @@
   {
    "field": "dT_ksz_signed",
    "band": null,
-   "world": "twin",
+   "world": "surrogate",
    "pos": "haloes",
    "units": "arcmin",
    "mbin": 2,
@@ -6957,7 +6957,7 @@
   {
    "field": "dT_ksz_signed",
    "band": null,
-   "world": "twin",
+   "world": "surrogate",
    "pos": "randoms",
    "units": "theta200",
    "mbin": "all",
@@ -6971,7 +6971,7 @@
   {
    "field": "dT_ksz_signed",
    "band": null,
-   "world": "twin",
+   "world": "surrogate",
    "pos": "randoms",
    "units": "theta200",
    "mbin": 0,
@@ -6984,7 +6984,7 @@
   {
    "field": "dT_ksz_signed",
    "band": null,
-   "world": "twin",
+   "world": "surrogate",
    "pos": "randoms",
    "units": "theta200",
    "mbin": 1,
@@ -6997,7 +6997,7 @@
   {
    "field": "dT_ksz_signed",
    "band": null,
-   "world": "twin",
+   "world": "surrogate",
    "pos": "randoms",
    "units": "theta200",
    "mbin": 2,
@@ -7010,7 +7010,7 @@
   {
    "field": "dT_ksz_signed",
    "band": null,
-   "world": "twin",
+   "world": "surrogate",
    "pos": "randoms",
    "units": "arcmin",
    "mbin": "all",
@@ -7024,7 +7024,7 @@
   {
    "field": "dT_ksz_signed",
    "band": null,
-   "world": "twin",
+   "world": "surrogate",
    "pos": "randoms",
    "units": "arcmin",
    "mbin": 0,
@@ -7037,7 +7037,7 @@
   {
    "field": "dT_ksz_signed",
    "band": null,
-   "world": "twin",
+   "world": "surrogate",
    "pos": "randoms",
    "units": "arcmin",
    "mbin": 1,
@@ -7050,7 +7050,7 @@
   {
    "field": "dT_ksz_signed",
    "band": null,
-   "world": "twin",
+   "world": "surrogate",
    "pos": "randoms",
    "units": "arcmin",
    "mbin": 2,
@@ -7275,7 +7275,7 @@
   {
    "field": "dT_cmblens",
    "band": null,
-   "world": "twin",
+   "world": "surrogate",
    "pos": "haloes",
    "units": "theta200",
    "mbin": "all",
@@ -7289,7 +7289,7 @@
   {
    "field": "dT_cmblens",
    "band": null,
-   "world": "twin",
+   "world": "surrogate",
    "pos": "haloes",
    "units": "theta200",
    "mbin": 0,
@@ -7302,7 +7302,7 @@
   {
    "field": "dT_cmblens",
    "band": null,
-   "world": "twin",
+   "world": "surrogate",
    "pos": "haloes",
    "units": "theta200",
    "mbin": 1,
@@ -7315,7 +7315,7 @@
   {
    "field": "dT_cmblens",
    "band": null,
-   "world": "twin",
+   "world": "surrogate",
    "pos": "haloes",
    "units": "theta200",
    "mbin": 2,
@@ -7328,7 +7328,7 @@
   {
    "field": "dT_cmblens",
    "band": null,
-   "world": "twin",
+   "world": "surrogate",
    "pos": "haloes",
    "units": "arcmin",
    "mbin": "all",
@@ -7342,7 +7342,7 @@
   {
    "field": "dT_cmblens",
    "band": null,
-   "world": "twin",
+   "world": "surrogate",
    "pos": "haloes",
    "units": "arcmin",
    "mbin": 0,
@@ -7355,7 +7355,7 @@
   {
    "field": "dT_cmblens",
    "band": null,
-   "world": "twin",
+   "world": "surrogate",
    "pos": "haloes",
    "units": "arcmin",
    "mbin": 1,
@@ -7368,7 +7368,7 @@
   {
    "field": "dT_cmblens",
    "band": null,
-   "world": "twin",
+   "world": "surrogate",
    "pos": "haloes",
    "units": "arcmin",
    "mbin": 2,
@@ -7381,7 +7381,7 @@
   {
    "field": "dT_cmblens",
    "band": null,
-   "world": "twin",
+   "world": "surrogate",
    "pos": "randoms",
    "units": "theta200",
    "mbin": "all",
@@ -7395,7 +7395,7 @@
   {
    "field": "dT_cmblens",
    "band": null,
-   "world": "twin",
+   "world": "surrogate",
    "pos": "randoms",
    "units": "theta200",
    "mbin": 0,
@@ -7408,7 +7408,7 @@
   {
    "field": "dT_cmblens",
    "band": null,
-   "world": "twin",
+   "world": "surrogate",
    "pos": "randoms",
    "units": "theta200",
    "mbin": 1,
@@ -7421,7 +7421,7 @@
   {
    "field": "dT_cmblens",
    "band": null,
-   "world": "twin",
+   "world": "surrogate",
    "pos": "randoms",
    "units": "theta200",
    "mbin": 2,
@@ -7434,7 +7434,7 @@
   {
    "field": "dT_cmblens",
    "band": null,
-   "world": "twin",
+   "world": "surrogate",
    "pos": "randoms",
    "units": "arcmin",
    "mbin": "all",
@@ -7448,7 +7448,7 @@
   {
    "field": "dT_cmblens",
    "band": null,
-   "world": "twin",
+   "world": "surrogate",
    "pos": "randoms",
    "units": "arcmin",
    "mbin": 0,
@@ -7461,7 +7461,7 @@
   {
    "field": "dT_cmblens",
    "band": null,
-   "world": "twin",
+   "world": "surrogate",
    "pos": "randoms",
    "units": "arcmin",
    "mbin": 1,
@@ -7474,7 +7474,7 @@
   {
    "field": "dT_cmblens",
    "band": null,
-   "world": "twin",
+   "world": "surrogate",
    "pos": "randoms",
    "units": "arcmin",
    "mbin": 2,
@@ -7699,7 +7699,7 @@
   {
    "field": "T_tot",
    "band": 93,
-   "world": "twin",
+   "world": "surrogate",
    "pos": "haloes",
    "units": "theta200",
    "mbin": "all",
@@ -7713,7 +7713,7 @@
   {
    "field": "T_tot",
    "band": 93,
-   "world": "twin",
+   "world": "surrogate",
    "pos": "haloes",
    "units": "theta200",
    "mbin": 0,
@@ -7726,7 +7726,7 @@
   {
    "field": "T_tot",
    "band": 93,
-   "world": "twin",
+   "world": "surrogate",
    "pos": "haloes",
    "units": "theta200",
    "mbin": 1,
@@ -7739,7 +7739,7 @@
   {
    "field": "T_tot",
    "band": 93,
-   "world": "twin",
+   "world": "surrogate",
    "pos": "haloes",
    "units": "theta200",
    "mbin": 2,
@@ -7752,7 +7752,7 @@
   {
    "field": "T_tot",
    "band": 93,
-   "world": "twin",
+   "world": "surrogate",
    "pos": "haloes",
    "units": "arcmin",
    "mbin": "all",
@@ -7766,7 +7766,7 @@
   {
    "field": "T_tot",
    "band": 93,
-   "world": "twin",
+   "world": "surrogate",
    "pos": "haloes",
    "units": "arcmin",
    "mbin": 0,
@@ -7779,7 +7779,7 @@
   {
    "field": "T_tot",
    "band": 93,
-   "world": "twin",
+   "world": "surrogate",
    "pos": "haloes",
    "units": "arcmin",
    "mbin": 1,
@@ -7792,7 +7792,7 @@
   {
    "field": "T_tot",
    "band": 93,
-   "world": "twin",
+   "world": "surrogate",
    "pos": "haloes",
    "units": "arcmin",
    "mbin": 2,
@@ -7805,7 +7805,7 @@
   {
    "field": "T_tot",
    "band": 93,
-   "world": "twin",
+   "world": "surrogate",
    "pos": "randoms",
    "units": "theta200",
    "mbin": "all",
@@ -7819,7 +7819,7 @@
   {
    "field": "T_tot",
    "band": 93,
-   "world": "twin",
+   "world": "surrogate",
    "pos": "randoms",
    "units": "theta200",
    "mbin": 0,
@@ -7832,7 +7832,7 @@
   {
    "field": "T_tot",
    "band": 93,
-   "world": "twin",
+   "world": "surrogate",
    "pos": "randoms",
    "units": "theta200",
    "mbin": 1,
@@ -7845,7 +7845,7 @@
   {
    "field": "T_tot",
    "band": 93,
-   "world": "twin",
+   "world": "surrogate",
    "pos": "randoms",
    "units": "theta200",
    "mbin": 2,
@@ -7858,7 +7858,7 @@
   {
    "field": "T_tot",
    "band": 93,
-   "world": "twin",
+   "world": "surrogate",
    "pos": "randoms",
    "units": "arcmin",
    "mbin": "all",
@@ -7872,7 +7872,7 @@
   {
    "field": "T_tot",
    "band": 93,
-   "world": "twin",
+   "world": "surrogate",
    "pos": "randoms",
    "units": "arcmin",
    "mbin": 0,
@@ -7885,7 +7885,7 @@
   {
    "field": "T_tot",
    "band": 93,
-   "world": "twin",
+   "world": "surrogate",
    "pos": "randoms",
    "units": "arcmin",
    "mbin": 1,
@@ -7898,7 +7898,7 @@
   {
    "field": "T_tot",
    "band": 93,
-   "world": "twin",
+   "world": "surrogate",
    "pos": "randoms",
    "units": "arcmin",
    "mbin": 2,
@@ -8123,7 +8123,7 @@
   {
    "field": "T_tot",
    "band": 143,
-   "world": "twin",
+   "world": "surrogate",
    "pos": "haloes",
    "units": "theta200",
    "mbin": "all",
@@ -8137,7 +8137,7 @@
   {
    "field": "T_tot",
    "band": 143,
-   "world": "twin",
+   "world": "surrogate",
    "pos": "haloes",
    "units": "theta200",
    "mbin": 0,
@@ -8150,7 +8150,7 @@
   {
    "field": "T_tot",
    "band": 143,
-   "world": "twin",
+   "world": "surrogate",
    "pos": "haloes",
    "units": "theta200",
    "mbin": 1,
@@ -8163,7 +8163,7 @@
   {
    "field": "T_tot",
    "band": 143,
-   "world": "twin",
+   "world": "surrogate",
    "pos": "haloes",
    "units": "theta200",
    "mbin": 2,
@@ -8176,7 +8176,7 @@
   {
    "field": "T_tot",
    "band": 143,
-   "world": "twin",
+   "world": "surrogate",
    "pos": "haloes",
    "units": "arcmin",
    "mbin": "all",
@@ -8190,7 +8190,7 @@
   {
    "field": "T_tot",
    "band": 143,
-   "world": "twin",
+   "world": "surrogate",
    "pos": "haloes",
    "units": "arcmin",
    "mbin": 0,
@@ -8203,7 +8203,7 @@
   {
    "field": "T_tot",
    "band": 143,
-   "world": "twin",
+   "world": "surrogate",
    "pos": "haloes",
    "units": "arcmin",
    "mbin": 1,
@@ -8216,7 +8216,7 @@
   {
    "field": "T_tot",
    "band": 143,
-   "world": "twin",
+   "world": "surrogate",
    "pos": "haloes",
    "units": "arcmin",
    "mbin": 2,
@@ -8229,7 +8229,7 @@
   {
    "field": "T_tot",
    "band": 143,
-   "world": "twin",
+   "world": "surrogate",
    "pos": "randoms",
    "units": "theta200",
    "mbin": "all",
@@ -8243,7 +8243,7 @@
   {
    "field": "T_tot",
    "band": 143,
-   "world": "twin",
+   "world": "surrogate",
    "pos": "randoms",
    "units": "theta200",
    "mbin": 0,
@@ -8256,7 +8256,7 @@
   {
    "field": "T_tot",
    "band": 143,
-   "world": "twin",
+   "world": "surrogate",
    "pos": "randoms",
    "units": "theta200",
    "mbin": 1,
@@ -8269,7 +8269,7 @@
   {
    "field": "T_tot",
    "band": 143,
-   "world": "twin",
+   "world": "surrogate",
    "pos": "randoms",
    "units": "theta200",
    "mbin": 2,
@@ -8282,7 +8282,7 @@
   {
    "field": "T_tot",
    "band": 143,
-   "world": "twin",
+   "world": "surrogate",
    "pos": "randoms",
    "units": "arcmin",
    "mbin": "all",
@@ -8296,7 +8296,7 @@
   {
    "field": "T_tot",
    "band": 143,
-   "world": "twin",
+   "world": "surrogate",
    "pos": "randoms",
    "units": "arcmin",
    "mbin": 0,
@@ -8309,7 +8309,7 @@
   {
    "field": "T_tot",
    "band": 143,
-   "world": "twin",
+   "world": "surrogate",
    "pos": "randoms",
    "units": "arcmin",
    "mbin": 1,
@@ -8322,7 +8322,7 @@
   {
    "field": "T_tot",
    "band": 143,
-   "world": "twin",
+   "world": "surrogate",
    "pos": "randoms",
    "units": "arcmin",
    "mbin": 2,
@@ -8547,7 +8547,7 @@
   {
    "field": "T_tot",
    "band": 145,
-   "world": "twin",
+   "world": "surrogate",
    "pos": "haloes",
    "units": "theta200",
    "mbin": "all",
@@ -8561,7 +8561,7 @@
   {
    "field": "T_tot",
    "band": 145,
-   "world": "twin",
+   "world": "surrogate",
    "pos": "haloes",
    "units": "theta200",
    "mbin": 0,
@@ -8574,7 +8574,7 @@
   {
    "field": "T_tot",
    "band": 145,
-   "world": "twin",
+   "world": "surrogate",
    "pos": "haloes",
    "units": "theta200",
    "mbin": 1,
@@ -8587,7 +8587,7 @@
   {
    "field": "T_tot",
    "band": 145,
-   "world": "twin",
+   "world": "surrogate",
    "pos": "haloes",
    "units": "theta200",
    "mbin": 2,
@@ -8600,7 +8600,7 @@
   {
    "field": "T_tot",
    "band": 145,
-   "world": "twin",
+   "world": "surrogate",
    "pos": "haloes",
    "units": "arcmin",
    "mbin": "all",
@@ -8614,7 +8614,7 @@
   {
    "field": "T_tot",
    "band": 145,
-   "world": "twin",
+   "world": "surrogate",
    "pos": "haloes",
    "units": "arcmin",
    "mbin": 0,
@@ -8627,7 +8627,7 @@
   {
    "field": "T_tot",
    "band": 145,
-   "world": "twin",
+   "world": "surrogate",
    "pos": "haloes",
    "units": "arcmin",
    "mbin": 1,
@@ -8640,7 +8640,7 @@
   {
    "field": "T_tot",
    "band": 145,
-   "world": "twin",
+   "world": "surrogate",
    "pos": "haloes",
    "units": "arcmin",
    "mbin": 2,
@@ -8653,7 +8653,7 @@
   {
    "field": "T_tot",
    "band": 145,
-   "world": "twin",
+   "world": "surrogate",
    "pos": "randoms",
    "units": "theta200",
    "mbin": "all",
@@ -8667,7 +8667,7 @@
   {
    "field": "T_tot",
    "band": 145,
-   "world": "twin",
+   "world": "surrogate",
    "pos": "randoms",
    "units": "theta200",
    "mbin": 0,
@@ -8680,7 +8680,7 @@
   {
    "field": "T_tot",
    "band": 145,
-   "world": "twin",
+   "world": "surrogate",
    "pos": "randoms",
    "units": "theta200",
    "mbin": 1,
@@ -8693,7 +8693,7 @@
   {
    "field": "T_tot",
    "band": 145,
-   "world": "twin",
+   "world": "surrogate",
    "pos": "randoms",
    "units": "theta200",
    "mbin": 2,
@@ -8706,7 +8706,7 @@
   {
    "field": "T_tot",
    "band": 145,
-   "world": "twin",
+   "world": "surrogate",
    "pos": "randoms",
    "units": "arcmin",
    "mbin": "all",
@@ -8720,7 +8720,7 @@
   {
    "field": "T_tot",
    "band": 145,
-   "world": "twin",
+   "world": "surrogate",
    "pos": "randoms",
    "units": "arcmin",
    "mbin": 0,
@@ -8733,7 +8733,7 @@
   {
    "field": "T_tot",
    "band": 145,
-   "world": "twin",
+   "world": "surrogate",
    "pos": "randoms",
    "units": "arcmin",
    "mbin": 1,
@@ -8746,7 +8746,7 @@
   {
    "field": "T_tot",
    "band": 145,
-   "world": "twin",
+   "world": "surrogate",
    "pos": "randoms",
    "units": "arcmin",
    "mbin": 2,
@@ -8971,7 +8971,7 @@
   {
    "field": "T_tot",
    "band": 217,
-   "world": "twin",
+   "world": "surrogate",
    "pos": "haloes",
    "units": "theta200",
    "mbin": "all",
@@ -8985,7 +8985,7 @@
   {
    "field": "T_tot",
    "band": 217,
-   "world": "twin",
+   "world": "surrogate",
    "pos": "haloes",
    "units": "theta200",
    "mbin": 0,
@@ -8998,7 +8998,7 @@
   {
    "field": "T_tot",
    "band": 217,
-   "world": "twin",
+   "world": "surrogate",
    "pos": "haloes",
    "units": "theta200",
    "mbin": 1,
@@ -9011,7 +9011,7 @@
   {
    "field": "T_tot",
    "band": 217,
-   "world": "twin",
+   "world": "surrogate",
    "pos": "haloes",
    "units": "theta200",
    "mbin": 2,
@@ -9024,7 +9024,7 @@
   {
    "field": "T_tot",
    "band": 217,
-   "world": "twin",
+   "world": "surrogate",
    "pos": "haloes",
    "units": "arcmin",
    "mbin": "all",
@@ -9038,7 +9038,7 @@
   {
    "field": "T_tot",
    "band": 217,
-   "world": "twin",
+   "world": "surrogate",
    "pos": "haloes",
    "units": "arcmin",
    "mbin": 0,
@@ -9051,7 +9051,7 @@
   {
    "field": "T_tot",
    "band": 217,
-   "world": "twin",
+   "world": "surrogate",
    "pos": "haloes",
    "units": "arcmin",
    "mbin": 1,
@@ -9064,7 +9064,7 @@
   {
    "field": "T_tot",
    "band": 217,
-   "world": "twin",
+   "world": "surrogate",
    "pos": "haloes",
    "units": "arcmin",
    "mbin": 2,
@@ -9077,7 +9077,7 @@
   {
    "field": "T_tot",
    "band": 217,
-   "world": "twin",
+   "world": "surrogate",
    "pos": "randoms",
    "units": "theta200",
    "mbin": "all",
@@ -9091,7 +9091,7 @@
   {
    "field": "T_tot",
    "band": 217,
-   "world": "twin",
+   "world": "surrogate",
    "pos": "randoms",
    "units": "theta200",
    "mbin": 0,
@@ -9104,7 +9104,7 @@
   {
    "field": "T_tot",
    "band": 217,
-   "world": "twin",
+   "world": "surrogate",
    "pos": "randoms",
    "units": "theta200",
    "mbin": 1,
@@ -9117,7 +9117,7 @@
   {
    "field": "T_tot",
    "band": 217,
-   "world": "twin",
+   "world": "surrogate",
    "pos": "randoms",
    "units": "theta200",
    "mbin": 2,
@@ -9130,7 +9130,7 @@
   {
    "field": "T_tot",
    "band": 217,
-   "world": "twin",
+   "world": "surrogate",
    "pos": "randoms",
    "units": "arcmin",
    "mbin": "all",
@@ -9144,7 +9144,7 @@
   {
    "field": "T_tot",
    "band": 217,
-   "world": "twin",
+   "world": "surrogate",
    "pos": "randoms",
    "units": "arcmin",
    "mbin": 0,
@@ -9157,7 +9157,7 @@
   {
    "field": "T_tot",
    "band": 217,
-   "world": "twin",
+   "world": "surrogate",
    "pos": "randoms",
    "units": "arcmin",
    "mbin": 1,
@@ -9170,7 +9170,7 @@
   {
    "field": "T_tot",
    "band": 217,
-   "world": "twin",
+   "world": "surrogate",
    "pos": "randoms",
    "units": "arcmin",
    "mbin": 2,
@@ -9395,7 +9395,7 @@
   {
    "field": "T_tot",
    "band": 225,
-   "world": "twin",
+   "world": "surrogate",
    "pos": "haloes",
    "units": "theta200",
    "mbin": "all",
@@ -9409,7 +9409,7 @@
   {
    "field": "T_tot",
    "band": 225,
-   "world": "twin",
+   "world": "surrogate",
    "pos": "haloes",
    "units": "theta200",
    "mbin": 0,
@@ -9422,7 +9422,7 @@
   {
    "field": "T_tot",
    "band": 225,
-   "world": "twin",
+   "world": "surrogate",
    "pos": "haloes",
    "units": "theta200",
    "mbin": 1,
@@ -9435,7 +9435,7 @@
   {
    "field": "T_tot",
    "band": 225,
-   "world": "twin",
+   "world": "surrogate",
    "pos": "haloes",
    "units": "theta200",
    "mbin": 2,
@@ -9448,7 +9448,7 @@
   {
    "field": "T_tot",
    "band": 225,
-   "world": "twin",
+   "world": "surrogate",
    "pos": "haloes",
    "units": "arcmin",
    "mbin": "all",
@@ -9462,7 +9462,7 @@
   {
    "field": "T_tot",
    "band": 225,
-   "world": "twin",
+   "world": "surrogate",
    "pos": "haloes",
    "units": "arcmin",
    "mbin": 0,
@@ -9475,7 +9475,7 @@
   {
    "field": "T_tot",
    "band": 225,
-   "world": "twin",
+   "world": "surrogate",
    "pos": "haloes",
    "units": "arcmin",
    "mbin": 1,
@@ -9488,7 +9488,7 @@
   {
    "field": "T_tot",
    "band": 225,
-   "world": "twin",
+   "world": "surrogate",
    "pos": "haloes",
    "units": "arcmin",
    "mbin": 2,
@@ -9501,7 +9501,7 @@
   {
    "field": "T_tot",
    "band": 225,
-   "world": "twin",
+   "world": "surrogate",
    "pos": "randoms",
    "units": "theta200",
    "mbin": "all",
@@ -9515,7 +9515,7 @@
   {
    "field": "T_tot",
    "band": 225,
-   "world": "twin",
+   "world": "surrogate",
    "pos": "randoms",
    "units": "theta200",
    "mbin": 0,
@@ -9528,7 +9528,7 @@
   {
    "field": "T_tot",
    "band": 225,
-   "world": "twin",
+   "world": "surrogate",
    "pos": "randoms",
    "units": "theta200",
    "mbin": 1,
@@ -9541,7 +9541,7 @@
   {
    "field": "T_tot",
    "band": 225,
-   "world": "twin",
+   "world": "surrogate",
    "pos": "randoms",
    "units": "theta200",
    "mbin": 2,
@@ -9554,7 +9554,7 @@
   {
    "field": "T_tot",
    "band": 225,
-   "world": "twin",
+   "world": "surrogate",
    "pos": "randoms",
    "units": "arcmin",
    "mbin": "all",
@@ -9568,7 +9568,7 @@
   {
    "field": "T_tot",
    "band": 225,
-   "world": "twin",
+   "world": "surrogate",
    "pos": "randoms",
    "units": "arcmin",
    "mbin": 0,
@@ -9581,7 +9581,7 @@
   {
    "field": "T_tot",
    "band": 225,
-   "world": "twin",
+   "world": "surrogate",
    "pos": "randoms",
    "units": "arcmin",
    "mbin": 1,
@@ -9594,7 +9594,7 @@
   {
    "field": "T_tot",
    "band": 225,
-   "world": "twin",
+   "world": "surrogate",
    "pos": "randoms",
    "units": "arcmin",
    "mbin": 2,
@@ -9819,7 +9819,7 @@
   {
    "field": "T_tot",
    "band": 280,
-   "world": "twin",
+   "world": "surrogate",
    "pos": "haloes",
    "units": "theta200",
    "mbin": "all",
@@ -9833,7 +9833,7 @@
   {
    "field": "T_tot",
    "band": 280,
-   "world": "twin",
+   "world": "surrogate",
    "pos": "haloes",
    "units": "theta200",
    "mbin": 0,
@@ -9846,7 +9846,7 @@
   {
    "field": "T_tot",
    "band": 280,
-   "world": "twin",
+   "world": "surrogate",
    "pos": "haloes",
    "units": "theta200",
    "mbin": 1,
@@ -9859,7 +9859,7 @@
   {
    "field": "T_tot",
    "band": 280,
-   "world": "twin",
+   "world": "surrogate",
    "pos": "haloes",
    "units": "theta200",
    "mbin": 2,
@@ -9872,7 +9872,7 @@
   {
    "field": "T_tot",
    "band": 280,
-   "world": "twin",
+   "world": "surrogate",
    "pos": "haloes",
    "units": "arcmin",
    "mbin": "all",
@@ -9886,7 +9886,7 @@
   {
    "field": "T_tot",
    "band": 280,
-   "world": "twin",
+   "world": "surrogate",
    "pos": "haloes",
    "units": "arcmin",
    "mbin": 0,
@@ -9899,7 +9899,7 @@
   {
    "field": "T_tot",
    "band": 280,
-   "world": "twin",
+   "world": "surrogate",
    "pos": "haloes",
    "units": "arcmin",
    "mbin": 1,
@@ -9912,7 +9912,7 @@
   {
    "field": "T_tot",
    "band": 280,
-   "world": "twin",
+   "world": "surrogate",
    "pos": "haloes",
    "units": "arcmin",
    "mbin": 2,
@@ -9925,7 +9925,7 @@
   {
    "field": "T_tot",
    "band": 280,
-   "world": "twin",
+   "world": "surrogate",
    "pos": "randoms",
    "units": "theta200",
    "mbin": "all",
@@ -9939,7 +9939,7 @@
   {
    "field": "T_tot",
    "band": 280,
-   "world": "twin",
+   "world": "surrogate",
    "pos": "randoms",
    "units": "theta200",
    "mbin": 0,
@@ -9952,7 +9952,7 @@
   {
    "field": "T_tot",
    "band": 280,
-   "world": "twin",
+   "world": "surrogate",
    "pos": "randoms",
    "units": "theta200",
    "mbin": 1,
@@ -9965,7 +9965,7 @@
   {
    "field": "T_tot",
    "band": 280,
-   "world": "twin",
+   "world": "surrogate",
    "pos": "randoms",
    "units": "theta200",
    "mbin": 2,
@@ -9978,7 +9978,7 @@
   {
    "field": "T_tot",
    "band": 280,
-   "world": "twin",
+   "world": "surrogate",
    "pos": "randoms",
    "units": "arcmin",
    "mbin": "all",
@@ -9992,7 +9992,7 @@
   {
    "field": "T_tot",
    "band": 280,
-   "world": "twin",
+   "world": "surrogate",
    "pos": "randoms",
    "units": "arcmin",
    "mbin": 0,
@@ -10005,7 +10005,7 @@
   {
    "field": "T_tot",
    "band": 280,
-   "world": "twin",
+   "world": "surrogate",
    "pos": "randoms",
    "units": "arcmin",
    "mbin": 1,
@@ -10018,7 +10018,7 @@
   {
    "field": "T_tot",
    "band": 280,
-   "world": "twin",
+   "world": "surrogate",
    "pos": "randoms",
    "units": "arcmin",
    "mbin": 2,
@@ -10243,7 +10243,7 @@
   {
    "field": "T_tot",
    "band": 353,
-   "world": "twin",
+   "world": "surrogate",
    "pos": "haloes",
    "units": "theta200",
    "mbin": "all",
@@ -10257,7 +10257,7 @@
   {
    "field": "T_tot",
    "band": 353,
-   "world": "twin",
+   "world": "surrogate",
    "pos": "haloes",
    "units": "theta200",
    "mbin": 0,
@@ -10270,7 +10270,7 @@
   {
    "field": "T_tot",
    "band": 353,
-   "world": "twin",
+   "world": "surrogate",
    "pos": "haloes",
    "units": "theta200",
    "mbin": 1,
@@ -10283,7 +10283,7 @@
   {
    "field": "T_tot",
    "band": 353,
-   "world": "twin",
+   "world": "surrogate",
    "pos": "haloes",
    "units": "theta200",
    "mbin": 2,
@@ -10296,7 +10296,7 @@
   {
    "field": "T_tot",
    "band": 353,
-   "world": "twin",
+   "world": "surrogate",
    "pos": "haloes",
    "units": "arcmin",
    "mbin": "all",
@@ -10310,7 +10310,7 @@
   {
    "field": "T_tot",
    "band": 353,
-   "world": "twin",
+   "world": "surrogate",
    "pos": "haloes",
    "units": "arcmin",
    "mbin": 0,
@@ -10323,7 +10323,7 @@
   {
    "field": "T_tot",
    "band": 353,
-   "world": "twin",
+   "world": "surrogate",
    "pos": "haloes",
    "units": "arcmin",
    "mbin": 1,
@@ -10336,7 +10336,7 @@
   {
    "field": "T_tot",
    "band": 353,
-   "world": "twin",
+   "world": "surrogate",
    "pos": "haloes",
    "units": "arcmin",
    "mbin": 2,
@@ -10349,7 +10349,7 @@
   {
    "field": "T_tot",
    "band": 353,
-   "world": "twin",
+   "world": "surrogate",
    "pos": "randoms",
    "units": "theta200",
    "mbin": "all",
@@ -10363,7 +10363,7 @@
   {
    "field": "T_tot",
    "band": 353,
-   "world": "twin",
+   "world": "surrogate",
    "pos": "randoms",
    "units": "theta200",
    "mbin": 0,
@@ -10376,7 +10376,7 @@
   {
    "field": "T_tot",
    "band": 353,
-   "world": "twin",
+   "world": "surrogate",
    "pos": "randoms",
    "units": "theta200",
    "mbin": 1,
@@ -10389,7 +10389,7 @@
   {
    "field": "T_tot",
    "band": 353,
-   "world": "twin",
+   "world": "surrogate",
    "pos": "randoms",
    "units": "theta200",
    "mbin": 2,
@@ -10402,7 +10402,7 @@
   {
    "field": "T_tot",
    "band": 353,
-   "world": "twin",
+   "world": "surrogate",
    "pos": "randoms",
    "units": "arcmin",
    "mbin": "all",
@@ -10416,7 +10416,7 @@
   {
    "field": "T_tot",
    "band": 353,
-   "world": "twin",
+   "world": "surrogate",
    "pos": "randoms",
    "units": "arcmin",
    "mbin": 0,
@@ -10429,7 +10429,7 @@
   {
    "field": "T_tot",
    "band": 353,
-   "world": "twin",
+   "world": "surrogate",
    "pos": "randoms",
    "units": "arcmin",
    "mbin": 1,
@@ -10442,7 +10442,7 @@
   {
    "field": "T_tot",
    "band": 353,
-   "world": "twin",
+   "world": "surrogate",
    "pos": "randoms",
    "units": "arcmin",
    "mbin": 2,
@@ -10667,7 +10667,7 @@
   {
    "field": "kappa",
    "band": null,
-   "world": "twin",
+   "world": "surrogate",
    "pos": "haloes",
    "units": "theta200",
    "mbin": "all",
@@ -10681,7 +10681,7 @@
   {
    "field": "kappa",
    "band": null,
-   "world": "twin",
+   "world": "surrogate",
    "pos": "haloes",
    "units": "theta200",
    "mbin": 0,
@@ -10694,7 +10694,7 @@
   {
    "field": "kappa",
    "band": null,
-   "world": "twin",
+   "world": "surrogate",
    "pos": "haloes",
    "units": "theta200",
    "mbin": 1,
@@ -10707,7 +10707,7 @@
   {
    "field": "kappa",
    "band": null,
-   "world": "twin",
+   "world": "surrogate",
    "pos": "haloes",
    "units": "theta200",
    "mbin": 2,
@@ -10720,7 +10720,7 @@
   {
    "field": "kappa",
    "band": null,
-   "world": "twin",
+   "world": "surrogate",
    "pos": "haloes",
    "units": "arcmin",
    "mbin": "all",
@@ -10734,7 +10734,7 @@
   {
    "field": "kappa",
    "band": null,
-   "world": "twin",
+   "world": "surrogate",
    "pos": "haloes",
    "units": "arcmin",
    "mbin": 0,
@@ -10747,7 +10747,7 @@
   {
    "field": "kappa",
    "band": null,
-   "world": "twin",
+   "world": "surrogate",
    "pos": "haloes",
    "units": "arcmin",
    "mbin": 1,
@@ -10760,7 +10760,7 @@
   {
    "field": "kappa",
    "band": null,
-   "world": "twin",
+   "world": "surrogate",
    "pos": "haloes",
    "units": "arcmin",
    "mbin": 2,
@@ -10773,7 +10773,7 @@
   {
    "field": "kappa",
    "band": null,
-   "world": "twin",
+   "world": "surrogate",
    "pos": "randoms",
    "units": "theta200",
    "mbin": "all",
@@ -10787,7 +10787,7 @@
   {
    "field": "kappa",
    "band": null,
-   "world": "twin",
+   "world": "surrogate",
    "pos": "randoms",
    "units": "theta200",
    "mbin": 0,
@@ -10800,7 +10800,7 @@
   {
    "field": "kappa",
    "band": null,
-   "world": "twin",
+   "world": "surrogate",
    "pos": "randoms",
    "units": "theta200",
    "mbin": 1,
@@ -10813,7 +10813,7 @@
   {
    "field": "kappa",
    "band": null,
-   "world": "twin",
+   "world": "surrogate",
    "pos": "randoms",
    "units": "theta200",
    "mbin": 2,
@@ -10826,7 +10826,7 @@
   {
    "field": "kappa",
    "band": null,
-   "world": "twin",
+   "world": "surrogate",
    "pos": "randoms",
    "units": "arcmin",
    "mbin": "all",
@@ -10840,7 +10840,7 @@
   {
    "field": "kappa",
    "band": null,
-   "world": "twin",
+   "world": "surrogate",
    "pos": "randoms",
    "units": "arcmin",
    "mbin": 0,
@@ -10853,7 +10853,7 @@
   {
    "field": "kappa",
    "band": null,
-   "world": "twin",
+   "world": "surrogate",
    "pos": "randoms",
    "units": "arcmin",
    "mbin": 1,
@@ -10866,7 +10866,7 @@
   {
    "field": "kappa",
    "band": null,
-   "world": "twin",
+   "world": "surrogate",
    "pos": "randoms",
    "units": "arcmin",
    "mbin": 2,
@@ -11091,7 +11091,7 @@
   {
    "field": "lens_d",
    "band": null,
-   "world": "twin",
+   "world": "surrogate",
    "pos": "haloes",
    "units": "theta200",
    "mbin": "all",
@@ -11105,7 +11105,7 @@
   {
    "field": "lens_d",
    "band": null,
-   "world": "twin",
+   "world": "surrogate",
    "pos": "haloes",
    "units": "theta200",
    "mbin": 0,
@@ -11118,7 +11118,7 @@
   {
    "field": "lens_d",
    "band": null,
-   "world": "twin",
+   "world": "surrogate",
    "pos": "haloes",
    "units": "theta200",
    "mbin": 1,
@@ -11131,7 +11131,7 @@
   {
    "field": "lens_d",
    "band": null,
-   "world": "twin",
+   "world": "surrogate",
    "pos": "haloes",
    "units": "theta200",
    "mbin": 2,
@@ -11144,7 +11144,7 @@
   {
    "field": "lens_d",
    "band": null,
-   "world": "twin",
+   "world": "surrogate",
    "pos": "haloes",
    "units": "arcmin",
    "mbin": "all",
@@ -11158,7 +11158,7 @@
   {
    "field": "lens_d",
    "band": null,
-   "world": "twin",
+   "world": "surrogate",
    "pos": "haloes",
    "units": "arcmin",
    "mbin": 0,
@@ -11171,7 +11171,7 @@
   {
    "field": "lens_d",
    "band": null,
-   "world": "twin",
+   "world": "surrogate",
    "pos": "haloes",
    "units": "arcmin",
    "mbin": 1,
@@ -11184,7 +11184,7 @@
   {
    "field": "lens_d",
    "band": null,
-   "world": "twin",
+   "world": "surrogate",
    "pos": "haloes",
    "units": "arcmin",
    "mbin": 2,
@@ -11197,7 +11197,7 @@
   {
    "field": "lens_d",
    "band": null,
-   "world": "twin",
+   "world": "surrogate",
    "pos": "randoms",
    "units": "theta200",
    "mbin": "all",
@@ -11211,7 +11211,7 @@
   {
    "field": "lens_d",
    "band": null,
-   "world": "twin",
+   "world": "surrogate",
    "pos": "randoms",
    "units": "theta200",
    "mbin": 0,
@@ -11224,7 +11224,7 @@
   {
    "field": "lens_d",
    "band": null,
-   "world": "twin",
+   "world": "surrogate",
    "pos": "randoms",
    "units": "theta200",
    "mbin": 1,
@@ -11237,7 +11237,7 @@
   {
    "field": "lens_d",
    "band": null,
-   "world": "twin",
+   "world": "surrogate",
    "pos": "randoms",
    "units": "theta200",
    "mbin": 2,
@@ -11250,7 +11250,7 @@
   {
    "field": "lens_d",
    "band": null,
-   "world": "twin",
+   "world": "surrogate",
    "pos": "randoms",
    "units": "arcmin",
    "mbin": "all",
@@ -11264,7 +11264,7 @@
   {
    "field": "lens_d",
    "band": null,
-   "world": "twin",
+   "world": "surrogate",
    "pos": "randoms",
    "units": "arcmin",
    "mbin": 0,
@@ -11277,7 +11277,7 @@
   {
    "field": "lens_d",
    "band": null,
-   "world": "twin",
+   "world": "surrogate",
    "pos": "randoms",
    "units": "arcmin",
    "mbin": 1,
@@ -11290,7 +11290,7 @@
   {
    "field": "lens_d",
    "band": null,
-   "world": "twin",
+   "world": "surrogate",
    "pos": "randoms",
    "units": "arcmin",
    "mbin": 2,
@@ -11621,7 +11621,7 @@
   {
    "field": "lens_d_dipole",
    "band": null,
-   "world": "twin",
+   "world": "surrogate",
    "pos": "haloes",
    "units": "theta200",
    "mbin": "all",
@@ -11635,7 +11635,7 @@
   {
    "field": "lens_d_dipole",
    "band": null,
-   "world": "twin",
+   "world": "surrogate",
    "pos": "haloes",
    "units": "theta200",
    "mbin": 0,
@@ -11648,7 +11648,7 @@
   {
    "field": "lens_d_dipole",
    "band": null,
-   "world": "twin",
+   "world": "surrogate",
    "pos": "haloes",
    "units": "theta200",
    "mbin": 1,
@@ -11661,7 +11661,7 @@
   {
    "field": "lens_d_dipole",
    "band": null,
-   "world": "twin",
+   "world": "surrogate",
    "pos": "haloes",
    "units": "theta200",
    "mbin": 2,
@@ -11674,7 +11674,7 @@
   {
    "field": "lens_d_dipole",
    "band": null,
-   "world": "twin",
+   "world": "surrogate",
    "pos": "haloes",
    "units": "arcmin",
    "mbin": "all",
@@ -11688,7 +11688,7 @@
   {
    "field": "lens_d_dipole",
    "band": null,
-   "world": "twin",
+   "world": "surrogate",
    "pos": "haloes",
    "units": "arcmin",
    "mbin": 0,
@@ -11701,7 +11701,7 @@
   {
    "field": "lens_d_dipole",
    "band": null,
-   "world": "twin",
+   "world": "surrogate",
    "pos": "haloes",
    "units": "arcmin",
    "mbin": 1,
@@ -11714,7 +11714,7 @@
   {
    "field": "lens_d_dipole",
    "band": null,
-   "world": "twin",
+   "world": "surrogate",
    "pos": "haloes",
    "units": "arcmin",
    "mbin": 2,
@@ -11727,7 +11727,7 @@
   {
    "field": "lens_d_dipole",
    "band": null,
-   "world": "twin",
+   "world": "surrogate",
    "pos": "randoms",
    "units": "theta200",
    "mbin": "all",
@@ -11741,7 +11741,7 @@
   {
    "field": "lens_d_dipole",
    "band": null,
-   "world": "twin",
+   "world": "surrogate",
    "pos": "randoms",
    "units": "theta200",
    "mbin": 0,
@@ -11754,7 +11754,7 @@
   {
    "field": "lens_d_dipole",
    "band": null,
-   "world": "twin",
+   "world": "surrogate",
    "pos": "randoms",
    "units": "theta200",
    "mbin": 1,
@@ -11767,7 +11767,7 @@
   {
    "field": "lens_d_dipole",
    "band": null,
-   "world": "twin",
+   "world": "surrogate",
    "pos": "randoms",
    "units": "theta200",
    "mbin": 2,
@@ -11780,7 +11780,7 @@
   {
    "field": "lens_d_dipole",
    "band": null,
-   "world": "twin",
+   "world": "surrogate",
    "pos": "randoms",
    "units": "arcmin",
    "mbin": "all",
@@ -11794,7 +11794,7 @@
   {
    "field": "lens_d_dipole",
    "band": null,
-   "world": "twin",
+   "world": "surrogate",
    "pos": "randoms",
    "units": "arcmin",
    "mbin": 0,
@@ -11807,7 +11807,7 @@
   {
    "field": "lens_d_dipole",
    "band": null,
-   "world": "twin",
+   "world": "surrogate",
    "pos": "randoms",
    "units": "arcmin",
    "mbin": 1,
@@ -11820,7 +11820,7 @@
   {
    "field": "lens_d_dipole",
    "band": null,
-   "world": "twin",
+   "world": "surrogate",
    "pos": "randoms",
    "units": "arcmin",
    "mbin": 2,
@@ -11833,7 +11833,7 @@
   {
    "field": "lens_d_dipole",
    "band": null,
-   "world": "twin",
+   "world": "surrogate",
    "pos": "haloes_minus_randoms",
    "units": "theta200",
    "mbin": "all",
@@ -11847,7 +11847,7 @@
   {
    "field": "lens_d_dipole",
    "band": null,
-   "world": "twin",
+   "world": "surrogate",
    "pos": "haloes_minus_randoms",
    "units": "theta200",
    "mbin": 0,
@@ -11860,7 +11860,7 @@
   {
    "field": "lens_d_dipole",
    "band": null,
-   "world": "twin",
+   "world": "surrogate",
    "pos": "haloes_minus_randoms",
    "units": "theta200",
    "mbin": 1,
@@ -11873,7 +11873,7 @@
   {
    "field": "lens_d_dipole",
    "band": null,
-   "world": "twin",
+   "world": "surrogate",
    "pos": "haloes_minus_randoms",
    "units": "theta200",
    "mbin": 2,
@@ -11886,7 +11886,7 @@
   {
    "field": "lens_d_dipole",
    "band": null,
-   "world": "twin",
+   "world": "surrogate",
    "pos": "haloes_minus_randoms",
    "units": "arcmin",
    "mbin": "all",
@@ -11900,7 +11900,7 @@
   {
    "field": "lens_d_dipole",
    "band": null,
-   "world": "twin",
+   "world": "surrogate",
    "pos": "haloes_minus_randoms",
    "units": "arcmin",
    "mbin": 0,
@@ -11913,7 +11913,7 @@
   {
    "field": "lens_d_dipole",
    "band": null,
-   "world": "twin",
+   "world": "surrogate",
    "pos": "haloes_minus_randoms",
    "units": "arcmin",
    "mbin": 1,
@@ -11926,7 +11926,7 @@
   {
    "field": "lens_d_dipole",
    "band": null,
-   "world": "twin",
+   "world": "surrogate",
    "pos": "haloes_minus_randoms",
    "units": "arcmin",
    "mbin": 2,

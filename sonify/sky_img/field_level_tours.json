@@ -1,14 +1,14 @@
 {
  "generated_by": "export_field_tools.py",
  "version": 1,
- "generated_utc": "2026-12-29T02:32:39Z",
+ "generated_utc": "2026-12-29T18:26:35Z",
  "host": "worker5023",
  "python": "3.9.18",
  "numpy": "1.26.2",
  "healpy": "1.16.6",
  "omp_num_threads": "64",
  "pairs_with": {
-  "field_level.json": "753a99eae21a65dcbf151c43e917e4f282a802ff2269cbf591ba9140f4aed256",
+  "field_level.json": "15895cae67da219ed123b0dc42b093d0b64b62ca3e9506dc02791855069ab202",
   "sky_img.json": "a48c3ab0b2ca818ab313fcbe8a492c6bef5deeed937b1d885e36e29c50a2fc59",
   "halos.json": "0bb95e1f13921acf99842fc75de77317e1d884fb89a09dfb54d7d7301e1c3e9f"
  },
@@ -2373,11 +2373,11 @@
    "lens_d_rms_last_over_first_dB": 14.0
   },
   {
-   "id": "hops_lens_steps_twin",
+   "id": "hops_lens_steps_surrogate",
    "kind": "hops",
-   "world": "twin",
+   "world": "surrogate",
    "seed": 1,
-   "rule": "from flat to steep unlensed CMB on the twin sky: for k = 0..15, one NSIDE-512 pixel of the k-th of 16 equal-area quantile bins of |grad T_unl| (NSIDE-512 means of the NSIDE-2048 gradient magnitude of the band-limited T_unl alm; ties by RING index), chosen as element floor(u n) of the bin's pixels in RING order, u = the k-th draw of SonifyCore.mulberry32(SonifyCore.hashSeed(1, 'tour-lens-twin'))",
+   "rule": "from flat to steep unlensed CMB on the surrogate sky: for k = 0..15, one NSIDE-512 pixel of the k-th of 16 equal-area quantile bins of |grad T_unl| (NSIDE-512 means of the NSIDE-2048 gradient magnitude of the band-limited T_unl alm; ties by RING index), chosen as element floor(u n) of the bin's pixels in RING order, u = the k-th draw of SonifyCore.mulberry32(SonifyCore.hashSeed(1, 'tour-lens-twin'))",
    "points": [
     {
      "pix": 151178,
